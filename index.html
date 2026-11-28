@@ -1779,6 +1779,45 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 </style>
 
+<style id="lane-mobile-layout-and-price-fix">
+/* Keep every mobile section inside the device viewport. */
+html,body{width:100%!important;max-width:100%!important;overflow-x:clip!important}
+body{min-width:0!important}
+body>*{max-width:100%}
+section,.section,.panel,.card,.studio-accordion,.video-builder-grid,.video-builder-card,
+.video-builder-fields,.video-builder-field,.lane-account-dialog,.payment-dialog{min-width:0;max-width:100%}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea,button{max-width:100%}
+#lanePricingMode{display:none!important}
+.video-builder-selected-price{display:block!important;width:100%;min-width:0;overflow-wrap:anywhere}
+#videoEstimatedCost{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+ header.site-header{width:100%!important;max-width:100vw!important;box-sizing:border-box!important}
+ header.site-header>.main-menu{position:relative!important;min-width:0!important}
+ header.site-header>.main-menu>.main-menu-dropdown{
+  position:absolute!important;right:0!important;left:auto!important;
+  width:min(320px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
+  box-sizing:border-box!important;z-index:10000!important;
+ }
+ #pricing,.section{width:100%!important;max-width:100vw!important;box-sizing:border-box!important}
+ #pricing .price-grid{
+  display:grid!important;grid-auto-flow:column!important;
+  grid-auto-columns:minmax(112px,calc((100vw - 52px)/2.25))!important;
+  grid-template-columns:none!important;width:100%!important;max-width:100%!important;
+  overflow-x:auto!important;overscroll-behavior-x:contain!important;
+  scroll-snap-type:x proximity;padding:3px 2px 12px!important;
+ }
+ #pricing .price-card{min-width:0!important;width:auto!important;scroll-snap-align:start}
+ .video-builder-grid{grid-template-columns:minmax(0,1fr)!important}
+ .video-builder-card,.video-builder-fields{width:100%!important}
+ .video-builder-field input,.video-builder-field select,.video-builder-field textarea{width:100%!important;min-width:0!important}
+ #support .panel{width:100%!important;max-width:100%!important}
+}
+@media(max-width:390px){
+ header.site-header{padding-left:10px!important;padding-right:10px!important}
+ #pricing .price-grid{grid-auto-columns:minmax(112px,calc((100vw - 42px)/2.1))!important}
+}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -2240,6 +2279,10 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
         <label class="video-builder-label" for="videoNegativePrompt">AVOID IN THE VIDEO (OPTIONAL)</label>
         <input id="videoNegativePrompt" maxlength="400" placeholder="e.g. blurry image, distorted hands, text, watermark"/>
       </div>
+      <div class="video-builder-selected-price" aria-live="polite" style="margin:12px 0;padding:12px 14px;border:1px solid #8a5a20;border-radius:10px;background:#171108;color:#fff;font-size:15px;line-height:1.45">
+        <span style="color:#e7c99a">Selected duration price:</span>
+        <strong id="videoEstimatedCost" style="display:block;margin-top:4px;font-size:21px;color:#ffbd55">— LANE credits</strong>
+      </div>
       <div class="video-builder-cost" id="videoOwnerPricing" style="display:none">
         <div style="font-weight:700;margin-bottom:8px">VIDEO STUDIO · OWNER PRICING</div>
         <div style="font-size:13px;color:#ccc;margin-bottom:10px">WaveSpeed · Wan 3.0 · 480p · цена на доставчика без LANE надценка</div>
@@ -2255,7 +2298,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
             </tbody>
           </table>
         </div>
-        <div style="margin-top:10px">Selected duration: <strong id="videoEstimatedCost">68 LANE credits</strong></div>
+        
         <div style="font-size:11px;color:#aaa;margin-top:5px">USD amounts are WaveSpeed published estimates. Credits are the owner-account equivalent at the current configured conversion rate. No LANE markup.</div>
       </div>
       <button class="primary-btn video-builder-placeholder" id="newVideoGenerateButton" type="button" onclick="startNewVideoGeneration()">✦ &nbsp; GENERATE VIDEO</button>
@@ -2880,13 +2923,12 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   function updateNewVideoCost() {
     if (!newVideoDuration || !newVideoCost) return;
     const usd = newVideoPrices[newVideoDuration.value] || 0;
-    const owner = currentUser?.id === "dce2d514-964d-49be-b83d-45e6721b49a7";
+    const owner = isLaneOwnerAccount();
     const credits = owner
       ? Math.max(1, Math.ceil(usd * 0.9168 * 140))
       : Math.max(1, Math.ceil(usd * 0.9168 * 140 * 1.50));
-    newVideoCost.textContent = owner
-      ? credits.toLocaleString() + " credits · $" + usd.toFixed(2)
-      : credits.toLocaleString() + " LANE credits";
+    newVideoCost.textContent = credits.toLocaleString() + " LANE credits";
+    newVideoCost.setAttribute("aria-label", "Estimated price: " + credits.toLocaleString() + " LANE credits");
   }
   if (newVideoDuration) {
     newVideoDuration.addEventListener("change", updateNewVideoCost);
@@ -4566,12 +4608,7 @@ function updateLanePricingMode(){
  const owner=isLaneOwnerAccount();
  const ownerVideoPricing=document.getElementById("videoOwnerPricing");
  if(ownerVideoPricing)ownerVideoPricing.style.display=owner?"block":"none";
- if(!panel)return;
- if(!currentUser){panel.style.display="none";panel.textContent="";return;}
- panel.style.display="block";
- panel.textContent=owner
-  ?"OWNER PRICING · Signed in to your owner account. Your generation charges use the owner cost-based rate."
-  :"CUSTOMER PRICING · Signed in as a customer. Standard customer credit prices apply.";
+ if(panel){panel.style.display="none";panel.textContent="";}
  updateMusicPrice();
 }
 function laneOwnerCredits(usd,rounding="round"){const eur=Number(usd)*0.9168*140;return Math.max(1,rounding==="ceil"?Math.ceil(eur):Math.round(eur));}
@@ -4623,8 +4660,11 @@ function updateMusicPrice(){
 }
 function updateNewVideoCost(){
  const duration=Number(document.getElementById("videoDuration")?.value||5),el=document.getElementById("videoEstimatedCost");if(!el)return;
- const owner=isLaneOwnerAccount(),usd=duration*0.07,credits=owner?laneOwnerCredits(usd):laneCustomerCredits(usd);
- el.textContent=owner?laneOwnerProviderLabel(usd,credits,"WaveSpeed Wan 3.0 · "+duration+" sec"):credits.toLocaleString()+" LANE credits";
+ // Match the exact customer debit table used by the generate-video Edge Function.
+ const serverVideoCredits={5:192,10:303,15:557,20:743,30:1114};
+ const credits=serverVideoCredits[duration]||serverVideoCredits[5];
+ el.textContent=credits.toLocaleString()+" LANE credits";
+ el.setAttribute("aria-label","Video price: "+credits.toLocaleString()+" LANE credits");
 }
 function updateDancePrice(){
  const d=Number(document.getElementById("danceDuration")?.value||15),owner=isLaneOwnerAccount(),el=document.getElementById("dancePrice");
