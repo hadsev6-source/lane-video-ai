@@ -2240,7 +2240,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
         <label class="video-builder-label" for="videoNegativePrompt">AVOID IN THE VIDEO (OPTIONAL)</label>
         <input id="videoNegativePrompt" maxlength="400" placeholder="e.g. blurry image, distorted hands, text, watermark"/>
       </div>
-      <div class="video-builder-cost">
+      <div class="video-builder-cost" id="videoOwnerPricing" style="display:none">
         <div style="font-weight:700;margin-bottom:8px">VIDEO STUDIO · OWNER PRICING</div>
         <div style="font-size:13px;color:#ccc;margin-bottom:10px">WaveSpeed · Wan 3.0 · 480p · цена на доставчика без LANE надценка</div>
         <div style="overflow-x:auto">
@@ -2255,7 +2255,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
             </tbody>
           </table>
         </div>
-        <div style="margin-top:10px">Selected duration: <strong id="videoEstimatedCost">45 credits · $0.35</strong></div>
+        <div style="margin-top:10px">Selected duration: <strong id="videoEstimatedCost">68 LANE credits</strong></div>
         <div style="font-size:11px;color:#aaa;margin-top:5px">USD amounts are WaveSpeed published estimates. Credits are the owner-account equivalent at the current configured conversion rate. No LANE markup.</div>
       </div>
       <button class="primary-btn video-builder-placeholder" id="newVideoGenerateButton" type="button" onclick="startNewVideoGeneration()">✦ &nbsp; GENERATE VIDEO</button>
@@ -2880,8 +2880,13 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   function updateNewVideoCost() {
     if (!newVideoDuration || !newVideoCost) return;
     const usd = newVideoPrices[newVideoDuration.value] || 0;
-    const credits = laneOwnerCredits(usd, "ceil");
-    newVideoCost.textContent = credits.toLocaleString() + " credits · $" + usd.toFixed(2);
+    const owner = currentUser?.id === "dce2d514-964d-49be-b83d-45e6721b49a7";
+    const credits = owner
+      ? Math.max(1, Math.ceil(usd * 0.9168 * 140))
+      : Math.max(1, Math.ceil(usd * 0.9168 * 140 * 1.50));
+    newVideoCost.textContent = owner
+      ? credits.toLocaleString() + " credits · $" + usd.toFixed(2)
+      : credits.toLocaleString() + " LANE credits";
   }
   if (newVideoDuration) {
     newVideoDuration.addEventListener("change", updateNewVideoCost);
@@ -4557,10 +4562,14 @@ function closeStudioWorkspace() {
 
 function isLaneOwnerAccount(){return currentUser?.id==="dce2d514-964d-49be-b83d-45e6721b49a7";}
 function updateLanePricingMode(){
- const panel=document.getElementById("lanePricingMode");if(!panel)return;
+ const panel=document.getElementById("lanePricingMode");
+ const owner=isLaneOwnerAccount();
+ const ownerVideoPricing=document.getElementById("videoOwnerPricing");
+ if(ownerVideoPricing)ownerVideoPricing.style.display=owner?"block":"none";
+ if(!panel)return;
  if(!currentUser){panel.style.display="none";panel.textContent="";return;}
  panel.style.display="block";
- panel.textContent=isLaneOwnerAccount()
+ panel.textContent=owner
   ?"OWNER PRICING · Signed in to your owner account. Your generation charges use the owner cost-based rate."
   :"CUSTOMER PRICING · Signed in as a customer. Standard customer credit prices apply.";
  updateMusicPrice();
