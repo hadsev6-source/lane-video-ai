@@ -2835,13 +2835,24 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         rows=result.data||[];error=result.error;
       }else{
         const [music,video]=await Promise.all([
-          supabaseClient.from("music_generation_jobs").select("status,title,genre,credits_charged,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50),
+          supabaseClient.from("music_generation_jobs").select("id,status,title,genre,credits_charged,refunded,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50),
           supabaseClient.from("video_generations").select("status,duration,model,credits_charged,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50)
         ]);
         if(music.error)error=music.error;else if(video.error)error=video.error;
         rows=[...(music.data||[]).map(x=>({...x,kind:"Music"})),...(video.data||[]).map(x=>({...x,kind:"Video"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
       }
       if(error)throw error;
+      if(kind!=="billing"){
+        const musicRows=rows.filter(x=>x.kind==="Music");
+        if(musicRows.length){
+          const ids=musicRows.map(x=>x.id);
+          const trackResult=await supabaseClient.from("songgpt_music_job_tracks").select("job_id,track_index,title,duration_seconds,storage_path").in("job_id",ids).eq("user_id",currentUser.id).order("track_index");
+          if(trackResult.error)throw trackResult.error;
+          const tracksByJob={};
+          for(const track of trackResult.data||[])(tracksByJob[track.job_id] ||= []).push(track);
+          for(const item of musicRows)item.tracks=tracksByJob[item.id]||[];
+        }
+      }
       if(!rows.length){body.textContent=kind==="billing"?"No payment or credit transactions found yet.":"No generation history found yet.";return;}
       const table=document.createElement("div");table.className="lane-account-history";
       rows.forEach(item=>{
@@ -2850,8 +2861,23 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         const detail=document.createElement("span");
         const date=document.createElement("small");
         if(kind==="billing"){main.textContent=item.description||"Credit transaction";detail.textContent=(item.amount>0?"+":"")+item.amount+" credits · "+(item.bucket||"");}
-        else{main.textContent=(item.kind||"Generation")+" · "+(item.status||"");detail.textContent=(item.kind==="Video"?(item.duration||"")+" sec":(item.title||item.genre||"Music"))+" · "+(item.credits_charged||0)+" credits";}
-        date.textContent=new Date(item.created_at).toLocaleString();row.append(main,detail,date);table.appendChild(row);
+        else{main.textContent=(item.kind||"Generation")+" · "+(item.status==="completed"?"COMPLETED":item.status==="failed"?(item.refunded?"FAILED · CREDITS REFUNDED":"FAILED"):String(item.status||"PROCESSING").toUpperCase());detail.textContent=(item.kind==="Video"?(item.duration||"")+" sec":(item.title||item.genre||"Music"))+" · "+(item.credits_charged||0)+" credits";}
+        date.textContent=new Date(item.created_at).toLocaleString();row.append(main,detail,date);
+        if(kind!=="billing"&&item.kind==="Music"&&item.tracks?.length){
+          item.tracks.forEach(track=>{
+            const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.style.cssText="display:block;width:100%;margin-top:10px";audio.src="";
+            const signed=supabaseClient.storage.from("user-songs").createSignedUrl(track.storage_path,3600);
+            const playerWrap=document.createElement("div");playerWrap.style.cssText="margin-top:10px";
+            const label=document.createElement("small");label.textContent=track.title||("Version "+track.track_index);playerWrap.appendChild(label);
+            signed.then(({data,error})=>{if(!error&&data?.signedUrl)audio.src=data.signedUrl;else label.textContent+=" · Audio link unavailable";}).catch(()=>{label.textContent+=" · Audio link unavailable";});
+            playerWrap.appendChild(audio);row.appendChild(playerWrap);
+            const dl=document.createElement("button");dl.type="button";dl.textContent="DOWNLOAD "+(track.title||("VERSION "+track.track_index)).toUpperCase();dl.style.cssText="margin-top:8px;padding:8px 12px;border:1px solid #ff941f;border-radius:8px;background:#17120c;color:#ffad52";
+            dl.addEventListener("click",async()=>{const {data,error}=await supabaseClient.storage.from("user-songs").createSignedUrl(track.storage_path,3600,{download:true});if(error||!data?.signedUrl){alert("Could not create the download link.");return;}window.location.href=data.signedUrl;});row.appendChild(dl);
+          });
+        } else if(kind!=="billing"&&item.kind==="Music"&&item.status==="processing"){
+          const pending=document.createElement("small");pending.textContent="Audio is not saved yet. This task may need recovery.";row.appendChild(pending);
+        }
+        table.appendChild(row);
       });body.replaceChildren(table);
     }catch(error){body.textContent="Could not load this information: "+(error.message||String(error));}
   }
@@ -3180,7 +3206,38 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     if(!currentUser){alert("Please sign in before generating music.");return;}
     const duration=Number(document.getElementById("songDuration")?.value||240);
     const credits=isLaneOwnerAccount()?laneOwnerCredits(0.10):25;
-    laneShowSelectedPrice(duration,0.10,"MUSIC STUDIO","round",generateMusicNow,credits,"MUSIC STUDIO · "+laneDurationLabel(duration));
+    laneShowSelectedPrice(duration,0.10,"MUSIC STUDIO","round",showMusicFinalConfirmation,credits,"MUSIC STUDIO · "+laneDurationLabel(duration));
+  }
+
+  function showMusicFinalConfirmation(){
+    const fields=[
+      ["Title",document.getElementById("songTitle")?.value.trim()||"My AI Song"],
+      ["Genre / Style",document.getElementById("songGenre")?.value||""],
+      ["Duration",laneDurationLabel(Number(document.getElementById("songDuration")?.value||240))],
+      ["Mood",document.getElementById("songMood")?.value||""],
+      ["Language",document.getElementById("songLanguage")?.value||""],
+      ["Vocals",document.getElementById("songVocal")?.value||""]
+    ];
+    const credits=isLaneOwnerAccount()?laneOwnerCredits(0.10):25;
+    const overlay=document.createElement("div");
+    overlay.id="laneMusicFinalConfirm";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.style.cssText="position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.86)";
+    const panel=document.createElement("div");
+    panel.style.cssText="width:min(440px,100%);max-height:85vh;overflow:auto;box-sizing:border-box;padding:24px;border:2px solid #ff941f;border-radius:16px;background:#090909;color:#f5d2a8;font-family:inherit";
+    const heading=document.createElement("h2");heading.textContent="CONFIRM SONG GENERATION";heading.style.cssText="margin:0 0 16px;color:#ffad52;font-size:20px";
+    const note=document.createElement("p");note.textContent="Review the settings. Credits are charged only after you confirm.";note.style.cssText="line-height:1.5;color:#eee";
+    const list=document.createElement("div");list.style.cssText="display:grid;gap:9px;margin:16px 0";
+    fields.forEach(([label,value])=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #49351f;padding:7px 0";const a=document.createElement("span");a.textContent=label;a.style.color="#c9b8a5";const b=document.createElement("strong");b.textContent=value; b.style.textAlign="right";row.append(a,b);list.appendChild(row);});
+    const price=document.createElement("p");price.textContent=credits+" LANE credits";price.style.cssText="font-size:20px;font-weight:900;color:#ffad52;text-align:center;margin:18px 0";
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap";
+    const cancel=document.createElement("button");cancel.type="button";cancel.textContent="CANCEL";cancel.style.cssText="flex:1;min-width:110px;padding:12px;border:1px solid #777;border-radius:9px;background:#222;color:#fff;font-weight:800";
+    const confirm=document.createElement("button");confirm.type="button";confirm.textContent="GENERATE SONG";confirm.style.cssText="flex:1;min-width:150px;padding:12px;border:0;border-radius:9px;background:#ff941f;color:#090909;font-weight:900";
+    cancel.addEventListener("click",()=>overlay.remove());
+    confirm.addEventListener("click",()=>{overlay.remove();generateMusicNow();});
+    overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
+    actions.append(cancel,confirm);panel.append(heading,note,list,price,actions);overlay.appendChild(panel);document.body.appendChild(overlay);cancel.focus();
   }
 
   async function generateMusicNow() {
