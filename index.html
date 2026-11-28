@@ -4607,9 +4607,37 @@ function laneBuildPriceRows(durations,rate,providerForDuration,ownerRounding="ce
 }
 function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil"){
  if(!currentUser)return;
- const owner=isLaneOwnerAccount(),credits=owner?laneOwnerCredits(providerUsd,ownerRounding):laneCustomerCredits(providerUsd);
- const lines=owner?("WaveSpeed reference price: "+laneFormatUsd(providerUsd)+"\nOwner credit equivalent: "+credits.toLocaleString()+" credits"):("Price: "+credits.toLocaleString()+" LANE credits (includes 50% markup)");
- alert(title+"\n\nSelected duration: "+laneDurationLabel(duration)+"\n"+lines+"\n\nReference price before generation. No credits have been charged.");
+ const owner=isLaneOwnerAccount();
+ const credits=owner?laneOwnerCredits(providerUsd,ownerRounding):laneCustomerCredits(providerUsd);
+ const payableUsd=owner?Number(providerUsd):Number(providerUsd)*1.5;
+ const old=document.getElementById("laneSelectedPriceDialog");
+ if(old)old.remove();
+ const overlay=document.createElement("div");
+ overlay.id="laneSelectedPriceDialog";
+ overlay.setAttribute("role","dialog");
+ overlay.setAttribute("aria-modal","true");
+ overlay.style.cssText="position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82)";
+ const panel=document.createElement("div");
+ panel.style.cssText="width:min(420px,100%);box-sizing:border-box;padding:28px 24px;border:2px solid #ff941f;border-radius:18px;background:#080808;color:#ffad52;text-align:center;box-shadow:0 0 28px rgba(255,145,20,.22);font-family:inherit";
+ const durationLine=document.createElement("div");
+ durationLine.textContent=laneDurationLabel(duration);
+ durationLine.style.cssText="font-size:16px;color:#f4c18b;margin-bottom:12px";
+ const amount=document.createElement("div");
+ amount.textContent=laneFormatUsd(payableUsd);
+ amount.style.cssText="font-size:38px;line-height:1.15;font-weight:900;color:#ff9b2f;margin:4px 0 10px";
+ const creditsLine=document.createElement("div");
+ creditsLine.textContent=credits.toLocaleString()+" LANE credits";
+ creditsLine.style.cssText="font-size:17px;font-weight:700;color:#ffd09b;margin-bottom:24px";
+ const confirm=document.createElement("button");
+ confirm.type="button";
+ confirm.textContent="ПОТВЪРДИ";
+ confirm.style.cssText="min-width:150px;padding:12px 24px;border:0;border-radius:10px;background:#ff941f;color:#090909;font-size:15px;font-weight:900;cursor:pointer";
+ confirm.addEventListener("click",()=>overlay.remove());
+ overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
+ panel.append(durationLine,amount,creditsLine,confirm);
+ overlay.appendChild(panel);
+ document.body.appendChild(overlay);
+ confirm.focus();
 }
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function updateDanceMvPrice(){
