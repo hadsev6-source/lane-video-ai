@@ -37,7 +37,7 @@ function ownerCreditsForUsd(usd: number): number {
   if (!Number.isFinite(configuredRate) || configuredRate <= 0 || !Number.isFinite(usd) || usd < 0) {
     throw new Error("Invalid owner API cost conversion configuration.");
   }
-  return Math.max(1, Math.ceil(usd * configuredRate * OWNER_CREDITS_PER_EUR));
+  return Math.max(1, Math.round(usd * configuredRate * OWNER_CREDITS_PER_EUR));
 }
 
 async function recordOwnerApiCost(admin: any, entry: {
@@ -518,6 +518,29 @@ Deno.serve(async (req: Request) => {
         return json({ success: true, generationId, status: normalized, message: "Lip Sync is still processing." });
       }
 
+      if (job.model === "wavespeed-wan-3.0") {
+        if (!wavespeedKey) return json({error:"WaveSpeed is not configured."},500);
+        const predictionId=String(job.runway_task_id||"");
+        if(!predictionId||predictionId.startsWith("pending-")) return json({success:true,generationId,status:job.status||"SUBMITTING"});
+        let response:Response;
+        try{response=await fetch(WAVESPEED_RESULT_BASE+"/"+encodeURIComponent(predictionId)+"/result",{headers:{Authorization:"Bearer "+wavespeedKey}});}catch{return json({error:"Could not contact WaveSpeed to check the video."},502);}
+        let envelope:JsonObject;try{envelope=await readJson(response);}catch{return json({error:"WaveSpeed returned an unreadable status response."},502);}
+        if(!response.ok)return json({error:"WaveSpeed could not return the task status.",providerStatus:response.status},502);
+        const task=envelope.data&&typeof envelope.data==="object"?envelope.data as JsonObject:envelope;
+        const state=typeof task.status==="string"?task.status.toLowerCase():"processing";
+        if(state==="completed"){
+          const outputs=Array.isArray(task.outputs)?task.outputs:[];const remoteUrl=typeof outputs[0]==="string"?outputs[0]:"";
+          if(!remoteUrl.startsWith("https://"))return json({error:"WaveSpeed completed without a usable video URL."},502);
+          const downloaded=await fetch(remoteUrl);if(!downloaded.ok)return json({error:"Video is ready but could not be downloaded yet."},502);
+          const bytes=fastStartMp4(await downloaded.arrayBuffer());const storagePath=user.id+"/"+generationId+".mp4";
+          const {error:uploadError}=await admin.storage.from(STORAGE_BUCKET).upload(storagePath,bytes,{contentType:"video/mp4",upsert:true});if(uploadError)return json({error:"Video completed but saving it to storage failed."},500);
+          const {error:saveError}=await admin.from("video_generations").update({status:"SUCCEEDED",storage_path:storagePath,output_url:null,error_message:null,updated_at:new Date().toISOString()}).eq("id",generationId).eq("user_id",user.id);if(saveError)return json({error:"Video saved but its database record could not be updated."},500);
+          if(isOwnerUser(user.id)){const actual=await getWaveSpeedActualCost(wavespeedKey,predictionId);const usd=actual??Number(job.duration||0)*0.07;await recordOwnerApiCost(admin,{userId:user.id,service:"video_generation",provider:"WaveSpeed",model:"alibaba/wan-3.0/text-to-video",usd,credits:ownerCreditsForUsd(usd),generationId,durationSeconds:Number(job.duration||0),metadata:{resolution:"480p",costSource:actual===null?"published_rate_estimate":"provider_billing_record"}});}
+          const videoUrl=await createVideoSignedUrl(admin,storagePath);return json({success:true,generationId,status:"SUCCEEDED",storagePath,...(videoUrl?{videoUrl}:{})});
+        }
+        if(["failed","cancelled","timeout","deleted"].includes(state)){const refund=job.refunded?{refunded:false,error:null}:await refundJob(admin,generationId);await admin.from("video_generations").update({status:state==="cancelled"?"CANCELED":"FAILED",error_message:String(task.error||"WaveSpeed generation failed."),...(refund.refunded?{refunded:true}:{}),updated_at:new Date().toISOString()}).eq("id",generationId).eq("user_id",user.id);return json({success:true,generationId,status:state==="cancelled"?"CANCELED":"FAILED",refunded:job.refunded===true||refund.refunded,refundPending:!job.refunded&&!refund.refunded});}
+        const normalized=state==="created"?"PENDING":state.toUpperCase();await admin.from("video_generations").update({status:normalized,updated_at:new Date().toISOString()}).eq("id",generationId).eq("user_id",user.id).neq("status","SUCCEEDED");return json({success:true,generationId,status:normalized,message:"Video is still processing."});
+      }
       const taskId =
         typeof job.runway_task_id === "string" ? job.runway_task_id : "";
 
@@ -849,289 +872,36 @@ Deno.serve(async (req: Request) => {
       return json({ success: true, generationId, taskId: predictionId, status: providerStatus, model: "infinitetalk-fast", duration: videoDuration, creditsUsed: credits, message: "Lip Sync task started." });
     }
 
-    // Validate the standard video generation request.
-    if (!runwayKey) return json({ error: "Runway API key is not configured." }, 500);
-    const promptText =
-      typeof body.promptText === "string" ? body.promptText.trim() : "";
+    // Standard text-to-video: WaveSpeed Wan 3.0 at 480p.
+    if (!wavespeedKey) return json({ error: "WaveSpeed is not configured on the server." }, 500);
+    const promptText = typeof body.promptText === "string" ? body.promptText.trim() : "";
     const duration = Number(body.duration ?? 5);
-    const requestedRatio =
-      typeof body.ratio === "string" ? body.ratio : "1280:720";
-
-    if (promptText.length < 3 || promptText.length > 1000) {
-      return json({
-        error: "Prompt must contain 3-1000 characters.",
-      }, 400);
-    }
-
-    if (!Number.isInteger(duration) || !VIDEO_PRICES[duration]) {
-      return json({
-        error: "Duration must be 5, 10, 15, 20 or 30 seconds.",
-      }, 400);
-    }
-
-    const validRatios = ["1280:720", "720:1280", "854:480", "480:854"];
-
-    if (!validRatios.includes(requestedRatio)) {
-      return json({
-        error: "Choose landscape or portrait video format.",
-      }, 400);
-    }
-
-    // Automatic model selection:
-    // 5s and 10s = Gen-4.5
-    // 15s, 20s and 30s = Seedance 2.5
-    const model = duration <= 10 ? "gen4.5" : "seedance2_5";
-
-    const isPortrait =
-      requestedRatio === "720:1280" || requestedRatio === "480:854";
-
-    // Normalize aspect ratio for the selected model.
-    const ratio = model === "seedance2_5"
-      ? (isPortrait ? "480:854" : "854:480")
-      : (isPortrait ? "720:1280" : "1280:720");
-
+    const requestedRatio = typeof body.ratio === "string" ? body.ratio : "1280:720";
+    if (promptText.length < 3 || promptText.length > 1000) return json({ error: "Prompt must contain 3-1000 characters." }, 400);
+    if (!Number.isInteger(duration) || ![5,10,15,20,30].includes(duration)) return json({ error: "Duration must be 5, 10, 15, 20 or 30 seconds." }, 400);
+    const ratios: Record<string,string> = {"1280:720":"16:9","720:1280":"9:16","854:480":"16:9","480:854":"9:16"};
+    if (!ratios[requestedRatio]) return json({ error: "Choose landscape or portrait video format." }, 400);
+    const ratio = ratios[requestedRatio];
     const owner = isOwnerUser(user.id);
-    const ownerUsdCost = duration * (model === "gen4.5" ? 0.12 : 0.20);
-    const musicVideoMode = body.musicVideoMode === true;
-    const credits = owner
-      ? ownerCreditsForUsd(ownerUsdCost)
-      : VIDEO_PRICES[duration] + (musicVideoMode ? LIP_SYNC_SURCHARGE : 0);
-
-    // Create the job before charging credits.
-    const { data: job, error: insertError } = await admin
-      .from("video_generations")
-      .insert({
-        user_id: user.id,
-        runway_task_id: `pending-${crypto.randomUUID()}`,
-        prompt: promptText,
-        model,
-        duration,
-        status: "SUBMITTING",
-        credits_charged: credits,
-      })
-      .select("id")
-      .single();
-
-    if (insertError || !job) {
-      console.error("Could not create video job:", insertError);
-      return json({
-        error: "Could not create the video job.",
-      }, 500);
-    }
-
+    const usdCost = duration * 0.07;
+    const credits = owner ? ownerCreditsForUsd(usdCost) : Math.ceil(usdCost * 0.9168 * 140 * 1.50);
+    const { data: job, error: insertError } = await admin.from("video_generations").insert({user_id:user.id,runway_task_id:"pending-"+crypto.randomUUID(),prompt:promptText,model:"wavespeed-wan-3.0",duration,status:"SUBMITTING",credits_charged:credits}).select("id").single();
+    if (insertError || !job) return json({error:"Could not create the video job."},500);
     const generationId = job.id as string;
-
-    // Charge credits once using the SQL function.
-    const { data: debitResult, error: debitError } = await admin.rpc(
-      "debit_video_credits",
-      { p_job_id: generationId },
-    );
-
-    if (debitError || debitResult !== true) {
-      console.error("Video credit deduction failed:", debitError, debitResult);
-
-      await admin
-        .from("video_generations")
-        .delete()
-        .eq("id", generationId)
-        .eq("user_id", user.id);
-
-      return json({
-        error: "There are not enough available credits for this video.",
-        requiredCredits: credits,
-      }, 402);
-    }
-
-    // Submit the video task to Runway.
-    let providerResponse: Response;
-
-    try {
-      providerResponse = await fetch(`${RUNWAY_BASE}/text_to_video`, {
-        method: "POST",
-        headers: runwayHeaders(runwayKey),
-        body: JSON.stringify({
-          model,
-          promptText,
-          ratio,
-          duration,
-        }),
-      });
-    } catch (error) {
-      console.error("Runway connection error:", error);
-
-      // The request may have reached Runway despite the connection failure.
-      // Do not refund automatically when task acceptance is uncertain.
-      const message =
-        "The connection to Runway was interrupted. The submission needs checking before credits can be refunded.";
-
-      await admin
-        .from("video_generations")
-        .update({
-          status: "SUBMISSION_UNKNOWN",
-          error_message: message,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", generationId)
-        .eq("user_id", user.id);
-
-      return json({
-        error: message,
-        refunded: false,
-        refundPending: true,
-        generationId,
-      }, 502);
-    }
-
-    let providerData: JsonObject;
-
-    try {
-      providerData = await readJson(providerResponse);
-    } catch (error) {
-      console.error(
-        "Invalid Runway create-task response:",
-        providerResponse.status,
-        error,
-      );
-
-      const message = "Runway returned an invalid response.";
-
-      // If HTTP succeeded, Runway may have accepted the task.
-      // Keep the charge pending manual recovery.
-      if (providerResponse.ok) {
-        await admin
-          .from("video_generations")
-          .update({
-            status: "SUBMISSION_UNKNOWN",
-            error_message: message,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", generationId)
-          .eq("user_id", user.id);
-
-        return json({
-          error: message,
-          refunded: false,
-          refundPending: true,
-          generationId,
-        }, 502);
-      }
-
-      const refund = await refundJob(admin, generationId);
-
-      await admin
-        .from("video_generations")
-        .update({
-          status: "FAILED",
-          error_message: message,
-          ...(refund.refunded ? { refunded: true } : {}),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", generationId)
-        .eq("user_id", user.id);
-
-      return json({
-        error: message,
-        refunded: refund.refunded,
-        refundPending: !refund.refunded,
-        generationId,
-      }, 502);
-    }
-
-    if (
-      !providerResponse.ok ||
-      typeof providerData.id !== "string" ||
-      !providerData.id.trim()
-    ) {
-      console.error(
-        "Runway rejected the request:",
-        providerResponse.status,
-        providerData,
-      );
-
-      const refund = await refundJob(admin, generationId);
-
-      const providerMessage =
-        typeof providerData.error === "string"
-          ? providerData.error
-          : "Runway could not start video generation.";
-
-      await admin
-        .from("video_generations")
-        .update({
-          status: "FAILED",
-          error_message: providerMessage,
-          ...(refund.refunded ? { refunded: true } : {}),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", generationId)
-        .eq("user_id", user.id);
-
-      return json({
-        error: "Runway could not start video generation.",
-        refunded: refund.refunded,
-        refundPending: !refund.refunded,
-        generationId,
-      }, 502);
-    }
-
-    const taskId = providerData.id.trim();
-    const taskStatus = normalizedRunwayStatus(providerData.status);
-
-    // Save the Runway task ID. Retry once for transient database errors.
-    let taskSaveError: unknown = null;
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const { error } = await admin
-        .from("video_generations")
-        .update({
-          runway_task_id: taskId,
-          owner_provider_cost_usd: Number.isFinite(Number(providerData.estimatedCost?.credits)) ? Number(providerData.estimatedCost.credits) * 0.01 : null,
-          status: taskStatus,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", generationId)
-        .eq("user_id", user.id);
-
-      if (!error) {
-        taskSaveError = null;
-        break;
-      }
-
-      taskSaveError = error;
-
-      console.error(
-        `Could not save Runway task ID (attempt ${attempt + 1}):`,
-        error,
-      );
-    }
-
-    if (taskSaveError) {
-      // Do not refund: Runway accepted the task and may still generate it.
-      return json({
-        success: true,
-        generationId,
-        taskId,
-        status: taskStatus,
-        model,
-        duration,
-        ratio,
-        creditsUsed: credits,
-        warning:
-          "Runway accepted the video, but the task ID could not be saved. Contact support with this generation ID.",
-      });
-    }
-
-    return json({
-      success: true,
-      generationId,
-      taskId,
-      status: taskStatus,
-      model,
-      duration,
-      ratio,
-      creditsUsed: credits,
-      message: "Video task started successfully.",
-    });
+    const {data:debitResult,error:debitError}=await admin.rpc("debit_video_credits",{p_job_id:generationId});
+    if(debitError||debitResult!==true){await admin.from("video_generations").delete().eq("id",generationId).eq("user_id",user.id);return json({error:"There are not enough available credits for this video.",requiredCredits:credits},402);}
+    let providerResponse:Response;
+    try{providerResponse=await fetch("https://api.wavespeed.ai/api/v3/alibaba/wan-3.0/text-to-video",{method:"POST",headers:{Authorization:"Bearer "+wavespeedKey,"Content-Type":"application/json"},body:JSON.stringify({prompt:promptText,resolution:"480p",aspect_ratio:ratio,duration,enable_audio:true})});}
+    catch(error){console.error("WaveSpeed submission connection error:",error);const message="WaveSpeed submission outcome is unknown. Check provider history before retrying.";await admin.from("video_generations").update({status:"SUBMISSION_UNKNOWN",error_message:message,updated_at:new Date().toISOString()}).eq("id",generationId);return json({error:message,refunded:false,refundPending:true,generationId},502);}
+    let envelope:JsonObject;
+    try{envelope=await readJson(providerResponse);}catch{const message="WaveSpeed returned an unreadable response. Submission may have been accepted; check provider history before retrying.";await admin.from("video_generations").update({status:"SUBMISSION_UNKNOWN",error_message:message,updated_at:new Date().toISOString()}).eq("id",generationId);return json({error:message,refunded:false,refundPending:true,generationId},502);}
+    const task=envelope.data&&typeof envelope.data==="object"?envelope.data as JsonObject:envelope;
+    const taskId=typeof task.id==="string"?task.id.trim():"";
+    if(!providerResponse.ok||!taskId){const message=String(task.error||envelope.message||"WaveSpeed could not start video generation.").slice(0,1000);const refund=await refundJob(admin,generationId);await admin.from("video_generations").update({status:"FAILED",error_message:message,...(refund.refunded?{refunded:true}:{}),updated_at:new Date().toISOString()}).eq("id",generationId);return json({error:"WaveSpeed could not start video generation.",refunded:refund.refunded,refundPending:!refund.refunded,generationId},502);}
+    const taskStatus=typeof task.status==="string"?task.status.toUpperCase():"PENDING";
+    const {error:saveError}=await admin.from("video_generations").update({runway_task_id:taskId,owner_provider_cost_usd:usdCost,status:taskStatus,updated_at:new Date().toISOString()}).eq("id",generationId).eq("user_id",user.id);
+    if(saveError)console.error("Could not save WaveSpeed task ID:",saveError);
+    return json({success:true,generationId,taskId,status:taskStatus,model:"wavespeed-wan-3.0",duration,ratio,creditsUsed:credits,message:"Video task started successfully."});
   } catch (error) {
     console.error("generate-video unexpected error:", error);
 

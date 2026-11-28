@@ -4,7 +4,13 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>LANE AI VIDEO STUDIO — Face Lab, Video, Image & Music</title>
+<script>
+  // Keep OAuth PKCE storage on one origin: the verifier must be saved and read on the same host.
+  if (window.location.hostname === "lane-video-ai.com") {
+    window.location.replace("https://www.lane-video-ai.com" + window.location.pathname + window.location.search + window.location.hash);
+  }
+</script>
+<title>LANE AI VIDEO STUDIO — Video, Image & Music</title>
 <meta content="Create images, videos and songs with LANE AI STUDIO." name="description"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="LANE AI STUDIO"/>
@@ -15,7 +21,7 @@
 <meta property="og:image" content="https://raw.githubusercontent.com/hadsev6-source/lane-video-ai/main/lane-ai-studio-facebook-square.jpg"/>
 <meta property="og:image:secure_url" content="https://raw.githubusercontent.com/hadsev6-source/lane-video-ai/main/lane-ai-studio-facebook-square.jpg"/>
 <meta property="og:image:type" content="image/jpeg"/>
-<meta property="og:image:alt" content="LANE AI STUDIO — Video Studio, AI Image Studio, AI Music Studio and Face Swap Studio"/>
+<meta property="og:image:alt" content="LANE AI STUDIO — Video Studio, AI Image Studio and AI Music Studio"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="LANE AI STUDIO — Create Images, Videos &amp; Music"/>
 <meta name="twitter:description" content="Create AI images, cinematic videos and original music in one creative studio."/>
@@ -24,8 +30,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <style>
     :root {
-      --red: #e50914;
-      --red-light: #ff303a;
+      --red: #ff9d19;
+      --red-light: #ffb347;
       --bg: #080808;
       --panel: #141414;
       --border: #303030;
@@ -51,7 +57,7 @@
       position: relative;
       z-index: 20;
       background: linear-gradient(90deg, rgba(5,5,5,.97), rgba(35,5,9,.94), rgba(5,5,5,.97));
-      border: 1px solid #9d1722;
+      border: 1px solid #a65d0c;
       border-left: 0;
       border-right: 0;
       box-shadow: 0 4px 24px rgba(229,9,20,.14);
@@ -70,18 +76,18 @@
       list-style: none; cursor: pointer; user-select: none;
       display: flex; align-items: center; gap: 9px;
       color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .5px;
-      padding: 10px 16px; border: 1px solid #e50914; border-radius: 7px;
-      background: #19090c; box-shadow: 0 0 12px #e5091422;
+      padding: 10px 16px; border: 1px solid #ff9d19; border-radius: 7px;
+      background: #1a1005; box-shadow: 0 0 12px #ff9d1922;
     }
     .main-menu > summary::-webkit-details-marker { display: none; }
-    .main-menu > summary:hover, .main-menu[open] > summary { background: #351014; }
-    .menu-icon { color: #ff303a; font-size: 18px; line-height: 1; }
+    .main-menu > summary:hover, .main-menu[open] > summary { background: #3a2208; }
+    .menu-icon { color: #ffb347; font-size: 18px; line-height: 1; }
     .main-menu-dropdown {
       position: absolute; top: calc(100% + 10px); right: 0; z-index: 200;
       display: none; flex-direction: column; align-items: stretch; gap: 5px;
       width: min(290px, calc(100vw - 30px)); max-height: min(75vh, 620px); overflow-y: auto;
-      padding: 11px; background: #10090a; border: 1px solid #e50914; border-radius: 10px;
-      box-shadow: 0 16px 40px #000d, 0 0 20px #e5091422;
+      padding: 11px; background: #0f0b06; border: 1px solid #ff9d19; border-radius: 10px;
+      box-shadow: 0 16px 40px #000d, 0 0 20px #ff9d1922;
     }
     .main-menu[open] .main-menu-dropdown { display: flex; }
     .main-menu-dropdown > a, .main-menu-dropdown > details > summary {
@@ -89,7 +95,7 @@
       padding: 11px 12px; border: 1px solid rgba(229,9,20,.45); border-radius: 6px;
       background: #171012; cursor: pointer; list-style: none;
     }
-    .main-menu-dropdown > a:hover, .main-menu-dropdown > details > summary:hover { background: #351014; border-color: #ff303a; }
+    .main-menu-dropdown > a:hover, .main-menu-dropdown > details > summary:hover { background: #3a2208; border-color: #ffb347; }
     .main-menu-dropdown details > summary::-webkit-details-marker { display: none; }
     .notification-dropdown, .account-dropdown {
       display: none; position: static; min-width: 0; margin: 5px 0 2px;
@@ -99,7 +105,7 @@
     .notification-menu[open] .notification-dropdown,
     .account-menu[open] .account-dropdown { display: grid; }
     .account-dropdown a { display: block; padding: 9px 10px; color: #eee; text-decoration: none; border-radius: 5px; font-size: 13px; }
-    .account-dropdown a:hover { background: #351014; color: #fff; }
+    .account-dropdown a:hover { background: #3a2208; color: #fff; }
     .notification-dropdown p { margin: 5px 0; font-size: 13px; color: #ccc; }
 
     .hero {
@@ -154,7 +160,7 @@
     }
 
     .primary-btn:hover {
-      background: #ff2631;
+      background: #ffad33;
       transform: translateY(-2px);
     }
 
@@ -509,7 +515,7 @@
   justify-content: center;
   gap: 7px;
   padding: 9px 13px;
-  border: 1px solid #e50914;
+  border: 1px solid #ff9d19;
   border-radius: 8px;
   background: #171717;
   color: #ffffff;
@@ -518,7 +524,7 @@
   white-space: nowrap;
 }
 .price-card { background:#121212; border:1px solid #383838; border-radius:10px; padding:19px; min-width:0; }
-.price-card.featured { border-color:var(--red); box-shadow:0 0 22px #e5091420; }
+.price-card.featured { border-color:var(--red); box-shadow:0 0 22px #ff9d1920; }
 .price-card h3 { margin:0 0 8px; }
 .price-card .price { font-size:28px; font-weight:900; margin:12px 0; }
 .price-card ul { padding-left:18px; color:#bbb; line-height:1.8; font-size:13px; }
@@ -534,12 +540,12 @@
 
     .payment-modal { display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.82); padding:20px; align-items:center; justify-content:center; }
     .payment-modal.open { display:flex; }
-    .payment-dialog { width:min(520px,100%); max-height:90vh; overflow:auto; background:#100b0c; color:#fff; border:1px solid #e50914; border-radius:14px; padding:24px; box-shadow:0 20px 70px #000; }
+    .payment-dialog { width:min(520px,100%); max-height:90vh; overflow:auto; background:#100b0c; color:#fff; border:1px solid #ff9d19; border-radius:14px; padding:24px; box-shadow:0 20px 70px #000; }
     .payment-dialog h2 { margin:0 36px 8px 0; }
     .payment-close { float:right; border:1px solid #713039; color:#fff; background:#1c1012; border-radius:7px; padding:6px 11px; }
     .payment-choice { display:flex; align-items:center; gap:12px; border:1px solid #713039; background:#180f11; padding:14px; border-radius:9px; margin:10px 0; cursor:pointer; }
-    .payment-choice:has(input:checked) { border-color:#ff303a; background:#2a1014; box-shadow:0 0 0 1px #e50914; }
-    .payment-choice input { accent-color:#e50914; width:18px; height:18px; }
+    .payment-choice:has(input:checked) { border-color:#ffb347; background:#2a1014; box-shadow:0 0 0 1px #ff9d19; }
+    .payment-choice input { accent-color:#ff9d19; width:18px; height:18px; }
     .payment-choice strong { display:block; }
     .payment-choice small { display:block; color:#bbb; margin-top:3px; }
     .payment-summary { border-top:1px solid #542027; border-bottom:1px solid #542027; padding:14px 0; margin:16px 0; display:flex; justify-content:space-between; gap:12px; }
@@ -549,7 +555,7 @@
   
     .premium-image-plan {
       border: 1px solid #e34a59 !important;
-      background: linear-gradient(155deg, #241014 0%, #10090b 72%) !important;
+      background: linear-gradient(155deg, #241014 0%, #0f0b06 72%) !important;
       box-shadow: 0 0 22px rgba(229, 9, 20, .18);
     }
     .premium-image-plan .price { color: #ff6673; }
@@ -561,7 +567,7 @@
   border: 1px solid #ff4654; border-radius: 8px;
   background: linear-gradient(90deg, #f21a2c, #b60012); color: #fff;
   font-size: 16px; font-weight: 800; cursor: pointer;
-  box-shadow: 0 0 18px #e5091433;
+  box-shadow: 0 0 18px #ff9d1933;
 }
 .premium-buy-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .premium-image-plan .mini-note { margin: 4px 0 0; }
@@ -573,26 +579,26 @@
     .studio-accordion > .section-description, .studio-accordion > .panel { margin:0 18px 18px; } 70%{box-shadow:0 0 0 6px rgba(53,216,121,0);opacity:.72} 100%{box-shadow:0 0 0 0 rgba(53,216,121,0);opacity:1} }
 
   
-.site-header{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:#050505;border:0;border-bottom:1px solid #5e1018;padding:14px 6%;box-shadow:0 5px 28px #e5091422}
+.site-header{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:#050505;border:0;border-bottom:1px solid #5e1018;padding:14px 6%;box-shadow:0 5px 28px #ff9d1922}
 .logo{font-size:27px;letter-spacing:1px;white-space:nowrap}
 .visual-nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,30px);flex:1}
 .visual-nav a{color:#fff;text-decoration:none;font-size:16px;padding:9px 2px;border-bottom:2px solid transparent}
-.visual-nav a:hover{color:#ff4550;border-color:#e50914}
+.visual-nav a:hover{color:#ff4550;border-color:#ff9d19}
 .hero{min-height:360px;padding:58px 9% 48px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background-image:linear-gradient(90deg,rgba(0,0,0,.20),rgba(0,0,0,.02)),url('lane-hero.webp');background-position:center;background-size:cover}
 .hero h1{font-size:clamp(30px,4vw,48px);font-weight:500;letter-spacing:0;margin:0 0 12px;text-transform:none}
 .hero h2{font-size:clamp(19px,2.2vw,28px);font-weight:400;color:#ddd;margin:0 0 5px}
 .hero p{font-size:clamp(18px,2vw,26px);color:#ddd;margin:0 0 26px}
-.hero .primary-btn{display:inline-block;padding:16px 34px;border-radius:40px;background:linear-gradient(120deg,#ff2638,#b90012);font-size:20px;font-weight:bold;text-decoration:none;color:white;box-shadow:0 0 22px #e5091455}
+.hero .primary-btn{display:inline-block;padding:16px 34px;border-radius:40px;background:linear-gradient(120deg,#ffad33,#a65d0c);font-size:20px;font-weight:bold;text-decoration:none;color:white;box-shadow:0 0 22px #ff9d1955}
 #pricing{padding-top:12px}
 #pricing .section-title{text-align:center;font-size:34px;margin-bottom:24px}
-.price-card{background:linear-gradient(145deg,#171010,#090909);border:1px solid #9f1b2b;box-shadow:0 0 18px #e5091410}
-.price-card.featured{box-shadow:0 0 24px #e5091433;border-color:#ff3545}
+.price-card{background:linear-gradient(145deg,#171010,#090909);border:1px solid #9f1b2b;box-shadow:0 0 18px #ff9d1910}
+.price-card.featured{box-shadow:0 0 24px #ff9d1933;border-color:#ffb347}
 .price-card .buy-credit-btn{background:linear-gradient(90deg,#f21a2c,#b60012);border:1px solid #ff4654}
 .generation-limits-showcase{display:grid;grid-template-columns:1fr;max-width:620px;margin:26px auto 20px;padding:18px 24px;border:1px solid #70202a;border-radius:16px;background:linear-gradient(145deg,#17090b,#080808)}
 .generation-limits-showcase h3{margin:0 0 10px;font-size:24px}
 .limit-row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #4b2529}
 .limit-row strong{color:#fff}.limit-row span{color:#ddd;text-align:right}
-.premium-image-plan{background:linear-gradient(135deg,#26070c,#090909 55%,#35060c);border:2px solid #ff3448;box-shadow:0 0 28px #e5091444;text-align:center}
+.premium-image-plan{background:linear-gradient(135deg,#26070c,#090909 55%,#35060c);border:2px solid #ffb347;box-shadow:0 0 28px #ff9d1944;text-align:center}
 .premium-image-plan h3{font-size:22px;color:#ff5360}
 .premium-image-plan strong{font-size:24px}
 @media(max-width:900px){.visual-nav{order:3;flex-basis:100%;overflow-x:auto;justify-content:flex-start}.hero{padding:45px 7%;min-height:310px}.hero h1{font-size:32px}}
@@ -607,26 +613,26 @@
 }
 
 /* LANE AI STUDIO — red/black generation status visualizer */
-.video-live-panel{margin:18px 0;padding:20px;border:1px solid #78202a;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#351016 0,#170b0e 48%,#080808 100%);box-shadow:0 12px 34px #0008,0 0 22px #e5091420;color:#fff}
+.video-live-panel{margin:18px 0;padding:20px;border:1px solid #78202a;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#3a2208 0,#170b0e 48%,#080808 100%);box-shadow:0 12px 34px #0008,0 0 22px #ff9d1920;color:#fff}
 .video-live-panel[hidden]{display:none!important}.video-live-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.video-live-title{font-weight:900;letter-spacing:1.8px;color:#fff}.video-live-badge{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#ff6974;border:1px solid #a82b38;border-radius:30px;padding:6px 10px;background:#3a0d14}
 .video-live-eq{height:104px;display:flex;align-items:center;justify-content:center;gap:5px;margin:12px 0 4px;padding:8px 5px;border-radius:10px;background:linear-gradient(180deg,#090909,#1b090d);overflow:hidden}
-.video-live-eq span{display:block;width:5px;height:var(--bar,24%);min-height:7px;border-radius:5px;background:linear-gradient(180deg,#ff727b,#ed2638 60%,#850817);box-shadow:0 0 9px #ff263855;animation:laneEq 850ms ease-in-out infinite alternate;animation-delay:var(--delay,0ms)}
+.video-live-eq span{display:block;width:5px;height:var(--bar,24%);min-height:7px;border-radius:5px;background:linear-gradient(180deg,#ff727b,#ed2638 60%,#850817);box-shadow:0 0 9px #ffad3355;animation:laneEq 850ms ease-in-out infinite alternate;animation-delay:var(--delay,0ms)}
 @keyframes laneEq{0%{transform:scaleY(.28);opacity:.7}100%{transform:scaleY(1);opacity:1}}
-.video-live-clock{text-align:center;font-size:30px;font-weight:900;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:5px 0 0}.video-live-caption{text-align:center;color:#bdaeb0;font-size:10px;letter-spacing:1.4px;margin-top:2px}.video-live-message{text-align:center;color:#ff6570;font-size:12px;font-weight:800;letter-spacing:1px;margin-top:12px}.video-live-meta{display:flex;justify-content:space-between;gap:10px;margin-top:15px;padding-top:12px;border-top:1px solid #4a2026;font-size:12px}.video-live-meta span:first-child{color:#a99b9d}.video-live-meta strong{color:#ff6974}.video-ready-action{display:inline-flex;align-items:center;justify-content:center;margin-top:15px;padding:13px 20px;border-radius:9px;background:linear-gradient(100deg,#ff3448,#b90017);border:1px solid #ff6671;color:#fff!important;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:1px;box-shadow:0 0 18px #e5091444;cursor:pointer}.video-ready-action:hover{filter:brightness(1.12)}
+.video-live-clock{text-align:center;font-size:30px;font-weight:900;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:5px 0 0}.video-live-caption{text-align:center;color:#bdaeb0;font-size:10px;letter-spacing:1.4px;margin-top:2px}.video-live-message{text-align:center;color:#ff6570;font-size:12px;font-weight:800;letter-spacing:1px;margin-top:12px}.video-live-meta{display:flex;justify-content:space-between;gap:10px;margin-top:15px;padding-top:12px;border-top:1px solid #4a2026;font-size:12px}.video-live-meta span:first-child{color:#a99b9d}.video-live-meta strong{color:#ff6974}.video-ready-action{display:inline-flex;align-items:center;justify-content:center;margin-top:15px;padding:13px 20px;border-radius:9px;background:linear-gradient(100deg,#ffb347,#a65d0c);border:1px solid #ff6671;color:#fff!important;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:1px;box-shadow:0 0 18px #ff9d1944;cursor:pointer}.video-ready-action:hover{filter:brightness(1.12)}
 @media(prefers-reduced-motion:reduce){.video-live-eq span{animation:none}}
 
 
 .video-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
-.video-tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:16px;border:1px solid #63202a;border-radius:13px;background:linear-gradient(145deg,#1a0c10,#090909);color:#fff;cursor:pointer;min-height:112px}
-.video-tool-card:hover,.video-tool-card:focus-visible{border-color:#ed2638;box-shadow:0 0 16px #e5091425;outline:none}
+.video-tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:16px;border:1px solid #7a4300;border-radius:13px;background:linear-gradient(145deg,#1a0c10,#090909);color:#fff;cursor:pointer;min-height:112px}
+.video-tool-card:hover,.video-tool-card:focus-visible{border-color:#ed2638;box-shadow:0 0 16px #ff9d1925;outline:none}
 .video-tool-icon{font-size:24px;font-weight:900;color:#ff4655}.video-tool-name{font-size:12px;font-weight:900;letter-spacing:1px}.video-tool-description{font-size:11px;line-height:1.45;color:#bdaeb0}
 .video-tool-panel{margin:12px 0;padding:17px;border:1px solid #78202a;border-radius:13px;background:linear-gradient(145deg,#1a0c10,#090909);color:#fff}
-.lip-sync-optin{display:flex;align-items:center;gap:11px;margin:16px 0 10px;padding:14px 16px;border:1px solid #63202a;border-radius:12px;background:linear-gradient(145deg,#1a0c10,#090909);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.lip-sync-optin{display:flex;align-items:center;gap:11px;margin:16px 0 10px;padding:14px 16px;border:1px solid #7a4300;border-radius:12px;background:linear-gradient(145deg,#1a0c10,#090909);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
 .lip-sync-optin input{width:19px;height:19px;accent-color:#ed2638;flex:0 0 auto}
 .lip-sync-optin small{display:block;margin-top:3px;color:#bdaeb1;font-size:11px;font-weight:500}
 .video-tool-panel[hidden]{display:none!important}.video-tool-panel-title{font-size:14px;font-weight:900;letter-spacing:1.3px;color:#ff5966}.video-tool-panel p{font-size:12px;line-height:1.55;color:#c4b7b9}
 .video-file-picker{display:flex;align-items:center;justify-content:center;margin-top:12px;padding:12px;border:1px dashed #a82b38;border-radius:9px;color:#ff6974;font-size:11px;font-weight:900;letter-spacing:.8px;cursor:pointer}
-.video-file-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.video-file-name{font-size:11px;color:#e7dfe0;margin:7px 2px 10px;overflow-wrap:anywhere}.video-tool-note{font-size:10px;line-height:1.5;color:#a99b9d;margin-top:8px}.lipsync-duration-guidance{font-size:12px;line-height:1.55;color:#e5c7cb;padding:9px 11px;margin:9px 0 12px;border-left:3px solid #e50914;background:#170b0d;border-radius:4px}.lipsync-duration-guidance strong{color:#ff6974}.video-tool-action{width:100%;margin-top:14px;padding:12px;border:1px solid #a82b38;border-radius:8px;background:#321016;color:#ff8a92;font-weight:900;letter-spacing:1px;cursor:pointer}.video-tool-action::before{content:"✦";display:inline-block;margin-right:9px;font-size:16px;vertical-align:-1px}
+.video-file-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.video-file-name{font-size:11px;color:#e7dfe0;margin:7px 2px 10px;overflow-wrap:anywhere}.video-tool-note{font-size:10px;line-height:1.5;color:#a99b9d;margin-top:8px}.lipsync-duration-guidance{font-size:12px;line-height:1.55;color:#e5c7cb;padding:9px 11px;margin:9px 0 12px;border-left:3px solid #ff9d19;background:#170b0d;border-radius:4px}.lipsync-duration-guidance strong{color:#ff6974}.video-tool-action{width:100%;margin-top:14px;padding:12px;border:1px solid #a82b38;border-radius:8px;background:#321016;color:#ff8a92;font-weight:900;letter-spacing:1px;cursor:pointer}.video-tool-action::before{content:"✦";display:inline-block;margin-right:9px;font-size:16px;vertical-align:-1px}
 @media(max-width:520px){.video-tools-grid{grid-template-columns:1fr}.video-tool-card{min-height:92px}}
 
 
@@ -949,7 +955,7 @@ header.site-header > div.logo span { color:#f20d20 !important; font:inherit !imp
   box-shadow:0 0 12px #f20d2028 !important;
 }
 .main-menu > summary:hover,.main-menu[open] > summary,.main-menu-dropdown a:hover { background:#29090e !important; color:#fff !important; border-color:#f20d20 !important; }
-.menu-icon { color:#ff2638 !important; text-shadow:0 0 10px #f20d20 !important; }
+.menu-icon { color:#ffad33 !important; text-shadow:0 0 10px #f20d20 !important; }
 .credit-counter { color:#f4f5f7 !important; border:1px solid #9da3ac !important; background:linear-gradient(145deg,#17191e,#050506) !important; box-shadow:0 0 12px #f20d2025 !important; }
 .lane-cinematic-hero {
   position:relative !important; isolation:isolate; overflow:hidden !important;
@@ -972,27 +978,27 @@ header.site-header > div.logo span { color:#f20d20 !important; font:inherit !imp
 .lane-hero-kicker { display:flex; align-items:center; justify-content:center; gap:clamp(10px,2vw,28px); color:#f3f4f6; font-size:clamp(12px,1.55vw,22px); font-weight:700; letter-spacing:.32em; margin:4px 0 24px; }
 .lane-hero-kicker span { display:block; width:clamp(24px,7vw,110px); height:2px; background:linear-gradient(90deg,transparent,#f20d20); box-shadow:0 0 9px #f20d20; }
 .lane-hero-kicker span:last-child { transform:scaleX(-1); }
-.lane-hero-kicker b { color:#ff3445; }
+.lane-hero-kicker b { color:#ffb347; }
 .lane-hero-tagline { margin:0 0 clamp(28px,4vw,52px) !important; padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; border-radius:0 !important; color:#f4f5f7 !important; font-family:Arial,Helvetica,sans-serif !important; font-size:clamp(24px,3.5vw,48px) !important; line-height:1.15; font-weight:800 !important; font-style:italic; letter-spacing:-.02em !important; text-shadow:0 3px 12px #000,0 0 15px #fff3 !important; }
 .lane-hero-tagline span { color:#f20d20; text-shadow:0 0 16px #f20d20 !important; }
 .lane-hero-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,2vw,24px); width:min(100%,1120px); }
 .lane-hero-action {
   min-height:clamp(78px,8vw,118px); display:flex; align-items:center; justify-content:center; gap:clamp(10px,1.5vw,20px);
-  padding:14px 18px; border:2px solid #ff2638; border-radius:999px;
+  padding:14px 18px; border:2px solid #ffad33; border-radius:999px;
   color:#f7f7f8 !important; text-decoration:none !important; font-size:clamp(17px,2.2vw,30px); font-weight:900;
   background:linear-gradient(180deg,rgba(45,45,49,.92),rgba(2,2,3,.96) 52%,rgba(15,4,6,.96));
-  box-shadow:0 0 7px #fff8 inset,0 0 8px #ff2638,0 0 22px #f20d2090,inset 0 -8px 18px #f20d2028;
+  box-shadow:0 0 7px #fff8 inset,0 0 8px #ffad33,0 0 22px #f20d2090,inset 0 -8px 18px #f20d2028;
   transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
 }
-.lane-hero-action:hover { transform:translateY(-4px); filter:brightness(1.16); box-shadow:0 0 10px #fff9 inset,0 0 13px #ff2638,0 0 34px #f20d20b0; }
-.lane-action-icon { color:#ff3445; font-size:clamp(28px,3.5vw,48px); line-height:1; text-shadow:0 0 13px #f20d20; }
+.lane-hero-action:hover { transform:translateY(-4px); filter:brightness(1.16); box-shadow:0 0 10px #fff9 inset,0 0 13px #ffad33,0 0 34px #f20d20b0; }
+.lane-action-icon { color:#ffb347; font-size:clamp(28px,3.5vw,48px); line-height:1; text-shadow:0 0 13px #f20d20; }
 .lane-hero-benefits { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:12px 22px; margin-top:clamp(24px,3vw,42px); }
 .lane-hero-benefits span { border:1px solid #8e333b; border-radius:999px; padding:9px 20px; color:#f4f5f7; background:rgba(0,0,0,.68); font-size:clamp(13px,1.35vw,18px); box-shadow:0 0 12px #f20d2028; }
 /* Red/steel accents replace the previous gold treatment across the rest of the site. */
 button,.primary-btn,.buy-credit-btn,.premium-buy-btn { border-color:#ff4654 !important; background:linear-gradient(110deg,#ff4856 0%,#c60015 48%,#75000b 100%) !important; color:#fff !important; box-shadow:0 0 12px #f20d2055 !important; }
 .secondary-btn,.studio-tabs a,.studio-accordion > summary,.library-filter { border-color:#777e88 !important; color:#f1f3f5 !important; background:linear-gradient(145deg,#202228,#090a0c) !important; }
 input,textarea,select { border-color:#555b63 !important; background:#090a0c !important; color:#f5f6f8 !important; accent-color:#f20d20; }
-input:focus,textarea:focus,select:focus { outline:1px solid #ff3445 !important; box-shadow:0 0 12px #f20d2044 !important; }
+input:focus,textarea:focus,select:focus { outline:1px solid #ffb347 !important; box-shadow:0 0 12px #f20d2044 !important; }
 .panel,.card,.price-card,.studio-accordion,.generation-limits-showcase,.premium-image-plan,.lane-promo-shell,.main-menu-dropdown { border-color:#555b63 !important; box-shadow:0 0 18px #0009,inset 0 0 16px #fff1 !important; }
 .price-card,.generation-limits-showcase,.premium-image-plan { background:linear-gradient(145deg,#1a1c21,#08090b 68%,#16080b) !important; }
 .price-card.featured,.premium-image-plan { border-color:#f20d20 !important; }
@@ -1153,8 +1159,8 @@ body>#myfiles,#myfiles{display:none}
 /* MY FILES — refined icon filters */
 .library-toolbar{gap:10px;align-items:center}
 .library-filter{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 16px;border:1px solid #493137;border-radius:12px;background:linear-gradient(145deg,#211719,#111);color:#e8dfe0;font-size:13px;font-weight:700;letter-spacing:.15px;box-shadow:inset 0 1px 0 #ffffff0b,0 4px 12px #0005;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
-.library-filter:hover{transform:translateY(-2px);border-color:#b94b57;background:linear-gradient(145deg,#32191e,#171012);box-shadow:0 7px 18px #0007,0 0 12px #e509141c}
-.library-filter.active{border-color:#ff5260;background:linear-gradient(135deg,#a91625,#4a0d15 72%);color:#fff;box-shadow:0 0 0 1px #ff526044,0 5px 18px #e5091433}
+.library-filter:hover{transform:translateY(-2px);border-color:#b94b57;background:linear-gradient(145deg,#32191e,#171012);box-shadow:0 7px 18px #0007,0 0 12px #ff9d191c}
+.library-filter.active{border-color:#ff5260;background:linear-gradient(135deg,#a91625,#4a0d15 72%);color:#fff;box-shadow:0 0 0 1px #ff526044,0 5px 18px #ff9d1933}
 .library-icon{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;flex:0 0 25px;border:1px solid #75414a;border-radius:8px;background:#0b090a;color:#ff7b85}
 .library-filter.active .library-icon{border-color:#ff9ca4;background:#710e1a;color:#fff}
 .library-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1196,7 +1202,7 @@ body>#myfiles,#myfiles{display:none}
 .lane-studio-showcase{width:min(1700px,96%);margin:18px auto 28px;display:grid;gap:10px}
 .lane-showcase-card{--accent:#ff941c;position:relative;isolation:isolate;min-height:212px;display:grid;grid-template-columns:150px minmax(390px,.95fr) minmax(300px,1.05fr);align-items:center;overflow:hidden;border:1px solid var(--accent);border-radius:15px;background:#050505;box-shadow:0 8px 30px #0009}
 .lane-showcase-card:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 18% 50%,#ff8c1c1c,transparent 38%),linear-gradient(90deg,#050505 0%,#050505 42%,#050505aa 65%,#05050544)}
-.lane-showcase-video{--accent:#ff8f18}.lane-showcase-image{--accent:#ff9b27}.lane-showcase-music{--accent:#ff9b19}.lane-showcase-face{--accent:#ff941c}
+.lane-showcase-video{--accent:#ff8f18}.lane-showcase-image{--accent:#ff9b27}.lane-showcase-music{--accent:#ff9b19}
 .lane-showcase-icon{display:flex;align-items:center;justify-content:center;margin:auto;width:100px;height:100px;border:2px solid var(--accent);border-radius:20px;color:var(--accent);font-size:65px;line-height:1;text-shadow:0 0 18px var(--accent);box-shadow:0 0 22px #ff8c1c55,inset 0 0 20px #ff8c1c22;transform:rotate(-5deg)}
 .lane-showcase-copy{position:relative;z-index:2;padding:17px 8px 17px 0;min-width:0}
 .lane-showcase-brand{display:block;color:#fff;font-size:clamp(25px,3vw,38px);font-weight:950;font-style:italic;line-height:.95;letter-spacing:-.05em}
@@ -1208,7 +1214,7 @@ body>#myfiles,#myfiles{display:none}
 .lane-showcase-cta{display:inline-flex;align-items:center;gap:18px;padding:10px 19px;border:1px solid #ffbd61;border-radius:24px;background:linear-gradient(100deg,#ffae2b,#f06b06);color:#160c03;font-size:12px;font-weight:950;box-shadow:0 0 18px #ff8c1c55;cursor:pointer;transition:transform .18s,box-shadow .18s}
 .lane-showcase-cta:hover{transform:translateY(-2px);box-shadow:0 0 26px #ff8c1c99}
 .lane-showcase-cta b{font-size:18px;line-height:10px}
-.lane-showcase-visual,.lane-showcase-equalizer,.lane-showcase-face-visual{position:absolute;z-index:-1;right:0;top:0;bottom:0;width:53%;overflow:hidden}
+.lane-showcase-visual,.lane-showcase-equalizer,
 .lane-showcase-dancers{background:radial-gradient(ellipse at 75% 10%,#ff5b1c66,transparent 35%),linear-gradient(90deg,#050505 0%,#05050500 38%),linear-gradient(0deg,#05050544,#05050500),url('https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1800&q=90') center 38%/cover no-repeat}
 .lane-showcase-portrait{background:radial-gradient(ellipse at 82% 18%,#fff0c866,transparent 27%),radial-gradient(ellipse at 85% 80%,#d8e4f066,transparent 32%),linear-gradient(90deg,#050505 0%,#05050500 42%),linear-gradient(115deg,#ffbd3b22,#d9e2ef22 55%),url('https://i.pinimg.com/736x/b2/dc/0d/b2dc0de409e7f901890971ae390efe91.jpg') center 35%/cover no-repeat}
 .lane-showcase-equalizer{width:57%;background:radial-gradient(ellipse at 56% 76%,#ff790044,transparent 55%),linear-gradient(90deg,#05050500,#050505 100%)}
@@ -1218,13 +1224,13 @@ body>#myfiles,#myfiles{display:none}
 .lane-eq-wave{position:absolute;left:0;right:0;bottom:22%;height:38%;border-top:2px solid #ff9b27;filter:drop-shadow(0 0 8px #ff7800);border-radius:50%;transform:rotate(-5deg) scaleX(1.2)}
 .lane-eq-headphones{position:absolute;right:4%;top:10%;font-size:100px;color:#ff9a1d;text-shadow:0 0 20px #ff7300;opacity:.85}
 .lane-eq-headphones span{font-size:35px;vertical-align:middle}
-.lane-showcase-face-visual{width:55%;background:radial-gradient(ellipse at 65% 10%,#f05bff66,transparent 34%),linear-gradient(90deg,#050505 0%,#05050500 35%),linear-gradient(0deg,#05050555,#05050500),url('https://raw.githubusercontent.com/hadsev6-source/lane-video-ai/main/WhatsApp%20Image%202026-11-22%20at%2020.01.19.jpeg') center 48%/cover no-repeat}
+
 .lane-showcase-genres{position:absolute;z-index:2;right:15px;top:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
 .lane-showcase-genres span{padding:6px 10px;border:1px solid #ff941c;border-radius:20px;background:#090909d9;color:#fff;font-size:9px;font-weight:900}
-.lane-showcase-face .lane-showcase-copy{padding-top:38px}
-.lane-face-icon{border-radius:50%;font-size:70px}
-@media(max-width:850px){.lane-showcase-card{grid-template-columns:105px minmax(0,1fr);min-height:205px}.lane-showcase-icon{width:72px;height:72px;font-size:48px}.lane-showcase-visual,.lane-showcase-equalizer,.lane-showcase-face-visual{width:48%;opacity:.45}.lane-showcase-copy{padding-right:12px}.lane-showcase-copy h2{font-size:clamp(23px,4vw,32px)}.lane-showcase-genres{max-width:45%;top:8px;right:8px}.lane-showcase-genres span{font-size:8px;padding:4px 7px}}
-@media(max-width:560px){.lane-studio-showcase{width:94%;gap:9px;margin:18px auto 24px}.lane-showcase-card{grid-template-columns:68px minmax(0,1fr);min-height:184px;border-radius:11px}.lane-showcase-icon{width:48px;height:48px;border-radius:12px;font-size:32px}.lane-showcase-copy{padding:14px 8px 14px 0}.lane-showcase-brand{font-size:23px}.lane-showcase-copy h2{font-size:clamp(20px,6vw,27px)}.lane-showcase-copy>p{font-size:8px;letter-spacing:.12em;margin-bottom:10px}.lane-showcase-features{gap:8px;font-size:16px;margin-bottom:10px;flex-wrap:wrap}.lane-showcase-features small{font-size:7px}.lane-showcase-cta{padding:8px 12px;font-size:10px;gap:10px}.lane-showcase-visual,.lane-showcase-equalizer,.lane-showcase-face-visual{width:45%;opacity:.28}.lane-showcase-genres{position:relative;grid-column:2;grid-row:1;justify-content:flex-start;max-width:none;margin:5px 8px 0 0;right:auto;top:auto;z-index:3}.lane-showcase-genres span{font-size:7px;padding:3px 6px}.lane-showcase-face .lane-showcase-copy{padding-top:8px}.lane-showcase-face{min-height:210px}}
+
+
+@media(max-width:850px){.lane-showcase-card{grid-template-columns:105px minmax(0,1fr);min-height:205px}.lane-showcase-icon{width:72px;height:72px;font-size:48px}.lane-showcase-visual,.lane-showcase-equalizer,.lane-showcase-copy{padding-right:12px}.lane-showcase-copy h2{font-size:clamp(23px,4vw,32px)}.lane-showcase-genres{max-width:45%;top:8px;right:8px}.lane-showcase-genres span{font-size:8px;padding:4px 7px}}
+@media(max-width:560px){.lane-studio-showcase{width:94%;gap:9px;margin:18px auto 24px}.lane-showcase-card{grid-template-columns:68px minmax(0,1fr);min-height:184px;border-radius:11px}.lane-showcase-icon{width:48px;height:48px;border-radius:12px;font-size:32px}.lane-showcase-copy{padding:14px 8px 14px 0}.lane-showcase-brand{font-size:23px}.lane-showcase-copy h2{font-size:clamp(20px,6vw,27px)}.lane-showcase-copy>p{font-size:8px;letter-spacing:.12em;margin-bottom:10px}.lane-showcase-features{gap:8px;font-size:16px;margin-bottom:10px;flex-wrap:wrap}.lane-showcase-features small{font-size:7px}.lane-showcase-cta{padding:8px 12px;font-size:10px;gap:10px}.lane-showcase-visual,.lane-showcase-equalizer,.lane-showcase-genres{position:relative;grid-column:2;grid-row:1;justify-content:flex-start;max-width:none;margin:5px 8px 0 0;right:auto;top:auto;z-index:3}.lane-showcase-genres span{font-size:7px;padding:3px 6px}}
 
 /* Cinematic treatments for the four horizontal studio banners */
 .lane-showcase-dancers{background-image:linear-gradient(90deg,#050505 0%,#05050500 43%),linear-gradient(0deg,#05050566,transparent 48%),url('https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1800&q=90');background-position:center,center,center 38%;background-size:cover}
@@ -1239,10 +1245,10 @@ body>#myfiles,#myfiles{display:none}
 .lane-eq-orbit{position:absolute;left:18%;top:9%;width:66%;height:82%;border:1px solid #ffae3d66;border-radius:50%;transform:rotate(-17deg);box-shadow:0 0 35px #ff8a1622,inset 0 0 30px #ff8a161c}
 .lane-eq-wave{height:42%;bottom:26%;border-top:3px solid #ffe08a;filter:drop-shadow(0 0 12px #ff7800)}
 .lane-eq-headphones{right:8%;top:7%;font-size:76px;text-shadow:0 0 12px #ff8a16,0 0 35px #ff4b00}
-.lane-showcase-face-visual{background-image:linear-gradient(90deg,#050505 0%,#05050500 48%),linear-gradient(0deg,#05050577,transparent 55%),url('https://raw.githubusercontent.com/hadsev6-source/lane-video-ai/main/WhatsApp%20Image%202026-11-22%20at%2020.01.19.jpeg');background-position:center,center,center 48%;background-size:cover}
-.lane-face-lights{position:absolute;inset:0;background:radial-gradient(ellipse at 72% 18%,#ff8b1c88,transparent 25%),radial-gradient(ellipse at 90% 75%,#b829ff66,transparent 35%);mix-blend-mode:screen}
+
+
 .lane-showcase-card{min-height:228px}
-@media(max-width:560px){.lane-showcase-card{min-height:194px}.lane-showcase-face{min-height:210px}}
+@media(max-width:560px){.lane-showcase-card{min-height:194px}}
 
 
 /* Keep the connected generator workspaces available while removing only their duplicate title strips. */
@@ -1271,85 +1277,23 @@ body>#myfiles,#myfiles{display:none}
 .dance-preview-notice{padding:12px;border:1px solid #8a5b25;background:#24190e;color:#ffd59f;border-radius:9px;font-size:12px;font-weight:800;letter-spacing:.04em;margin-bottom:16px}
 .dance-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.dance-preview-card{padding:16px;border:1px solid #34363b;border-radius:12px;background:#17191e;display:flex;flex-direction:column;gap:8px;min-width:0}.dance-preview-card h3{font-size:13px;color:#ffb66a;margin:0 0 5px;letter-spacing:.07em}.dance-preview-card label{font-size:11px;color:#ddd;font-weight:800}.dance-preview-card input,.dance-preview-card select,.dance-preview-card textarea{box-sizing:border-box;width:100%;padding:11px;border-radius:8px;border:1px solid #4b4e55;background:#0e1014;color:#fff;font:inherit}.dance-preview-card textarea{min-height:75px;resize:vertical}.dance-preview-help{color:#aaa;font-size:12px;line-height:1.5;margin:4px 0}.dance-preview-footer{margin-top:16px;padding:16px;border:1px solid #444;border-radius:12px;background:#191919;display:flex;align-items:center;justify-content:space-between;gap:16px}.dance-preview-footer p{margin:6px 0;color:#ccc;font-size:13px}.dance-preview-footer small{color:#ffbd75}.dance-preview-footer button{padding:12px 18px;border:0;border-radius:8px;background:#ff9b32;color:#160c03;font-weight:900}
 @media(max-width:650px){.dance-preview-dialog{padding:14px}.dance-preview-grid{grid-template-columns:1fr}.dance-preview-hero{min-height:180px;padding:18px}.dance-preview-footer{align-items:flex-start;flex-direction:column}.dance-preview-top h2{font-size:22px}}
-#faceLabModal{display:none;position:fixed;inset:0;z-index:10050;background:#000e;overflow:auto;padding:24px 14px}
-#faceLabModal.open{display:flex;align-items:flex-start;justify-content:center}
-.face-lab-dialog{width:min(720px,100%);margin:auto;background:#101010;border:1px solid #a84d16;border-radius:16px;padding:22px;box-shadow:0 20px 80px #000}
-.face-lab-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.face-lab-head h2{margin:0;color:#ff9b32;font-size:24px;font-weight:950}
-.face-lab-close{background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:9px 12px}
-.face-lab-intro{color:#bbb;line-height:1.6;font-size:14px}
-.face-lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
-.face-lab-field{display:flex;flex-direction:column;gap:8px;min-width:0}
-.face-lab-field label{font-size:12px;color:#ffbd75;font-weight:800;letter-spacing:.06em}
-.face-lab-field input,.face-lab-field select{width:100%;padding:12px;background:#1d1d1d;border:1px solid #555;border-radius:8px;color:#fff}
-.face-lab-cost{background:#21160d;border:1px solid #87501e;border-radius:9px;padding:13px;color:#eee;font-size:14px;line-height:1.6}
-.face-lab-action{width:100%;padding:14px;border:0;border-radius:9px;background:linear-gradient(100deg,#ffb13b,#e66b08);color:#160c03;font-weight:950;letter-spacing:.04em}
-.face-lab-status{margin-top:14px;color:#eee;line-height:1.6;overflow-wrap:anywhere}
-.face-lab-result{display:none;margin-top:14px}
-.face-lab-result a{color:#ffb35b;font-weight:800}
-@media(max-width:600px){.face-lab-dialog{padding:16px}.face-lab-grid{grid-template-columns:1fr}}
 
-
-/* Dance Studio — five clear creation choices on the homepage, replacing the old Face Lab hero. */
-.dance-home-mode-grid{width:min(1700px,96%);margin:18px auto 28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.dance-home-mode{min-width:0;min-height:225px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;padding:18px 15px;border:1px solid #ff9b32;border-radius:16px;background:radial-gradient(ellipse at 50% 5%,#69370f88,transparent 55%),linear-gradient(145deg,#1a1209,#080808 72%);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 26px #0009,0 0 14px #e88c2620;transition:transform .18s,border-color .18s,box-shadow .18s}
-.dance-home-mode:hover{transform:translateY(-3px);border-color:#ffd080;box-shadow:0 10px 28px #e88c2640}
-.dance-home-mode-icon{width:100%;height:78px;display:flex;align-items:center;justify-content:center;color:#ff9b32;font-size:49px;text-shadow:0 0 20px #ff941c88}
-.dance-home-mode strong{font-size:clamp(13px,1.15vw,17px);font-weight:900;line-height:1.2}
-.dance-home-mode>span:not(.dance-home-mode-icon){font-size:12px;line-height:1.45;color:#d6c3a9;min-height:50px}
-.dance-home-mode em{margin-top:auto;color:#ffb45d;font-size:10px;font-style:normal;font-weight:900;letter-spacing:.06em}
-@media(max-width:900px){.dance-home-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.dance-home-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px auto 22px}.dance-home-mode{min-height:205px;padding:13px 11px;gap:8px}.dance-home-mode-icon{height:65px;font-size:42px}.dance-home-mode strong{font-size:13px}.dance-home-mode>span:not(.dance-home-mode-icon){font-size:11px;min-height:46px}.dance-home-mode em{font-size:9px}}
-\n.dance-clip-control{margin:16px 0;padding:16px;border:1px solid #8d6ab4;border-radius:12px;background:#171020}.dance-clip-control>label{display:block;font-size:13px;font-weight:900;letter-spacing:.08em;margin-bottom:12px;color:#f2eaff}.dance-clip-control input[type=range]{width:100%;height:42px;padding:0;accent-color:#c58aff;cursor:ew-resize;touch-action:pan-y}.dance-clip-readout{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:#bca9d3}.dance-clip-readout span{display:grid;gap:5px}.dance-clip-readout strong{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}.dance-wave-handle{display:none!important}.dance-wave-selection{background:rgba(175,105,255,.22)!important;border-left:2px solid #d6aaff!important;border-right:2px solid #d6aaff!important}.dance-wave-playhead{position:absolute;z-index:4;top:0;bottom:0;left:0;width:2px;background:#fff;box-shadow:0 0 7px #fff;pointer-events:none;display:none}.dance-wave-playhead:before{content:"";position:absolute;top:0;left:-4px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid #fff}#danceStudioPreview .dance-waveform-wrap{height:150px!important;cursor:crosshair}#danceStudioPreview .dance-wave-help{line-height:1.5;margin-top:8px}.dance-time-ruler{display:flex;justify-content:space-between;color:#bca9d3;font-size:10px;font-variant-numeric:tabular-nums;padding:5px 2px 0}</style>
-
-<style>
-/* Credit packages: always three cards per row, including mobile */
-#pricing .price-grid {
-  display:grid !important;
-  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-  gap:14px !important;
-  width:min(100%,1080px) !important;
-  margin:22px auto 0 !important;
-}
-#pricing .price-card {
-  display:flex !important;
-  flex-direction:column !important;
-  align-items:center !important;
-  justify-content:space-between !important;
-  gap:10px !important;
-  min-width:0 !important;
-  min-height:190px !important;
-  padding:18px 14px !important;
-  border:1px solid #555b63 !important;
-  border-top:3px solid #f20d20 !important;
-  border-radius:10px !important;
-  background:linear-gradient(145deg,#17191e,#09090b 72%) !important;
-  box-shadow:0 5px 18px #0008 !important;
-  text-align:center !important;
-}
-#pricing .price-card.featured {
-  border-color:#f20d20 !important;
-  background:linear-gradient(145deg,#260b10,#101014 72%) !important;
-}
-#pricing .price-card h3 { margin:0 !important; font-size:19px !important; }
-#pricing .price-card .price { margin:0 !important; font-size:29px !important; white-space:nowrap !important; }
-#pricing .price-card strong { color:#c9cbd0 !important; font-size:13px !important; line-height:1.4 !important; overflow-wrap:anywhere !important; }
-#pricing .price-card .buy-credit-btn {
-  width:100% !important; max-width:190px !important; margin:0 !important;
-  padding:11px 8px !important; border-radius:6px !important;
-  font-size:12px !important; font-weight:900 !important; white-space:normal !important;
-}
-@media(max-width:650px) {
-  #pricing .price-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:7px !important; }
-  #pricing .price-card { min-height:150px !important; padding:11px 6px !important; gap:7px !important; }
-  #pricing .price-card h3 { font-size:clamp(11px,3.2vw,15px) !important; }
-  #pricing .price-card .price { font-size:clamp(17px,5vw,23px) !important; }
-  #pricing .price-card strong { font-size:clamp(9px,2.5vw,11px) !important; line-height:1.3 !important; }
-  #pricing .price-card .buy-credit-btn { padding:8px 3px !important; font-size:clamp(8px,2.4vw,10px) !important; }
-}
-@media(max-width:360px) {
-  #pricing .price-grid { gap:5px !important; }
-  #pricing .price-card { padding:9px 4px !important; min-height:142px !important; }
+\n/* Mobile touch fix: keep studio controls above decorative layers and reliably tappable. */
+@media (max-width: 800px) {
+ #danceStudioPreview .video-tool-action,
+ #danceStudioPreview .dance-audio-preview-btn,
+ #danceStudioPreview button,
+ #danceStudioPreview select,
+ #danceStudioPreview input,
+ #danceStudioPreview textarea {
+  pointer-events:auto !important;
+  touch-action:manipulation;
+ }
+ #danceStudioPreview .video-tool-action,
+ #danceStudioPreview .dance-audio-preview-btn { position:relative; z-index:20; min-height:46px; }
+ #danceStudioPreview .dance-preview-dialog { position:relative; z-index:1001; }
+ #danceStudioPreview .dance-preview-card,
+ #danceStudioPreview .dance-mode-workspace { position:relative; }
 }
 </style>
 
@@ -1546,15 +1490,302 @@ body>#myfiles,#myfiles{display:none}
   #pricing > h3 { font-size:19px !important; margin-top:12px !important; }
   .mobile-menu-auth { display:block !important; width:100%; margin:5px 0; text-align:center; }
 }
+
+/* LANE responsive header and account-panel repair */
+#lanePricingMode{display:none;margin:0!important;max-width:100%!important;min-width:0!important;flex:1 1 100%;overflow-wrap:anywhere;line-height:1.45}
+#support,#support .panel,#support #signedIn{min-width:0;max-width:100%;width:100%}
+#support .danger-btn,#support button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+ header.site-header{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;column-gap:12px!important;row-gap:10px!important;
+  padding:14px 16px 12px!important;overflow:visible!important;
+ }
+ header.site-header>.logo{grid-column:1;grid-row:1;min-width:0!important;white-space:normal!important;font-size:clamp(18px,5vw,24px)!important;line-height:1.15!important;letter-spacing:.3px!important}
+ header.site-header>.logo span{white-space:nowrap!important}
+ header.site-header>.lane-croissant{display:none!important}
+ header.site-header>#lanePricingMode{grid-column:1/-1;grid-row:2;width:100%;font-size:12px!important;padding:10px 12px!important;margin:0!important}
+ header.site-header>.credit-counter{grid-column:1;grid-row:3;position:static!important;inset:auto!important;transform:none!important;justify-self:start;min-height:34px!important}
+ header.site-header>.visual-nav{grid-column:2;grid-row:3;display:flex!important;order:initial!important;flex:0 0 auto!important;width:auto!important;margin:0!important;padding:0!important;justify-content:flex-end!important}
+ header.site-header>.visual-nav a{display:none!important}
+ header.site-header>.visual-nav .header-auth-btn{display:inline-flex!important;max-width:170px!important;min-height:36px!important;padding:7px 10px!important;font-size:11px!important;white-space:normal!important}
+ header.site-header>.main-menu{grid-column:1/-1;grid-row:4;order:initial!important;justify-self:start;margin:0!important}
+ #support .panel{padding:14px!important}
+ #support .danger-btn{display:block;width:100%!important;min-height:42px!important}
+}
+@media(max-width:380px){
+ header.site-header{padding-left:12px!important;padding-right:12px!important}
+ header.site-header>.logo{font-size:18px!important}
+ header.site-header>.visual-nav .header-auth-btn{max-width:145px!important;font-size:10px!important}
+}
+
 </style>
 
+
+<style>
+/* LANE responsive visual refresh — balanced cards on phones, tablets and desktop */
+#laneDanceStudio{width:min(1480px,94%);margin:28px auto 42px;display:grid;gap:18px}
+#laneDanceStudio .dance-home-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+#laneDanceStudio .dance-home-mode{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;min-height:0;padding:0!important;overflow:hidden;border:1px solid #9a6b27;border-radius:14px;background:linear-gradient(160deg,#17130d,#080808 68%);color:#fff;text-align:left;box-shadow:0 8px 24px #0008;transition:transform .18s,border-color .18s,box-shadow .18s}
+#laneDanceStudio .dance-home-mode:hover{transform:translateY(-3px);border-color:#ffc15a;box-shadow:0 12px 30px #000b,0 0 16px #ffae2822}
+#laneDanceStudio .dance-home-mode-image{width:100%;height:clamp(145px,16vw,220px);flex:0 0 auto;object-fit:cover;border:0;border-bottom:1px solid #76501d}
+#laneDanceStudio .dance-home-mode strong{display:block;margin:16px 18px 7px!important;font-size:clamp(16px,1.35vw,21px);line-height:1.2;letter-spacing:.025em;overflow-wrap:anywhere}
+#laneDanceStudio .dance-home-mode>span{display:block;margin:0 18px 14px!important;color:#cfc7b8;font-size:14px;line-height:1.5;font-weight:400}
+#laneDanceStudio .dance-home-mode em{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin:0 18px 18px!important;padding:10px 15px;border:1px solid #d59a3d;border-radius:7px;background:#211707;color:#ffd27b;font-size:12px;line-height:1.2;font-style:normal;font-weight:800;letter-spacing:.04em}
+#laneDanceStudio .lane-showcase-card{grid-template-columns:110px minmax(0,1fr) minmax(260px,.85fr);min-height:230px}
+#laneDanceStudio .lane-showcase-copy{padding:22px 14px 22px 0}
+#laneDanceStudio .lane-showcase-features{flex-wrap:wrap;row-gap:9px}
+@media(max-width:900px){
+ #laneDanceStudio{width:94%;gap:14px}
+ #laneDanceStudio .dance-home-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ #laneDanceStudio .lane-showcase-card{grid-template-columns:82px minmax(0,1fr);min-height:205px}
+ #laneDanceStudio .lane-showcase-icon{width:58px;height:58px;font-size:39px}
+ #laneDanceStudio .lane-showcase-visual,#laneDanceStudio .lane-showcase-equalizer{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.22;pointer-events:none}
+ #laneDanceStudio .lane-showcase-copy{grid-column:2;grid-row:1;z-index:2;padding:18px 14px 18px 0}
+ #laneDanceStudio .lane-showcase-features{font-size:17px;gap:10px}
+ #laneDanceStudio .lane-showcase-features small{font-size:9px}
+}
+@media(max-width:600px){
+ #laneDanceStudio{width:calc(100% - 28px);margin:18px auto 28px;gap:12px}
+ #laneDanceStudio .dance-home-mode-grid{grid-template-columns:1fr;gap:12px}
+ #laneDanceStudio .dance-home-mode{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:start;min-height:0}
+ #laneDanceStudio .dance-home-mode-image{grid-column:1;grid-row:1/4;width:100%;height:100%;min-height:176px;max-height:220px;object-fit:cover;border:0;border-right:1px solid #76501d}
+ #laneDanceStudio .dance-home-mode strong{grid-column:2;grid-row:1;margin:13px 12px 6px!important;font-size:15px;line-height:1.22}
+ #laneDanceStudio .dance-home-mode>span{grid-column:2;grid-row:2;margin:0 12px 10px!important;font-size:12px;line-height:1.4}
+ #laneDanceStudio .dance-home-mode em{grid-column:2;grid-row:3;justify-self:start;align-self:end;margin:0 12px 12px!important;padding:8px 10px;font-size:10px;max-width:calc(100% - 24px)}
+ #laneDanceStudio .lane-showcase-card{grid-template-columns:58px minmax(0,1fr);min-height:190px;border-radius:12px}
+ #laneDanceStudio .lane-showcase-icon{width:42px;height:42px;border-radius:11px;font-size:28px}
+ #laneDanceStudio .lane-showcase-copy{padding:14px 10px 14px 0}
+ #laneDanceStudio .lane-showcase-brand{font-size:19px}
+ #laneDanceStudio .lane-showcase-copy h2{font-size:clamp(19px,5.5vw,25px);line-height:1.05;overflow-wrap:anywhere}
+ #laneDanceStudio .lane-showcase-copy>p{font-size:8px;letter-spacing:.12em;line-height:1.4}
+ #laneDanceStudio .lane-showcase-features{gap:7px 10px;margin-bottom:10px;font-size:15px}
+ #laneDanceStudio .lane-showcase-features span{white-space:normal}
+ #laneDanceStudio .lane-showcase-features small{font-size:8px}
+ #laneDanceStudio .lane-showcase-cta{padding:8px 12px;font-size:10px;gap:10px}
+}
+@media(max-width:380px){
+ #laneDanceStudio .dance-home-mode{grid-template-columns:38% minmax(0,1fr)}
+ #laneDanceStudio .dance-home-mode-image{min-height:184px}
+ #laneDanceStudio .dance-home-mode strong{font-size:13px}
+ #laneDanceStudio .dance-home-mode>span{font-size:11px}
+ #laneDanceStudio .dance-home-mode em{font-size:9px;padding:7px 8px}
+}
+</style>
+
+<style id="lane-responsive-layout-hotfix">
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+#laneDanceStudio{width:min(1480px,calc(100% - 48px));max-width:100%;margin:28px auto 42px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#laneDanceStudio .dance-home-mode-grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+#laneDanceStudio .dance-home-mode{width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;padding:0!important;border:1px solid #9a6b27;border-radius:14px;background:linear-gradient(160deg,#17130d,#080808 68%);color:#fff;text-align:left}
+#laneDanceStudio .dance-home-mode-image{display:block;width:100%;height:clamp(145px,16vw,220px);min-height:0;max-height:none;flex:0 0 auto;object-fit:cover;border:0;border-bottom:1px solid #76501d}
+#laneDanceStudio .dance-home-mode strong{display:block;margin:16px 18px 7px!important;font-size:clamp(16px,1.35vw,21px);line-height:1.2;overflow-wrap:anywhere}
+#laneDanceStudio .dance-home-mode>span{display:block;margin:0 18px 14px!important;color:#cfc7b8;font-size:14px;line-height:1.5;font-weight:400}
+#laneDanceStudio .dance-home-mode em{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin:0 18px 18px!important;padding:10px 15px;border:1px solid #d59a3d;border-radius:7px;background:#211707;color:#ffd27b;font-size:12px;line-height:1.2;font-style:normal;font-weight:800;max-width:calc(100% - 36px)}
+#laneDanceStudio .lane-showcase-card{width:100%;min-width:0}
+@media(max-width:900px){
+ #laneDanceStudio{width:calc(100% - 32px);margin:22px auto 32px}
+ #laneDanceStudio .dance-home-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+@media(max-width:600px){
+ #laneDanceStudio{width:calc(100% - 28px);margin:18px auto 28px;gap:12px}
+ #laneDanceStudio .dance-home-mode-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ #laneDanceStudio .dance-home-mode{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:start;min-height:176px}
+ #laneDanceStudio .dance-home-mode-image{grid-column:1;grid-row:1/4;width:100%;height:100%;min-height:176px;max-height:220px;object-fit:cover;border:0;border-right:1px solid #76501d}
+ #laneDanceStudio .dance-home-mode strong{grid-column:2;grid-row:1;margin:13px 12px 6px!important;font-size:15px;line-height:1.22}
+ #laneDanceStudio .dance-home-mode>span{grid-column:2;grid-row:2;margin:0 12px 10px!important;font-size:12px;line-height:1.4}
+ #laneDanceStudio .dance-home-mode em{grid-column:2;grid-row:3;justify-self:start;align-self:end;margin:0 12px 12px!important;padding:8px 10px;font-size:10px;max-width:calc(100% - 24px)}
+ #laneDanceStudio .lane-showcase-card{grid-template-columns:58px minmax(0,1fr);min-height:190px}
+ #laneDanceStudio .lane-showcase-copy{grid-column:2;grid-row:1;min-width:0;padding:14px 10px 14px 0}
+ #laneDanceStudio .lane-showcase-brand{font-size:19px}
+ #laneDanceStudio .lane-showcase-copy h2{font-size:clamp(19px,5.5vw,25px);line-height:1.05;overflow-wrap:anywhere}
+ #laneDanceStudio .lane-showcase-features{flex-wrap:wrap}
+}
+@media(max-width:380px){
+ #laneDanceStudio .dance-home-mode{grid-template-columns:38% minmax(0,1fr)}
+ #laneDanceStudio .dance-home-mode strong{font-size:13px}
+ #laneDanceStudio .dance-home-mode>span{font-size:11px}
+}
+</style>
+
+<style id="lane-polished-header-and-feature-cards">
+/* Polished account header: stable rows, no overlapping account controls. */
+@media(max-width:760px){
+ header.site-header{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  grid-template-areas:"brand brand brand" "credits menu auth"!important;
+  align-items:center!important;justify-items:stretch!important;
+  gap:10px 8px!important;padding:14px 16px 13px!important;
+  min-height:0!important;overflow:visible!important;
+ }
+ header.site-header>.logo{grid-area:brand!important;min-width:0!important;width:100%!important;font-size:clamp(19px,5vw,24px)!important;line-height:1.15!important;white-space:nowrap!important}
+ header.site-header>.logo:before{display:none!important}
+ header.site-header>.logo span{font-size:inherit!important;letter-spacing:inherit!important}
+ header.site-header>.lane-croissant{display:none!important}
+ header.site-header>#lanePricingMode{grid-column:1/-1!important;grid-row:2!important;margin:0!important;width:100%!important;max-width:none!important;font-size:12px!important;line-height:1.4!important}
+ header.site-header>.credit-counter{grid-area:credits!important;position:static!important;inset:auto!important;transform:none!important;justify-self:start!important;min-width:66px!important;min-height:36px!important;margin:0!important;padding:6px 10px!important;font-size:13px!important}
+ header.site-header>.main-menu{grid-area:menu!important;justify-self:center!important;align-self:center!important;margin:0!important}
+ header.site-header>.main-menu>summary{min-width:104px!important;min-height:40px!important;padding:8px 12px!important;font-size:14px!important;white-space:nowrap!important}
+ header.site-header>.visual-nav{grid-area:auth!important;display:flex!important;justify-content:end!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important}
+ header.site-header>.visual-nav a{display:none!important}
+ header.site-header>.visual-nav #headerGoogleSignIn{max-width:118px!important;min-height:34px!important;padding:6px 8px!important;font-size:10px!important;gap:5px!important;white-space:normal!important}
+ header.site-header>.visual-nav #headerGoogleSignIn svg{width:14px!important;height:14px!important;flex-basis:14px!important}
+}
+@media(max-width:390px){
+ header.site-header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;column-gap:5px!important;padding-left:10px!important;padding-right:10px!important}
+ header.site-header>.main-menu>summary{min-width:92px!important;font-size:12px!important;padding:7px 8px!important}
+ header.site-header>.visual-nav #headerGoogleSignIn{max-width:106px!important;font-size:9px!important}
+}
+#support #signedIn{display:flex;flex-direction:column;align-items:center;gap:10px}
+#support #signedIn .success-panel{width:100%;max-width:680px}
+#support #signedIn>.danger-btn{width:auto!important;min-width:112px!important;max-width:160px!important;min-height:36px!important;padding:7px 15px!important;font-size:12px!important;line-height:1.15!important;border-radius:8px!important;white-space:nowrap!important}
+@media(max-width:600px){
+ #support.section{padding:8px 4% 10px!important}
+ #support .panel{padding:10px 12px!important}
+ #support #signedIn{gap:7px}
+ #support #signedIn>.danger-btn{min-width:104px!important;min-height:33px!important;padding:6px 12px!important;font-size:11px!important}
+}
+/* Feature cards: image gets the visual priority; text sits on a dark, readable panel. */
+#laneDanceStudio .dance-home-mode{
+ background:#090909!important;
+ color:#fff!important;
+ box-shadow:0 8px 24px #0009!important;
+}
+#laneDanceStudio .dance-home-mode-image{filter:saturate(1.08) contrast(1.05)!important}
+#laneDanceStudio .dance-home-mode strong{color:#fff!important;font-weight:850!important;letter-spacing:.015em!important}
+#laneDanceStudio .dance-home-mode>span{color:#d8d1c5!important}
+#laneDanceStudio .dance-home-mode em{
+ background:linear-gradient(110deg,#ffb52e,#e87508)!important;
+ color:#160d04!important;border:1px solid #ffc45b!important;
+ box-shadow:0 3px 14px #f28a1833!important;
+}
+@media(min-width:601px){
+ #laneDanceStudio .dance-home-mode{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important;align-content:stretch!important}
+ #laneDanceStudio .dance-home-mode-image{grid-column:1!important;grid-row:1/4!important;width:100%!important;height:100%!important;min-height:230px!important;max-height:300px!important;object-fit:cover!important;border:0!important;border-right:1px solid #76501d!important}
+ #laneDanceStudio .dance-home-mode strong{grid-column:2!important;grid-row:1!important;margin:20px 20px 8px!important;font-size:clamp(17px,1.5vw,22px)!important}
+ #laneDanceStudio .dance-home-mode>span{grid-column:2!important;grid-row:2!important;margin:0 20px 12px!important;font-size:14px!important;line-height:1.5!important}
+ #laneDanceStudio .dance-home-mode em{grid-column:2!important;grid-row:3!important;justify-self:start!important;align-self:end!important;margin:0 20px 18px!important}
+}
+@media(max-width:600px){
+ #laneDanceStudio .dance-home-mode{display:grid!important;grid-template-columns:minmax(0,46%) minmax(0,1fr)!important;grid-template-rows:auto 1fr auto!important;min-height:184px!important;background:#090909!important}
+ #laneDanceStudio .dance-home-mode-image{grid-column:1!important;grid-row:1/4!important;width:100%!important;height:100%!important;min-height:184px!important;max-height:240px!important;object-fit:cover!important;border:0!important;border-right:1px solid #76501d!important}
+ #laneDanceStudio .dance-home-mode strong{grid-column:2!important;grid-row:1!important;margin:13px 12px 7px!important;font-size:clamp(13px,3.8vw,16px)!important;line-height:1.2!important;overflow-wrap:normal!important}
+ #laneDanceStudio .dance-home-mode>span{grid-column:2!important;grid-row:2!important;margin:0 12px 9px!important;font-size:clamp(11px,3vw,13px)!important;line-height:1.4!important}
+ #laneDanceStudio .dance-home-mode em{grid-column:2!important;grid-row:3!important;justify-self:start!important;align-self:end!important;margin:0 10px 11px!important;padding:8px 9px!important;font-size:9px!important;line-height:1.2!important;max-width:calc(100% - 20px)!important}
+}
+</style>
+
+<style id="lane-matching-studio-card-layout">
+/* Match the three main studio panels to the same image-first card system above. */
+#laneDanceStudio>.lane-showcase-card{
+ display:grid!important;
+ grid-template-columns:minmax(0,46%) minmax(0,1fr)!important;
+ grid-template-rows:1fr!important;
+ align-items:stretch!important;
+ min-height:clamp(190px,22vw,270px)!important;
+ width:100%!important;
+ overflow:hidden!important;
+ border:1px solid #d18b2d!important;
+ border-radius:15px!important;
+ background:#090909!important;
+ box-shadow:0 8px 26px #0009!important;
+}
+#laneDanceStudio>.lane-showcase-card>.lane-showcase-icon{display:none!important}
+#laneDanceStudio>.lane-showcase-card>.lane-showcase-visual,
+#laneDanceStudio>.lane-showcase-card>.lane-showcase-equalizer{
+ grid-column:1!important;grid-row:1!important;
+ position:relative!important;inset:auto!important;
+ display:block!important;width:100%!important;height:100%!important;
+ min-height:190px!important;margin:0!important;
+ background-size:cover!important;background-position:center!important;
+ border:0!important;border-right:1px solid #79501f!important;
+}
+#laneDanceStudio>.lane-showcase-card>.lane-showcase-copy{
+ grid-column:2!important;grid-row:1!important;
+ display:flex!important;flex-direction:column!important;
+ justify-content:center!important;align-items:flex-start!important;
+ min-width:0!important;padding:clamp(14px,2.2vw,26px)!important;
+ background:linear-gradient(145deg,#17120b,#080808 78%)!important;
+}
+#laneDanceStudio>.lane-showcase-card .lane-showcase-copy h2{
+ margin:0 0 8px!important;font-size:clamp(19px,2.2vw,30px)!important;
+ line-height:1.12!important;overflow-wrap:anywhere!important;
+}
+#laneDanceStudio>.lane-showcase-card .lane-showcase-copy p{
+ margin:0 0 14px!important;color:#ded6c9!important;
+ font-size:clamp(11px,1.1vw,14px)!important;line-height:1.45!important;
+}
+#laneDanceStudio>.lane-showcase-card .lane-showcase-features{
+ display:flex!important;flex-wrap:wrap!important;gap:8px 12px!important;
+ margin:0 0 16px!important;
+}
+#laneDanceStudio>.lane-showcase-card .lane-showcase-features span{
+ color:#f5a12b!important;font-size:15px!important;
+}
+#laneDanceStudio>.lane-showcase-card .lane-showcase-features small{
+ color:#eee!important;font-size:10px!important;font-weight:750!important;
+}
+#laneDanceStudio>.lane-showcase-card .lane-showcase-cta{
+ display:inline-flex!important;align-items:center!important;gap:10px!important;
+ margin:0!important;padding:10px 15px!important;
+ border:1px solid #ffc45b!important;border-radius:8px!important;
+ background:linear-gradient(110deg,#ffb52e,#e87508)!important;
+ color:#160d04!important;font-size:12px!important;font-weight:900!important;
+ line-height:1.2!important;box-shadow:0 3px 14px #f28a1833!important;
+}
+#laneDanceStudio>.lane-showcase-card .lane-showcase-cta b{font-size:18px!important}
+#laneDanceStudio>.lane-showcase-card.lane-showcase-music>.lane-showcase-equalizer{
+ overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;
+}
+@media(max-width:600px){
+ #laneDanceStudio>.lane-showcase-card{
+  grid-template-columns:minmax(0,46%) minmax(0,1fr)!important;
+  min-height:184px!important;
+ }
+ #laneDanceStudio>.lane-showcase-card>.lane-showcase-visual,
+ #laneDanceStudio>.lane-showcase-card>.lane-showcase-equalizer{min-height:184px!important}
+ #laneDanceStudio>.lane-showcase-card>.lane-showcase-copy{padding:12px!important}
+ #laneDanceStudio>.lane-showcase-card .lane-showcase-copy h2{font-size:clamp(14px,4vw,18px)!important}
+ #laneDanceStudio>.lane-showcase-card .lane-showcase-copy p{font-size:11px!important;margin-bottom:8px!important}
+ #laneDanceStudio>.lane-showcase-card .lane-showcase-features{gap:5px 8px!important;margin-bottom:9px!important}
+ #laneDanceStudio>.lane-showcase-card .lane-showcase-features small{font-size:9px!important}
+ #laneDanceStudio>.lane-showcase-card .lane-showcase-cta{padding:7px 9px!important;font-size:9px!important}
+}
+</style>
+
+<style>
+/* Compact Google sign-in button on mobile without changing auth behavior. */
+@media (max-width:760px) {
+  header.site-header #headerGoogleSignIn {
+    width:174px !important;
+    max-width:174px !important;
+    min-width:0 !important;
+    min-height:54px !important;
+    height:54px !important;
+    padding:7px 10px !important;
+    gap:7px !important;
+    font-size:13px !important;
+    line-height:1.15 !important;
+    white-space:normal !important;
+    text-align:center !important;
+  }
+  header.site-header #headerGoogleSignIn svg {
+    width:17px !important;
+    height:17px !important;
+    flex:0 0 17px !important;
+  }
+}
+</style>
 
 </head>
 <body>
 <header class="site-header">
 <div class="logo">LANE <span>AI STUDIO</span></div>
 <span class="lane-croissant" aria-label="Croissant">🥐</span>
-<div class="credit-counter" title="Your credit balance">
+<div id="lanePricingMode" role="status" aria-live="polite" style="display:none;margin:8px auto;padding:9px 14px;max-width:1080px;border:1px solid #8b303a;border-radius:8px;background:#17090c;color:#fff;font-size:13px;text-align:center;font-weight:700"></div>
+  <div class="credit-counter" title="Your credit balance">
 <span>🪙</span>
 <span id="headerCreditBalanceTop">0</span>
 </div>
@@ -1652,17 +1883,17 @@ body>#myfiles,#myfiles{display:none}
   <div class="dance-home-mode-grid" aria-label="Choose what you want to create">
     
     
-    <button type="button" class="dance-home-mode" onclick="openDanceModeFromHome('musicVideo')"><img class="dance-home-mode-image" src="https://is1-ssl.mzstatic.com/image/thumb/Video211/v4/c6/c6/a4/c6c6a462-3197-3ac5-5473-7f36e18a0097/3617399370354_1_01.jpg/1920x1080mv.jpg" alt="Singer performing in a recording studio" loading="lazy"><strong>AI MUSIC VIDEO</strong><span>Създай песен с вокали и видео към нея</span><em>CREATE MUSIC VIDEO →</em></button>
-    <button type="button" class="dance-home-mode" onclick="openDanceModeFromHome('danceMusic')"><img class="dance-home-mode-image" src="https://static.wixstatic.com/media/4e2636_58eb6ba1ac054bad97d8e2fd4c269484~mv2.jpg/v1/fill/w_816%2Ch_539%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_auto/4e2636_58eb6ba1ac054bad97d8e2fd4c269484~mv2.jpg" alt="Afrobeats dancers moving to their own music" loading="lazy"><strong>DANCE TO MY MUSIC</strong><span>Качи собствен MP3 и създай танцово видео</span><em>USE MY MP3 →</em></button>
-    <button type="button" class="dance-home-mode" onclick="openDanceModeFromHome('danceVideo')"><img class="dance-home-mode-image" src="https://image.atsw.de/atsw/production/2024-07/bigfm-hiphop-web-clean-1600x1600.jpg?crop=1600%2C1200%2C0%2C301&rect=0%2C301%2C1600%2C1200" alt="Hip-hop dancers performing choreography" loading="lazy"><strong>AI DANCE VIDEO</strong><span>Опиши танцьорите и хореографията</span><em>CREATE DANCE VIDEO →</em></button>
+    <button type="button" class="dance-home-mode" onclick="openDanceModeFromHome('musicVideo')"><img class="dance-home-mode-image" src="https://is1-ssl.mzstatic.com/image/thumb/Video211/v4/c6/c6/a4/c6c6a462-3197-3ac5-5473-7f36e18a0097/3617399370354_1_01.jpg/1920x1080mv.jpg" alt="Singer performing in a recording studio" loading="lazy"><strong>AI MUSIC VIDEO</strong><span>Create an original song with vocals and a matching video.</span><em>CREATE MUSIC VIDEO →</em></button>
+    <button type="button" class="dance-home-mode" onclick="openDanceModeFromHome('danceMusic')"><img class="dance-home-mode-image" src="/public/images/WhatsApp%20Image%202026-11-22%20at%2020.01.19.jpeg" alt="Dance to My Music studio cover" loading="eager"><strong>DANCE TO MY MUSIC</strong><span>Upload your own MP3 and create a dance video synced to your music.</span><em>OPEN STUDIO →</em></button>
+    <button type="button" class="dance-home-mode" onclick="openDanceModeFromHome('danceVideo')"><img class="dance-home-mode-image" src="https://image.atsw.de/atsw/production/2024-07/bigfm-hiphop-web-clean-1600x1600.jpg?crop=1600%2C1200%2C0%2C301&rect=0%2C301%2C1600%2C1200" alt="Dance choreography studio" loading="lazy"><strong>DANCE CHOREOGRAPHY STUDIO</strong><span>Create custom dance choreography in your chosen style, synchronized to your music.</span><em>OPEN CHOREOGRAPHY STUDIO →</em></button>
   </div>
 
   <article class="lane-showcase-card lane-showcase-video">
     <div class="lane-showcase-icon" aria-hidden="true">▣</div>
     <div class="lane-showcase-copy">
-      <span class="lane-showcase-brand">LANE</span><h2>VIDEO STUDIO</h2>
+      <h2>VIDEO STUDIO</h2>
       <p>CREATE · EDIT · DANCE · PERFORM</p>
-      <div class="lane-showcase-features"><span>▣ <small>AI VIDEO</small></span><span>♟ <small>DANCE VIDEOS</small></span><span>◎ <small>FACE REPLACE</small></span><span>HD <small>CINEMATIC</small></span></div>
+      <div class="lane-showcase-features"><span>▣ <small>AI VIDEO</small></span><span>♟ <small>DANCE VIDEOS</small></span><span>HD <small>CINEMATIC</small></span></div>
       <button type="button" class="lane-showcase-cta" onclick="openStudioSection('studio')">CREATE VIDEO <b>→</b></button>
     </div>
     <div class="lane-showcase-visual lane-showcase-dancers" role="img" aria-label="Cinematic dance crew performance"></div>
@@ -1671,7 +1902,7 @@ body>#myfiles,#myfiles{display:none}
   <article class="lane-showcase-card lane-showcase-image">
     <div class="lane-showcase-icon" aria-hidden="true">▧</div>
     <div class="lane-showcase-copy">
-      <span class="lane-showcase-brand">LANE</span><h2>AI IMAGE STUDIO</h2>
+      <h2>IMAGE STUDIO</h2>
       <p>GENERATE · EDIT · ENHANCE · STYLE</p>
       <div class="lane-showcase-features"><span>▧ <small>AI IMAGES</small></span><span>✎ <small>IMAGE EDIT</small></span><span>◇ <small>STYLE & EFFECTS</small></span><span>HD <small>HIGH QUALITY</small></span></div>
       <button type="button" class="lane-showcase-cta" onclick="openStudioSection('imageStudio')">CREATE IMAGE <b>→</b></button>
@@ -1682,7 +1913,7 @@ body>#myfiles,#myfiles{display:none}
   <article class="lane-showcase-card lane-showcase-music">
     <div class="lane-showcase-icon lane-music-headphones" aria-hidden="true">♫</div>
     <div class="lane-showcase-copy">
-      <span class="lane-showcase-brand">LANE</span><h2>AI MUSIC STUDIO</h2>
+      <h2>MUSIC STUDIO</h2>
       <p>GENERATE · REMIX · BEATS · VOCALS</p>
       <div class="lane-showcase-features"><span>♫ <small>AI MUSIC</small></span><span>≋ <small>BEATS</small></span><span>♩ <small>VOCALS</small></span><span>☷ <small>MIX & MASTER</small></span></div>
       <button type="button" class="lane-showcase-cta" onclick="openStudioSection('musicGenerator')">CREATE MUSIC <b>→</b></button>
@@ -1701,7 +1932,7 @@ body>#myfiles,#myfiles{display:none}
 <details class="studio-accordion"><summary class="studio-strip-hidden">AI Music Generator</summary>
 <p class="section-description">Create a song concept with genre, mood, vocals, language, tempo and lyrics preferences.</p>
 <div class="panel">
-<div class="notice"><strong>One fixed rate:</strong> 25 credits per complete song, regardless of selected duration or vocal type. Your song is generated with AI and saved to My Files.</div>
+<div class="notice" id="songPricePreview" style="display:none" aria-live="polite"></div>
 <div class="field"><label for="songTitle">Song Title (Optional)</label><input id="songTitle" placeholder="Give your song a title"/></div>
 <div class="form-grid">
 <div class="field"><label for="songGenre">Music Genre / Style</label><select id="songGenre">
@@ -1927,31 +2158,14 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
   .lane-cinematic-hero { min-height:220px !important;padding:20px 5% !important; }
 }
 
-/* Mobile only: blend the Face Lab photo across the full card instead of leaving a black right panel. */
-@media (max-width:560px) {
-  .lane-showcase-face { position:relative; isolation:isolate; overflow:hidden; }
-  .lane-showcase-face .lane-showcase-face-visual {
-    left:0 !important; right:0 !important; top:0 !important; bottom:0 !important;
-    width:100% !important; height:100% !important; opacity:1 !important;
-    z-index:0 !important; pointer-events:none;
-    background-image:
-      linear-gradient(90deg,rgba(5,5,5,.98) 0%,rgba(5,5,5,.88) 30%,rgba(5,5,5,.42) 62%,rgba(5,5,5,.12) 100%),
-      linear-gradient(0deg,rgba(5,5,5,.48),transparent 55%),
-      url('https://raw.githubusercontent.com/hadsev6-source/lane-video-ai/main/WhatsApp%20Image%202026-11-22%20at%2020.01.19.jpeg') !important;
-    background-position:center,center,center 48% !important;
-    background-size:cover !important;
-  }
-  .lane-showcase-face .lane-showcase-icon,
-  .lane-showcase-face .lane-showcase-copy,
-  .lane-showcase-face .lane-showcase-genres { position:relative; z-index:2; }
-}
+
 
 </style>
 <details class="studio-accordion ivideo-accordion">
-  <summary class="studio-strip-hidden">LANE VIDEO STUDIO</summary>
+  <summary class="studio-strip-hidden">VIDEO STUDIO</summary>
   <div class="video-builder">
   <header class="video-builder-head">
-    <div class="video-builder-kicker">LANE VIDEO STUDIO</div>
+    <div class="video-builder-kicker">VIDEO STUDIO</div>
     <h2>Create your next video</h2>
     <p>A fresh video creation workspace. Describe the scene, choose your visual direction and format, then prepare your generation.</p>
   </header>
@@ -2026,7 +2240,24 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
         <label class="video-builder-label" for="videoNegativePrompt">AVOID IN THE VIDEO (OPTIONAL)</label>
         <input id="videoNegativePrompt" maxlength="400" placeholder="e.g. blurry image, distorted hands, text, watermark"/>
       </div>
-      <div class="video-builder-cost">Estimated generation cost <strong id="videoEstimatedCost">192 credits</strong></div>
+      <div class="video-builder-cost" id="videoOwnerPricing" style="display:none">
+        <div style="font-weight:700;margin-bottom:8px">VIDEO STUDIO · OWNER PRICING</div>
+        <div style="font-size:13px;color:#ccc;margin-bottom:10px">WaveSpeed · Wan 3.0 · 480p · цена на доставчика без LANE надценка</div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+            <thead><tr style="color:#aaa;border-bottom:1px solid #633039"><th style="padding:8px 6px">Duration</th><th style="padding:8px 6px">WaveSpeed USD</th><th style="padding:8px 6px">Owner credits</th></tr></thead>
+            <tbody>
+              <tr><td style="padding:8px 6px">5 sec</td><td style="padding:8px 6px">$0.35</td><td style="padding:8px 6px">45</td></tr>
+              <tr><td style="padding:8px 6px">10 sec</td><td style="padding:8px 6px">$0.70</td><td style="padding:8px 6px">90</td></tr>
+              <tr><td style="padding:8px 6px">15 sec</td><td style="padding:8px 6px">$1.05</td><td style="padding:8px 6px">135</td></tr>
+              <tr><td style="padding:8px 6px">20 sec</td><td style="padding:8px 6px">$1.40</td><td style="padding:8px 6px">180</td></tr>
+              <tr><td style="padding:8px 6px">30 sec</td><td style="padding:8px 6px">$2.10</td><td style="padding:8px 6px">270</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px">Selected duration: <strong id="videoEstimatedCost">68 LANE credits</strong></div>
+        <div style="font-size:11px;color:#aaa;margin-top:5px">USD amounts are WaveSpeed published estimates. Credits are the owner-account equivalent at the current configured conversion rate. No LANE markup.</div>
+      </div>
       <button class="primary-btn video-builder-placeholder" id="newVideoGenerateButton" type="button" onclick="startNewVideoGeneration()">✦ &nbsp; GENERATE VIDEO</button>
       <div class="video-builder-note">Your selected duration determines the model automatically. Credits are charged by the server only when a job is created.</div>
     </div>
@@ -2039,8 +2270,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
           <div id="newVideoResult" style="margin-top:14px"></div>
         </div>
       </div>
-      <div class="video-builder-model"><b>Runway Gen-4.5</b><span>Automatically selected for 5–10 second videos.</span></div>
-      <div class="video-builder-model"><b>Seedance 2.5</b><span>Automatically selected for 15–30 second videos.</span></div>
+      <div class="video-builder-model"><b>WaveSpeed · Wan 3.0</b><span>Automatically selected for 5–30 second text-to-video generation at 480p.</span></div>
       <div class="video-builder-model"><b>Your LANE library stays connected</b><span>Existing account, credits, payment and My Files features remain part of the platform.</span></div>
     </aside>
   </div>
@@ -2055,9 +2285,9 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
 <textarea id="imagePrompt" placeholder="Describe the subject, environment, composition, lighting, camera angle, mood and details..."></textarea>
 </div>
 <div class="field">
-<label for="imageReference">Upload Reference Image (Optional)</label>
+<label for="imageReference">Upload Reference Image (Optional · reusable in Dance Choreography Studio)</label>
 <input accept="image/jpeg,image/png,image/webp" id="imageReference" type="file"/>
-<span class="upload-drop-note">Upload a JPG, PNG or WEBP photo to use as a visual reference or for image editing. Maximum 10 MB.</span>
+<span class="upload-drop-note">Upload a JPG, PNG or WEBP photo to use as a visual reference or for image editing. The same selected photo will also be available in Dance Choreography Studio, so you do not need to upload it twice. Maximum 10 MB.</span>
 <div aria-live="polite" class="hint" id="imageReferenceName">No reference image selected.</div>
 </div>
 <div class="form-grid">
@@ -2066,7 +2296,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
 </div>
 
 </div>
-<div aria-live="polite" class="cost-preview" id="imageCostPreview">Credit cost: <strong>15 credits</strong> · 1 image</div>
+<div aria-live="polite" class="cost-preview" id="imageCostPreview">OWNER · DeepInfra FLUX.2 Klein 4B · Estimated provider cost: $0.014 per image · 2 owner credits · no LANE markup</div>
 <button class="primary-btn" id="generateImageButton" onclick="generateImages()" type="button">GENERATE IMAGE</button>
 <div class="project-output hidden" id="imageProjectOutput" aria-live="polite"></div>
 <div id="generatedImageGallery" class="generated-image-gallery" aria-live="polite"></div>
@@ -2131,28 +2361,10 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
 
 <div id="laneAccountModal" class="lane-account-modal" role="dialog" aria-modal="true" aria-labelledby="laneAccountModalTitle" onclick="if(event.target===this)closeAccountHistory()"><div class="lane-account-dialog"><button type="button" class="secondary-btn" onclick="closeAccountHistory()">CLOSE ✕</button><h2 id="laneAccountModalTitle">ACCOUNT</h2><div id="laneAccountModalBody">Loading...</div></div></div>
 
-<div id="faceLabModal" aria-hidden="true">
- <div class="face-lab-dialog" role="dialog" aria-modal="true" aria-labelledby="faceLabTitle">
-  <div class="face-lab-head"><h2 id="faceLabTitle">LANE FACE LAB STUDIO</h2><button class="face-lab-close" type="button" onclick="closeFaceLab()">CLOSE ✕</button></div>
-  <p class="face-lab-intro">Choose 5, 10, 15 or 30 seconds, then upload an MP4 clip with exactly that duration and a face photo. Face Lab will replace the selected face. Video processing only — no audio generation.</p>
-  <div class="face-lab-grid">
-   <div class="face-lab-field"><label for="faceLabVideo">PERFORMANCE VIDEO (MP4, up to 100 MB)</label><input id="faceLabVideo" type="file" accept="video/mp4,.mp4" onchange="updateFaceLabEstimate()"></div>
-   <div class="face-lab-field"><label for="faceLabDuration">VIDEO DURATION</label><select id="faceLabDuration" onchange="updateFaceLabEstimate()"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option></select></div>
-   <div class="face-lab-field"><label for="faceLabPhoto">FACE PHOTO (JPG / PNG / WEBP)</label><input id="faceLabPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
-   <div class="face-lab-field"><label for="faceLabIndex">TARGET FACE</label><select id="faceLabIndex"><option value="0">Largest / Main face</option><option value="1">Face 2</option><option value="2">Face 3</option><option value="3">Face 4</option><option value="4">Face 5</option></select></div>
-   <div class="face-lab-field"><label for="faceLabGender">TARGET GENDER</label><select id="faceLabGender"><option value="all">Any</option><option value="male">Male</option><option value="female">Female</option></select></div>
-  </div>
-  <div class="face-lab-cost" id="faceLabEstimate">Price: Upload an MP4 video to calculate the required credits. Revenue share: 50% of the final sale price goes to you.</div>
-  <button class="face-lab-action" id="faceLabStart" type="button" onclick="startFaceLab()">GENERATE FACE SWAP</button>
-  <div class="face-lab-status" id="faceLabStatus" role="status" aria-live="polite"></div>
-  <div class="face-lab-result" id="faceLabResult"><a id="faceLabDownload" href="#" target="_blank" rel="noopener">OPEN / DOWNLOAD RESULT</a></div>
- </div>
-</div>
-
 <div id="danceStudioPreview" class="dance-preview-overlay" aria-hidden="true">
  <div class="dance-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="dancePreviewTitle">
-  <div class="dance-preview-top"><div><span class="dance-preview-kicker">LANE SAYS LOVE</span><h2 id="dancePreviewTitle">AI DANCE STUDIO</h2><p>Create dance videos with your direction, reference image and music.</p></div><button type="button" class="face-lab-close" onclick="closeDanceStudioPreview()">CLOSE ✕</button></div>
-  <div class="dance-preview-notice">LIVE BETA · Seedance 2.0 · 720p · до 15 секунди. Качи MP3, избери танцьори и опиши хореографията.</div>
+  <div class="dance-preview-top"><div><span class="dance-preview-kicker">LANE SAYS LOVE</span><h2 id="dancePreviewTitle">DANCE CHOREOGRAPHY STUDIO</h2><p>Turn one dancer photo and your MP3 into a custom, beat-synced choreography.</p></div><button type="button" class="dance-preview-close" onclick="closeDanceStudioPreview()">CLOSE ✕</button></div>
+  <div class="dance-preview-notice">DANCE TO MY MUSIC · WAVESPEED MUSIC VIDEO GENERATOR · 480P · UPLOAD YOUR MP3, ADD UP TO 3 REFERENCE IMAGES AND DESCRIBE THE MOVES.</div>
   <style id="dance-mode-picker-styles">
 #danceStudioPreview .dance-preview-dialog:not(.show-legacy-generator):not(.mode-active) .dance-preview-grid{display:none}
 #danceStudioPreview .dance-mode-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 24px}
@@ -2333,25 +2545,33 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 <div class="dance-mode-picker" aria-label="Choose a Dance Studio creation mode">
  
  
- <button class="dance-mode-card" type="button" onclick="openDanceMode('musicVideo')"><span class="dance-mode-art" aria-hidden="true">♫</span><span class="dance-mode-copy"><strong>AI Music Video</strong><span>Планирай песен с вокали и видео към нея.</span><em>Отвори музикално видео →</em></span></button>
- <button class="dance-mode-card" type="button" onclick="openDanceMode('danceMusic')"><span class="dance-mode-art" aria-hidden="true">♬</span><span class="dance-mode-copy"><strong>Dance to My Music</strong><span>Качи собствен MP3 и създай танцово видео по него.</span><em>Използвай MP3 →</em></span></button>
- <button class="dance-mode-card" type="button" onclick="openDanceMode('danceVideo')"><span class="dance-mode-art" aria-hidden="true">✦</span><span class="dance-mode-copy"><strong>AI Dance Video</strong><span>Опиши танцьорите, хореографията и сцената.</span><em>Създай танцово видео →</em></span></button>
+ <button class="dance-mode-card" type="button" onclick="openDanceMode('musicVideo')"><span class="dance-mode-art" aria-hidden="true">♫</span><span class="dance-mode-copy"><strong>AI Music Video</strong><span>Plan an original song with vocals and a matching video.</span><em>OPEN MUSIC VIDEO →</em></span></button>
+ <button class="dance-mode-card" type="button" onclick="openDanceMode('danceMusic')"><span class="dance-mode-art" aria-hidden="true">♬</span><span class="dance-mode-copy"><strong>Dance to My Music</strong><span>Upload your own MP3 and create a dance video synced to it.</span><em>USE MY MP3 →</em></span></button>
+ <button class="dance-mode-card" type="button" onclick="openDanceMode('danceVideo')"><span class="dance-mode-art" aria-hidden="true">✦</span><span class="dance-mode-copy"><strong>AI Dance Video</strong><span>Describe your dancers, choreography, and scene.</span><em>CREATE DANCE VIDEO →</em></span></button>
 </div>
 <button type="button" class="dance-mode-back" onclick="backToDanceModes()">← BACK TO CREATION MODES</button>
 
 <section class="dance-mode-workspace" id="danceMusicVideoWorkspace">
- <h3>AI MUSIC VIDEO · WORKSPACE PREVIEW</h3>
- <p>Подготви идея за песента, вокалите и визуалната история. Връзката между SongGPT и видео генерацията ще се добави отделно.</p>
- <div class="dance-mode-fields"><div><label for="danceMvGenre">Музикален стил</label><select id="danceMvGenre"><option>Afrobeats</option><option>Pop</option><option>Dance / EDM</option><option>Hip-Hop</option><option>R&amp;B</option><option>Custom</option></select></div><div><label for="danceMvVocal">Вокали</label><select id="danceMvVocal"><option>Женски вокал</option><option>Мъжки вокал</option><option>Дует</option><option>Инструментал</option></select></div></div>
- <label for="danceMvLyrics">Текст на песента / тема</label><textarea id="danceMvLyrics" placeholder="Напиши текста, припева или идеята за песента..."></textarea>
- <label for="danceMvVisual">Описание на музикалното видео</label><textarea id="danceMvVisual" placeholder="Опиши изпълнителя, сцената, движението, камерата и атмосферата..."></textarea>
- <div class="dance-mode-fields"><div><label for="danceMvDuration">Видео дължина</label><select id="danceMvDuration"><option>5 секунди</option><option>10 секунди</option><option selected>15 секунди</option></select></div><div><label for="danceMvRatio">Формат</label><select id="danceMvRatio"><option>9:16 Portrait</option><option>16:9 Landscape</option></select></div></div>
- <div class="dance-mode-status">Интерфейсна визуализация. Не стартира платена генерация и не променя тарифите на iMusic Studio.</div>
- <button class="video-tool-action" type="button" disabled>GENERATION CONNECTION PENDING</button>
+ <h3>AI MUSIC VIDEO STUDIO</h3>
+ <p>Select a song already saved in your LANE music library, describe the visual story, and generate a music video synced to that track.</p>
+ <label for="danceMvSong">YOUR SONG</label>
+ <select id="danceMvSong"><option value="">Loading your saved songs...</option></select>
+ <label for="danceMvVisual">VIDEO DESCRIPTION</label>
+ <textarea id="danceMvVisual" maxlength="1000" placeholder="Describe the artist, location, story, camera movement, atmosphere and visual style..."></textarea>
+ <div class="dance-mode-fields">
+  <div><label for="danceMvDuration">VIDEO DURATION</label><select id="danceMvDuration"><optgroup label="SHORT CLIPS"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></optgroup><optgroup label="FULL-LENGTH VIDEO"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="240">4 minutes</option></optgroup></select></div>
+  <div><label for="danceMvRatio">VIDEO FORMAT</label><select id="danceMvRatio"><option value="portrait">9:16 Portrait</option><option value="landscape">16:9 Landscape</option></select></div>
+ </div>
+ <div class="dance-preview-help" id="danceMvPrice" aria-live="polite"></div>
+ <div class="dance-mode-status" id="danceMvStatus">Choose a saved song and describe your video. The selected song will be converted to the required audio format automatically.</div>
+ <button class="video-tool-action" type="button" id="danceMvGenerateButton" onclick="startDanceMusicVideoGeneration()">GENERATE MUSIC VIDEO</button>
+ <div id="danceMvResult"></div>
 </section>
 <section class="dance-mode-workspace" id="danceToMyMusicWorkspace">
  <h3>DANCE TO MY MUSIC</h3>
  <p>Upload your MP3, choose the dancers, and select the exact music segment for your video.</p>
+ <label for="myDanceDuration">VIDEO DURATION</label>
+ <select id="myDanceDuration"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option></select>
  <label for="myDanceMusicFile">UPLOAD MP3 FILE · REQUIRED</label>
  <input id="myDanceMusicFile" type="file" accept=".mp3,audio/mpeg" required>
  <div id="myDanceAudioEditor" class="dance-audio-editor" hidden>
@@ -2361,8 +2581,8 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
    <div class="dance-wave-playhead" id="myDanceWavePlayhead" aria-hidden="true"></div>
    <div class="dance-wave-selection" id="myDanceWaveSelection"></div>
   </div>
-  <div class="dance-wave-help">Move the large slider to choose where your 15-second clip starts. The highlighted area shows the exact clip.</div>
-  <div class="dance-clip-control"><label for="myDanceClipStart">CLIP START POSITION</label><input id="myDanceClipStart" type="range" min="0" max="0" step="0.1" value="0"><div class="dance-clip-readout"><span>START <strong id="myDanceClipStartValue">00:00.0</strong></span><span>FIXED LENGTH <strong>15.0 sec</strong></span><span>END <strong id="myDanceClipEndValue">00:15.0</strong></span></div></div>
+  <div class="dance-wave-help">Choose where your selected-length clip starts. The highlighted area shows the exact clip.</div>
+  <div class="dance-clip-control"><label for="myDanceClipStart">CLIP START POSITION</label><input id="myDanceClipStart" type="range" min="0" max="0" step="0.1" value="0"><div class="dance-clip-readout"><span>START <strong id="myDanceClipStartValue">00:00.0</strong></span><span>CLIP LENGTH <strong id="myDanceClipLength">15.0 sec</strong></span><span>END <strong id="myDanceClipEndValue">00:15.0</strong></span></div></div>
   <div class="dance-audio-times"><span id="myDanceStartTime">00:00.0</span><strong id="myDanceSelectionLength">Selected clip · 14.8 sec</strong><span id="myDanceEndTime">00:14.8</span></div>
   <button type="button" class="dance-audio-preview-btn" id="myDancePreviewSelection">▶ Preview Selection</button>
   <audio id="myDanceAudioPreview" preload="metadata"></audio>
@@ -2380,13 +2600,79 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
  <p id="myDanceStatus" role="status" aria-live="polite" class="dance-preview-help"></p>
  <div id="myDanceResult"></div>
 </section>
-<div class="dance-preview-grid">
-   <section class="dance-preview-card"><h3>01 / SCENE & LOCATION</h3><label>Choose your setting</label><select id="danceLocation"><option>Beach / Seaside</option><option>Mountain</option><option>City Street</option><option>Night Club</option><option>Dance Studio</option><option>Urban Rooftop</option><option>Custom Location</option></select><label>Scene description</label><textarea id="danceScene" placeholder="Describe the location, lighting, atmosphere and camera style..."></textarea></section>
-   <section class="dance-preview-card"><h3>02 / CHARACTERS</h3><label>Dance cast</label><select id="danceCast"><option>Mixed Dance Group</option><option>Male Dancers</option><option>Female Dancers</option><option>Solo Performer</option></select><label>Number of dancers</label><select id="danceCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>8</option><option>10</option></select><label>Appearance & outfits</label><textarea id="danceOutfits" placeholder="Describe dancers, clothing and visual style..."></textarea><label class="dance-preview-upload">Upload reference photo (JPG, PNG, WEBP · max 10 MB)<input id="danceReferenceImage" type="file" accept="image/jpeg,image/png,image/webp"></label></section>
-   <section class="dance-preview-card"><h3>03 / DANCE & CHOREOGRAPHY</h3><label>Dance style</label><select id="danceStyle"><option>Afro Swing</option><option>Afrobeat</option><option>Amapiano</option><option>Hip-Hop</option><option>Dancehall</option><option>Street Dance</option><option>Salsa</option><option>Contemporary</option><option>Custom Style</option></select><label>Choreography direction</label><textarea id="danceChoreo" placeholder="Describe footwork, arm movements, formations, synchronization, lead dancer and transitions..."></textarea><label>Performance energy</label><select id="danceEnergy"><option>High Energy</option><option>Relaxed & Smooth</option><option>Powerful</option><option>Playful</option><option>Elegant</option></select></section>
-   <section class="dance-preview-card"><h3>04 / MUSIC & AUDIO</h3><label>Music genre</label><select id="danceGenre"><option>Afro Swing</option><option>Afrobeat</option><option>Amapiano</option><option>Hip-Hop</option><option>R&amp;B</option><option>Dancehall</option><option>Custom</option></select><label>Tempo (BPM)</label><input id="danceBpm" type="number" min="40" max="220" value="115"><label class="checkbox-row" style="margin:10px 0"><input id="danceUseMusicReference" type="checkbox" style="width:auto"> <span>Use uploaded MP3 as music reference (optional)</span></label><label for="danceMusicFile">Music reference file (optional · MP3 only · automatically trims to first 14.8 seconds)</label><input id="danceMusicFile" type="file" accept=".mp3,audio/mpeg" disabled><p class="dance-preview-help">Enable the checkbox to attach your own music. Leave it unchecked to let Seedance generate audio.</p><label>Lyrics / text</label><textarea id="danceLyrics" placeholder="Add lyrics or text direction..."></textarea><label>Music prompt</label><textarea id="danceMusicPrompt" placeholder="Describe rhythm, instruments and mood..."></textarea></section>
-   <section class="dance-preview-card"><h3>05 / VIDEO DIRECTION</h3><label>Complete creative prompt</label><textarea id="dancePrompt" maxlength="1000" placeholder="Describe the full music video, actions, camera shots, mood, story and transitions..." required></textarea><div class="dance-preview-help" id="dancePromptCounter" aria-live="polite">0 / 1,000 characters</div><label>Video duration</label><select id="danceDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option></select><label>Format</label><select id="danceRatio"><option value="16:9">Landscape 16:9</option><option value="9:16">Portrait 9:16</option></select></section>
-   <section class="dance-preview-card"><h3>06 / PRICE & GENERATION</h3><div class="dance-preview-help" id="dancePrice">15 seconds · 541 credits · Price you pay: 541 credits.</div><p class="dance-preview-help">Seedance 2.0 · 720p. Choose 5, 10 or 15 seconds to see the exact credit price before generating. 30-second generation is not available. Reference image/audio uploads are included; reference video is not supported in this beta.</p><button class="video-tool-action" id="danceGenerateButton" type="button" onclick="startDanceStudioGeneration()">GENERATE DANCE VIDEO</button><p id="danceStatus" role="status" aria-live="polite" class="dance-preview-help"></p><div id="danceResult"></div></section>
+<div class="dance-preview-grid choreo-only-grid">
+   <section class="dance-preview-card choreo-card">
+    <h3>02 / YOUR MUSIC</h3>
+    <p class="dance-preview-help">Upload the MP3 track you want the choreography to follow. The dance will be synchronized to this audio.</p>
+    <label for="danceMusicFile">Your music file (MP3 · max 30 MB)</label>
+    <input id="danceMusicFile" type="file" accept=".mp3,audio/mpeg" required>
+    <input id="danceUseMusicReference" type="checkbox" checked hidden>
+   </section>
+   <section class="dance-preview-card choreo-card">
+    <h3>03 / DANCE STYLE</h3>
+    <label for="danceStyleChoice">Choose the dance style</label>
+    <select id="danceStyleChoice" required>
+     <option value="" selected disabled>Select a dance style</option>
+     <option value="Afrobeat">Afrobeat</option>
+     <option value="Afroswing">Afroswing</option>
+     <option value="Amapiano">Amapiano</option>
+     <option value="R&B">R&amp;B</option>
+     <option value="R&amp;B Solo">R&amp;B Solo</option>
+     <option value="Hip-Hop">Hip-Hop</option>
+     <option value="Dancehall">Dancehall</option>
+     <option value="Afrobeats Fusion">Afrobeats Fusion</option>
+     <option value="Street Dance">Street Dance</option>
+     <option value="Commercial Pop">Commercial Pop</option>
+     <option value="Jazz Funk">Jazz Funk</option>
+     <option value="Contemporary">Contemporary</option>
+     <option value="House">House</option>
+     <option value="Reggaeton">Reggaeton</option>
+     <option value="Latin">Latin</option>
+     <option value="Salsa">Salsa</option>
+     <option value="Bachata">Bachata</option>
+     <option value="K-Pop">K-Pop</option>
+     <option value="Vogue / Femme">Vogue / Femme</option>
+     <option value="Heels Dance">Heels Dance</option>
+     <option value="Freestyle">Freestyle</option>
+    </select>
+    <p class="dance-preview-help">The selected style guides the choreography. Describe the exact moves in the next field.</p>
+   </section>
+   <section class="dance-preview-card choreo-card choreo-prompt-card">
+    <h3>04 / CHOREOGRAPHY PROMPT</h3>
+    <label for="dancePrompt">Describe exactly how the person should dance</label>
+    <textarea id="dancePrompt" maxlength="1000" placeholder="Example: A woman performs a sensual R&B choreography in a stylish nightclub. Smooth body waves, controlled hip movements, expressive arm patterns, precise steps on the beat, a slow turn and a confident final pose. Keep her face and appearance consistent with the uploaded photo." required></textarea>
+    <div class="dance-preview-help" id="dancePromptCounter" aria-live="polite">0 / 1,000 characters</div>
+    <p class="dance-preview-help">Include the dance style, location, mood, body movements, footwork, rhythm, transitions and ending pose.</p>
+   </section>
+   <section class="dance-preview-card choreo-card">
+    <h3>05 / VIDEO SETTINGS</h3>
+    <label for="danceDuration">Video duration</label>
+    <select id="danceDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option></select>
+    <label for="danceRatio">Video format</label>
+    <select id="danceRatio"><option value="9:16">Portrait 9:16</option><option value="16:9">Landscape 16:9</option></select>
+   </section>
+   <section class="dance-preview-card choreo-card">
+    <h3>06 / GENERATION</h3>
+    <div class="dance-preview-help" id="dancePrice" aria-live="polite">
+      <div style="font-weight:900;color:#ffb66a;margin:8px 0">DANCE STUDIO · SEEDANCE 2.0 FAST · 480p</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px">
+       <div style="padding:9px 0;border-bottom:1px solid #65452f"><strong>10 seconds</strong><br><span style="color:#fff">$1.00 supplier · 167 credits</span></div>
+       <div style="padding:9px 0;border-bottom:1px solid #65452f"><strong>15 seconds</strong><br><span style="color:#fff">$1.50 supplier · 251 credits</span></div>
+       <div style="padding:9px 0;border-bottom:1px solid #65452f"><strong>30 seconds</strong><br><span style="color:#fff">$0.90 supplier · 151 credits</span></div>
+      </div>
+      <div style="margin-top:8px;color:#bbb">Estimated WaveSpeed provider cost and customer LANE credits (includes 50% markup).</div>
+     </div>
+    <p class="dance-preview-help">Seedance 2.0 Fast · 480p for 10–15 seconds. Your uploaded photo defines the dancer; your MP3 defines the music and rhythm.</p>
+    <button class="video-tool-action" id="danceGenerateButton" type="button" onclick="startDanceStudioGeneration()">GENERATE CHOREOGRAPHY</button>
+    <p id="danceStatus" role="status" aria-live="polite" class="dance-preview-help"></p><div id="danceResult"></div>
+   </section>
+   <div hidden>
+    <select id="danceLocation"><option>Custom Location</option></select><select id="danceCast"><option>Solo Performer</option></select><select id="danceCount"><option>1</option></select>
+    <textarea id="danceOutfits"></textarea><select id="danceStyle"><option>Custom Style</option></select><textarea id="danceChoreo"></textarea>
+    <select id="danceEnergy"><option>Custom</option></select><select id="danceGenre"><option>Custom</option></select>
+    <input id="danceBpm" value="115"><textarea id="danceLyrics"></textarea><textarea id="danceMusicPrompt"></textarea><textarea id="danceScene"></textarea>
+   </div>
+  </div>
   </div>
  </div>
 </div>
@@ -2461,12 +2747,13 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         storage: window.localStorage,
         autoRefreshToken: true,
         detectSessionInUrl: true,
-        flowType: "implicit"
+        flowType: "pkce"
       }
     }
   );
 
   let currentUser = null;
+  window.laneDancerReferencePhoto = null;
   let currentFiles = [];
   let currentVideoFiles = [];
   let currentImageFiles = [];
@@ -2587,12 +2874,19 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   // server-side provider credentials, credit wallet and saved video library.
   let newVideoStartInProgress = false;
   let newVideoPollTimer = null;
-  const newVideoPrices = { "5": 192, "10": 303, "15": 557, "20": 743, "30": 1114 };
+  const newVideoPrices = { "5": 0.35, "10": 0.70, "15": 1.05, "20": 1.40, "30": 2.10 };
   const newVideoDuration = document.getElementById("videoDuration");
   const newVideoCost = document.getElementById("videoEstimatedCost");
   function updateNewVideoCost() {
     if (!newVideoDuration || !newVideoCost) return;
-    newVideoCost.textContent = (newVideoPrices[newVideoDuration.value] || 0).toLocaleString() + " credits";
+    const usd = newVideoPrices[newVideoDuration.value] || 0;
+    const owner = currentUser?.id === "dce2d514-964d-49be-b83d-45e6721b49a7";
+    const credits = owner
+      ? Math.max(1, Math.ceil(usd * 0.9168 * 140))
+      : Math.max(1, Math.ceil(usd * 0.9168 * 140 * 1.50));
+    newVideoCost.textContent = owner
+      ? credits.toLocaleString() + " credits · $" + usd.toFixed(2)
+      : credits.toLocaleString() + " LANE credits";
   }
   if (newVideoDuration) {
     newVideoDuration.addEventListener("change", updateNewVideoCost);
@@ -2720,7 +3014,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       if (error || !data?.success || !data?.generationId || !data?.taskId) {
         throw new Error(data?.error || error?.message || "The video request could not be started.");
       }
-      const modelLabel = data.model === "seedance2_5" ? "Seedance 2.5" : "Runway Gen-4.5";
+      const modelLabel = data.model === "wavespeed-wan-3.0" ? "WaveSpeed Wan 3.0" : "WaveSpeed";
       setNewVideoStatus("GENERATING", "Your video is being created.");
       setLaneGenerationProgress(result,"GENERATING");
       button.textContent = "VIDEO GENERATING...";
@@ -2785,7 +3079,8 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   if (imageReferenceInput) {
     imageReferenceInput.addEventListener("change", function() {
       const file = this.files && this.files[0];
-      document.getElementById("imageReferenceName").textContent = file ? "Selected: " + file.name : "No reference image selected.";
+      window.laneDancerReferencePhoto = file || null;
+      document.getElementById("imageReferenceName").textContent = file ? "Selected: " + file.name + " · Available in Dance Choreography Studio" : "No reference image selected.";
     });
   }
 
@@ -3091,9 +3386,30 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     showAuthMessage("Connecting to Google...");
 
     try {
+      // If the browser retained an expired/revoked refresh token, clear only the
+      // local Supabase session before starting a fresh Google OAuth flow.
+      // Keep any valid signed-in session untouched.
+      try {
+        const { data: existingSession, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError || !existingSession?.session) {
+          const { error: clearError } = await supabaseClient.auth.signOut({ scope: "local" });
+          if (clearError) console.warn("Could not clear the stale local auth session:", clearError);
+          currentUser = null;
+        }
+      } catch (sessionRecoveryError) {
+        console.warn("Clearing stale local auth session before Google sign-in:", sessionRecoveryError);
+        try {
+          await supabaseClient.auth.signOut({ scope: "local" });
+        } catch (_) {}
+        currentUser = null;
+      }
+
       const { data, error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
         options: {
+          // Keep the OAuth PKCE verifier on the same origin that initiated sign-in.
+          // A fixed canonical domain breaks the callback when the app is opened via
+          // its Vercel domain or another allowed production alias.
           redirectTo: window.location.origin + "/"
         }
       });
@@ -3127,70 +3443,85 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     if (messageElement) messageElement.textContent = message;
   }
 
-  async function refreshAuthState() {
-    const { data, error } = await supabaseClient.auth.getUser();
+  // Prevent an older asynchronous session read from overwriting a newer auth event.
+  let authRenderRevision = 0;
 
-    if (error) {
-      console.error(error);
+  async function refreshAuthState(sessionOverride) {
+    const revision = ++authRenderRevision;
+    let session = sessionOverride;
+
+    // Auth events provide the authoritative session directly. Only initial/manual refreshes
+    // read storage, avoiding a stale getSession() result racing with Google's SIGNED_IN event.
+    if (arguments.length === 0) {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        console.error("Could not restore the saved authentication session:", error);
+        showAuthMessage("Could not restore your sign-in session. Please try Google sign-in again.");
+      }
+      session = data?.session || null;
     }
 
-    currentUser = data?.user || null;
+    if (revision !== authRenderRevision) return;
+    currentUser = session?.user || null;
+
+    if (typeof updateLanePricingMode === "function") updateLanePricingMode();
     if (typeof updateDancePrice === "function") updateDancePrice();
-const headerCreditBalance = document.getElementById("headerCreditBalance");
-const headerCreditBalanceTop = document.getElementById("headerCreditBalanceTop");
-if (currentUser) {
-  const { data: wallet, error: walletError } = await supabaseClient
-    .from("credit_wallets")
-    .select("subscription_credits, purchased_credits")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
 
-  if (walletError) console.error(walletError);
-
-  const totalCredits = wallet
-    ? Number(wallet.subscription_credits || 0) +
-      Number(wallet.purchased_credits || 0)
-    : 0;
-
-  if (headerCreditBalance) {
-    headerCreditBalance.textContent = totalCredits;
-  }
-  if (headerCreditBalanceTop) {
-  headerCreditBalanceTop.textContent = totalCredits;
-}
-} else {
-  if (headerCreditBalance) {
-    headerCreditBalance.textContent = "0";
-  }
-}
+    const headerCreditBalance = document.getElementById("headerCreditBalance");
+    const headerCreditBalanceTop = document.getElementById("headerCreditBalanceTop");
     const signedIn = document.getElementById("signedIn");
     const signedOut = document.getElementById("signedOut");
-
+    const userEmail = document.getElementById("userEmail");
+    const myFilesList = document.getElementById("myFilesList");
     const headerAuthButton = document.getElementById("headerGoogleSignIn");
+
     if (headerAuthButton) {
       headerAuthButton.textContent = currentUser ? "SIGN OUT" : "Continue with Google";
       headerAuthButton.setAttribute("aria-label", currentUser ? "Sign out of your account" : "Sign in with Google");
     }
 
     if (currentUser) {
-      signedIn.classList.remove("hidden");
-      signedOut.classList.add("hidden");
+      if (signedIn) signedIn.classList.remove("hidden");
+      if (signedOut) signedOut.classList.add("hidden");
+      if (userEmail) userEmail.textContent = currentUser.email || "";
+      showAuthMessage("Signed in successfully.");
 
-      document.getElementById("userEmail").textContent =
-        currentUser.email || "";
+      const userId = currentUser.id;
+      const { data: wallet, error: walletError } = await supabaseClient
+        .from("credit_wallets")
+        .select("subscription_credits, purchased_credits")
+        .eq("user_id", userId)
+        .maybeSingle();
 
-      await loadMyFiles();
+      if (revision !== authRenderRevision || currentUser?.id !== userId) return;
+      if (walletError) console.error("Could not load the credit wallet:", walletError);
+
+      const totalCredits = wallet
+        ? Number(wallet.subscription_credits || 0) + Number(wallet.purchased_credits || 0)
+        : 0;
+      if (headerCreditBalance) headerCreditBalance.textContent = totalCredits;
+      if (headerCreditBalanceTop) headerCreditBalanceTop.textContent = totalCredits;
+
+      try {
+        await loadMyFiles();
+      } catch (filesError) {
+        console.error("Signed in, but the file library could not be loaded:", filesError);
+      }
     } else {
-      signedIn.classList.add("hidden");
-      signedOut.classList.remove("hidden");
+      if (headerCreditBalance) headerCreditBalance.textContent = "0";
+      if (headerCreditBalanceTop) headerCreditBalanceTop.textContent = "0";
+      if (signedIn) signedIn.classList.add("hidden");
+      if (signedOut) signedOut.classList.remove("hidden");
+      if (userEmail) userEmail.textContent = "";
 
       currentFiles = [];
       currentVideoFiles = [];
       currentImageFiles = [];
       updateLibraryCounts();
 
-      document.getElementById("myFilesList").innerHTML =
-        '<p class="hint">Please sign in to see your personal files.</p>';
+      if (myFilesList) {
+        myFilesList.innerHTML = '<p class="hint">Please sign in to see your personal files.</p>';
+      }
     }
   }
 
@@ -3213,15 +3544,49 @@ if (currentUser) {
         }
       }, 0);
     }
+
     if (
+      event === "INITIAL_SESSION" ||
       event === "SIGNED_IN" ||
       event === "SIGNED_OUT" ||
-      event === "TOKEN_REFRESHED"
+      event === "TOKEN_REFRESHED" ||
+      event === "USER_UPDATED"
     ) {
-      setTimeout(() => {
-        refreshAuthState();
-      }, 0);
+      // Supabase may emit an empty INITIAL_SESSION while a mobile OAuth callback
+      // is still restoring its PKCE session. Never let that empty startup event
+      // clear a valid session recovered by SIGNED_IN or getSession().
+      if (event === "INITIAL_SESSION" && !session?.user) return;
+
+      // Defer Supabase queries until after its auth callback/lock has completed.
+      setTimeout(() => refreshAuthState(session), 0);
     }
+  });
+
+  // Recover a saved Google session if the OAuth redirect completes before the page
+  // finishes registering its auth listener (common on mobile browsers).
+  async function recoverSavedAuthSession() {
+    try {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        console.warn("Google session recovery check failed:", error);
+        return;
+      }
+      // A null read must never overwrite a newer SIGNED_IN event.
+      if (data?.session?.user) {
+        await refreshAuthState(data.session);
+      }
+    } catch (error) {
+      console.warn("Google session recovery check failed:", error);
+    }
+  }
+
+  // Supabase may finish processing the OAuth callback just after the first page
+  // render. Retry only positive session recovery; never turn a signed-in user out.
+  [400, 1200, 2800].forEach(delay => setTimeout(recoverSavedAuthSession, delay));
+  window.addEventListener("pageshow", recoverSavedAuthSession);
+  window.addEventListener("focus", recoverSavedAuthSession);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") recoverSavedAuthSession();
   });
 
   // FILE MESSAGES
@@ -3509,8 +3874,9 @@ if (currentUser) {
         escapeHTML(error.message) + '</p>';
       currentFiles = [];
     } else {
+      // LANE's music library is MP3-only. Ignore legacy or unsupported audio formats.
       currentFiles = (data || []).filter(file =>
-        file.name && !file.name.startsWith(".lane_mv_clip_")
+        file.name && !file.name.startsWith(".lane_mv_clip_") && /\.mp3$/i.test(file.name)
       );
     }
 
@@ -3888,10 +4254,7 @@ if (currentUser) {
           showFileMessage("Could not prepare audio file: " + (signedError?.message || "No download link."), true);
           return;
         }
-        const extension = file.name.split(".").pop().toLowerCase();
-        const audioType = extension === "mp3" ? "audio/mpeg" :
-          extension === "wav" ? "audio/wav" :
-          extension === "m4a" ? "audio/mp4" : "audio/" + extension;
+        // Only MP3 files are listed and downloadable in the LANE music library.
         // Audio should download directly to the device, not open Android's share sheet.
         const downloadLink = document.createElement("a");
         downloadLink.href = signed.signedUrl;
@@ -4093,8 +4456,20 @@ if (currentUser) {
   }
  
 async function continueToPayment() {
+  // Re-read the authoritative Supabase session at checkout time. The UI's
+  // currentUser value can briefly lag behind a successful mobile OAuth callback.
+  try {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (sessionData?.session?.user) {
+      await refreshAuthState(sessionData.session);
+    }
+  } catch (sessionCheckError) {
+    console.warn("Could not verify the sign-in session before checkout:", sessionCheckError);
+  }
+
   if (!currentUser) {
-    alert("Please sign in before making a purchase.");
+    alert("Your sign-in is not ready yet. Please wait a moment and try again. If this continues, reopen the site and sign in with Google.");
     return;
   }
 
@@ -4168,7 +4543,7 @@ function openStudioSection(sectionId) {
     const accordion = section.querySelector("details.studio-accordion");
     if (accordion) accordion.open = true;
   });
-  const titles = {studio:"LANE VIDEO STUDIO", imageStudio:"LANE AI IMAGE STUDIO", musicGenerator:"LANE AI MUSIC STUDIO"};
+  const titles = {studio:"VIDEO STUDIO", imageStudio:"IMAGE STUDIO", musicGenerator:"MUSIC STUDIO"};
   const title = document.getElementById("studioWorkspaceTitle");
   if (title) title.textContent = titles[sectionId] || "LANE STUDIO";
   modal.classList.add("is-open");
@@ -4185,16 +4560,81 @@ function closeStudioWorkspace() {
 }
 
 
-function updateDancePrice(){
- const d=Number(document.getElementById("danceDuration")?.value||15), el=document.getElementById("dancePrice");
- const owner=currentUser?.id==="dce2d514-964d-49be-b83d-45e6721b49a7";
- const customerCredits=({5:181,10:361,15:541})[d]||0, providerUsd=d*0.216, providerEur=providerUsd*0.9168;
- const ownerCredits=Math.max(1,Math.round(providerEur*140));
- if(el)el.textContent=owner
-  ? d+" seconds · "+ownerCredits.toLocaleString()+" credits · Your provider cost: "+providerEur.toFixed(2)+" €"
-  : d+" seconds · "+customerCredits.toLocaleString()+" credits · Price you pay: "+customerCredits.toLocaleString()+" credits.";
+function isLaneOwnerAccount(){return currentUser?.id==="dce2d514-964d-49be-b83d-45e6721b49a7";}
+function updateLanePricingMode(){
+ const panel=document.getElementById("lanePricingMode");
+ const owner=isLaneOwnerAccount();
+ const ownerVideoPricing=document.getElementById("videoOwnerPricing");
+ if(ownerVideoPricing)ownerVideoPricing.style.display=owner?"block":"none";
+ if(!panel)return;
+ if(!currentUser){panel.style.display="none";panel.textContent="";return;}
+ panel.style.display="block";
+ panel.textContent=owner
+  ?"OWNER PRICING · Signed in to your owner account. Your generation charges use the owner cost-based rate."
+  :"CUSTOMER PRICING · Signed in as a customer. Standard customer credit prices apply.";
+ updateMusicPrice();
 }
-document.getElementById("danceDuration")?.addEventListener("change",updateDancePrice);
+function laneOwnerCredits(usd,rounding="round"){const eur=Number(usd)*0.9168*140;return Math.max(1,rounding==="ceil"?Math.ceil(eur):Math.round(eur));}
+function laneFormatUsd(value){return "$"+Number(value).toFixed(2);}
+function laneOwnerProviderLabel(usd,credits,detail){return "OWNER · "+detail+" · Estimated cost: "+laneFormatUsd(usd)+" · "+credits.toLocaleString()+" credits";}
+function laneDurationLabel(seconds){
+ const d=Number(seconds);
+ if(d>=60&&d%60===0)return (d/60)+" "+(d===60?"minute":"minutes");
+ return d+" seconds";
+}
+function lanePriceBreakdown(el,rows,owner,heading){
+ if(!el)return;
+ const money=usd=>laneFormatUsd(usd);
+ el.innerHTML='<div style="font-weight:700;margin-bottom:7px">'+heading+'</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px">'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #5a3b18;padding:5px 0"><span>'+laneDurationLabel(r.seconds||parseInt(r.label,10))+'</span><strong style="text-align:right">'+(owner?money(r.usd)+' · '+r.ownerCredits.toLocaleString()+' credits':r.customerCredits.toLocaleString()+' credits')+'</strong></div>').join('')+'</div><div class="mini-note" style="margin-top:7px">'+(owner?'Owner view · estimated provider cost and equivalent LANE credits.':'Customer price · LANE credits only, including the 50% markup.')+'</div>';
+}
+function laneBuildPriceRows(durations,rate,providerForDuration,ownerRounding="ceil"){
+ return durations.map(d=>{const usd=providerForDuration?providerForDuration(d):d*rate;return {seconds:d,usd,ownerCredits:laneOwnerCredits(usd,typeof ownerRounding==="function"?ownerRounding(d):ownerRounding),customerCredits:laneCustomerCredits(usd)};});
+}
+function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil"){
+ if(!currentUser)return;
+ const owner=isLaneOwnerAccount(),credits=owner?laneOwnerCredits(providerUsd,ownerRounding):laneCustomerCredits(providerUsd);
+ const lines=owner?("WaveSpeed reference price: "+laneFormatUsd(providerUsd)+"\nOwner credit equivalent: "+credits.toLocaleString()+" credits"):("Price: "+credits.toLocaleString()+" LANE credits (includes 50% markup)");
+ alert(title+"\n\nSelected duration: "+laneDurationLabel(duration)+"\n"+lines+"\n\nReference price before generation. No credits have been charged.");
+}
+function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
+function updateDanceMvPrice(){
+ const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
+ const owner=isLaneOwnerAccount(),rows=laneBuildPriceRows([10,15,20,30,60,120,180,240],.03,null,"round");
+ lanePriceBreakdown(el,rows,owner,"ESTIMATED PRICE BY VIDEO LENGTH");
+ const selected=rows.find(r=>r.seconds===d);
+ if(selected)el.dataset.selectedPrice=owner?moneySafe(selected.usd)+" / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
+}
+function moneySafe(value){return laneFormatUsd(value);}
+document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),usd=d*.03;laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
+updateDanceMvPrice();
+function updateImagePrice(){
+ const el=document.getElementById("imageCostPreview");if(!el)return;
+ const owner=isLaneOwnerAccount(),credits=owner?laneOwnerCredits(0.014):15;
+ el.textContent=owner?laneOwnerProviderLabel(0.014,credits,"DeepInfra · per image"):"15 credits per image";
+}
+function updateMusicPrice(){
+ const el=document.getElementById("songPricePreview");if(!el)return;
+ if(!currentUser){el.textContent="";el.style.display="none";return;}
+ el.style.display="block";
+ const owner=isLaneOwnerAccount(),credits=owner?laneOwnerCredits(0.10):25;
+ el.textContent=owner
+  ?laneOwnerProviderLabel(0.10,credits,"SongGPT · per song")+" · no LANE markup"
+  :"25 credits per song";
+}
+function updateNewVideoCost(){
+ const duration=Number(document.getElementById("videoDuration")?.value||5),el=document.getElementById("videoEstimatedCost");if(!el)return;
+ const owner=isLaneOwnerAccount(),usd=duration*0.07,credits=owner?laneOwnerCredits(usd):laneCustomerCredits(usd);
+ el.textContent=owner?laneOwnerProviderLabel(usd,credits,"WaveSpeed Wan 3.0 · "+duration+" sec"):credits.toLocaleString()+" LANE credits";
+}
+function updateDancePrice(){
+ const d=Number(document.getElementById("danceDuration")?.value||15),owner=isLaneOwnerAccount(),el=document.getElementById("dancePrice");
+ const rows=laneBuildPriceRows([10,15],.10);rows.push(...laneBuildPriceRows([30],.03,null,"round"));
+ el.innerHTML='<div style="font-weight:700;margin-bottom:7px">DANCE STUDIO · SEEDANCE 2.0 FAST · 480p</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px">' + rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #5a3b18;padding:5px 0"><span>'+laneDurationLabel(r.seconds)+'</span><strong style="text-align:right">'+(owner?moneySafe(r.usd)+' provider est. · '+r.ownerCredits.toLocaleString()+' credits':r.customerCredits.toLocaleString()+' LANE credits')+'</strong></div>').join('')+'</div><div class="mini-note" style="margin-top:7px">'+(owner?'Owner: estimated provider cost and equivalent LANE credits.':'Customer price: LANE credits only, including the 50% markup.')+'</div>';
+ updateLanePricingMode();updateImagePrice();updateMusicPrice();updateNewVideoCost();
+ if(typeof updateDanceMvPrice==="function")updateDanceMvPrice();
+ if(typeof updateMyDancePrice==="function")updateMyDancePrice();
+}
+document.getElementById("danceDuration")?.addEventListener("change",()=>{updateDancePrice();const d=Number(document.getElementById("danceDuration").value);laneShowSelectedPrice(d,d<=15?d*.10:d*.03,"DANCE CHOREOGRAPHY",d>=30?"round":"ceil");});
 function updateDancePromptCounter(){
  const field=document.getElementById("dancePrompt"), counter=document.getElementById("dancePromptCounter");
  if(!field||!counter)return; counter.textContent=field.value.length.toLocaleString()+" / 1,000 characters";
@@ -4237,14 +4677,19 @@ function updateMyDancePromptCounter(){
 }
 document.getElementById("myDancePrompt")?.addEventListener("input",updateMyDancePromptCounter);
 updateMyDancePromptCounter();
+let myDanceDecodedAudio=null,myDanceAudioUrl=null,myDanceDragMode=null,myDancePreviewStopHandler=null;
+function getMyDanceDuration(){return Number(document.getElementById("myDanceDuration")?.value||15);}
 function updateMyDancePrice(){
- const el=document.getElementById("myDancePrice");if(!el)return;
- const owner=currentUser?.id==="dce2d514-964d-49be-b83d-45e6721b49a7",providerEur=15*0.216*0.9168,ownerCredits=Math.max(1,Math.round(providerEur*140));
- el.textContent=owner?"15 seconds · "+ownerCredits.toLocaleString()+" credits · estimated cost":"15 seconds · 541 credits";
+ const el=document.getElementById("myDancePrice"),duration=getMyDanceDuration();if(!el)return;
+ const owner=isLaneOwnerAccount(),rows=laneBuildPriceRows([10,15,30],.03,null,"round");
+ lanePriceBreakdown(el,rows,owner,"ESTIMATED PRICE BY VIDEO LENGTH");
+ const button=document.getElementById("myDanceGenerateButton");if(button)button.textContent="GENERATE VIDEO · "+duration+" SECONDS";
+ const clipLabel=document.getElementById("myDanceClipLength");if(clipLabel)clipLabel.textContent=duration.toFixed(1)+" sec";
+ if(myDanceDecodedAudio){const d=myDanceDecodedAudio.duration;if(d<duration){window.myDanceAudioSelection={start:0,end:d};}else{const start=Math.min(window.myDanceAudioSelection?.start||0,d-duration);window.myDanceAudioSelection={start,end:start+duration};}updateMyDanceWaveSelection();}
 }
+document.getElementById("myDanceDuration")?.addEventListener("change",()=>{updateMyDancePrice();const d=getMyDanceDuration();laneShowSelectedPrice(d,d*.03,"DANCE TO MY MUSIC","round");});
 updateMyDancePrice();
 
-let myDanceDecodedAudio=null,myDanceAudioUrl=null,myDanceDragMode=null,myDancePreviewStopHandler=null;
 window.myDanceAudioSelection={start:0,end:14.8};
 function formatDanceTime(seconds){const value=Math.max(0,Number(seconds)||0),minutes=Math.floor(value/60),rest=(value-minutes*60).toFixed(1).padStart(4,"0");return String(minutes).padStart(2,"0")+":"+rest;}
 function drawMyDanceWaveform(){
@@ -4265,7 +4710,7 @@ function drawMyDanceWaveform(){
  updateMyDanceWaveSelection();updateMyDancePlayhead();
 }
 function updateMyDanceWaveSelection(){
- const duration=myDanceDecodedAudio?.duration||0,selection=window.myDanceAudioSelection||{start:0,end:Math.min(15,duration)},clipLength=15;
+ const duration=myDanceDecodedAudio?.duration||0,selection=window.myDanceAudioSelection||{start:0,end:Math.min(getMyDanceDuration(),duration)},clipLength=getMyDanceDuration();
  const start=Math.max(0,Math.min(Number(selection.start)||0,Math.max(0,duration-clipLength))),end=Math.min(duration,start+clipLength);
  selection.start=start;selection.end=end;
  const left=duration?start/duration*100:0,right=duration?end/duration*100:0,region=document.getElementById("myDanceWaveSelection");
@@ -4307,7 +4752,7 @@ function updateMyDanceTimeRuler(){
 }
 function setMyDanceSelectionFromPointer(event){
  const wrap=document.getElementById("myDanceWaveformWrap"),duration=myDanceDecodedAudio?.duration||0;if(!wrap||!duration)return;
- const length=Math.min(15,duration),rect=wrap.getBoundingClientRect(),position=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*duration,start=Math.max(0,Math.min(position-length/2,duration-length));
+ const length=Math.min(getMyDanceDuration(),duration),rect=wrap.getBoundingClientRect(),position=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*duration,start=Math.max(0,Math.min(position-length/2,duration-length));
  window.myDanceAudioSelection={start,end:start+length};updateMyDanceWaveSelection();
 }
 function setupMyDanceAudioEditor(){
@@ -4320,13 +4765,13 @@ function setupMyDanceAudioEditor(){
   try{
    const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)throw new Error("Audio preview is not supported in this browser.");
    const context=new AudioContextClass();try{myDanceDecodedAudio=await context.decodeAudioData(await file.arrayBuffer());}finally{await context.close().catch(()=>{});}
-   const duration=myDanceDecodedAudio.duration;if(!Number.isFinite(duration)||duration<15)throw new Error("This track is shorter than 15 seconds. Please upload an MP3 that is at least 15 seconds long.");
-   window.myDanceAudioSelection={start:0,end:15};audio.currentTime=0;
-   document.getElementById("myDanceAudioDuration").textContent="Track length · "+formatDanceTime(duration)+" · Select any 15-second segment";
+   const duration=myDanceDecodedAudio.duration,clipLength=getMyDanceDuration();if(!Number.isFinite(duration)||duration<clipLength)throw new Error("This track is shorter than "+clipLength+" seconds. Please upload a longer MP3.");
+   window.myDanceAudioSelection={start:0,end:clipLength};audio.currentTime=0;
+   document.getElementById("myDanceAudioDuration").textContent="Track length · "+formatDanceTime(duration)+" · Select any "+clipLength+"-second segment";
    drawMyDanceWaveform();updateMyDanceTimeRuler();
   }catch(error){myDanceDecodedAudio=null;window.myDanceAudioSelection=null;document.getElementById("myDanceAudioDuration").textContent=error.message;throw error;}
  });
- const clipSlider=document.getElementById("myDanceClipStart");clipSlider?.addEventListener("input",()=>{const duration=myDanceDecodedAudio?.duration||0;if(duration<15)return;const start=Math.max(0,Math.min(Number(clipSlider.value)||0,duration-15));window.myDanceAudioSelection={start,end:start+15};updateMyDanceWaveSelection();playMyDanceSelection(start);});
+ const clipSlider=document.getElementById("myDanceClipStart");clipSlider?.addEventListener("input",()=>{const duration=myDanceDecodedAudio?.duration||0,clipLength=getMyDanceDuration();if(duration<clipLength)return;const start=Math.max(0,Math.min(Number(clipSlider.value)||0,duration-clipLength));window.myDanceAudioSelection={start,end:start+clipLength};updateMyDanceWaveSelection();playMyDanceSelection(start);});
  document.getElementById("myDanceWaveformWrap")?.addEventListener("click",seekMyDanceWaveform);
  audio?.addEventListener("timeupdate",updateMyDancePlayhead);audio?.addEventListener("play",updateMyDancePlayhead);audio?.addEventListener("pause",updateMyDancePlayhead);audio?.addEventListener("seeked",updateMyDancePlayhead);
  document.addEventListener("pointermove",event=>{if(myDanceDragMode)setMyDanceSelectionFromPointer(event);});
@@ -4356,6 +4801,18 @@ async function trimDanceAudioRange(file,startSeconds,endSeconds){
 }
 async function startMyDanceMusicGeneration(){
  const button=document.getElementById("myDanceGenerateButton"),status=document.getElementById("myDanceStatus"),result=document.getElementById("myDanceResult");
+ if([10,15,30].includes(getMyDanceDuration())){
+  if(!currentUser){alert("Please sign in to continue.");return;}
+  const audioFile=document.getElementById("myDanceMusicFile").files?.[0],prompt=document.getElementById("myDancePrompt").value.trim(),images=Array.from(document.getElementById("myDanceImages").files||[]);
+  const dancers=document.getElementById("myDanceCount").value;
+  if(!audioFile){alert("Please upload an MP3 file.");return;}if(prompt.length<10||prompt.length>1000){alert("Please enter a dance description from 10 to 1,000 characters.");return;}
+  if(audioFile.size>128*1024*1024||!(/\.mp3$/i.test(audioFile.name)||["audio/mpeg","audio/mp3"].includes(audioFile.type))){alert("Please choose an MP3 under 128 MB.");return;}
+  if(images.length>3||images.some(x=>x.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(x.type))){alert("Upload up to 3 JPG, PNG or WEBP reference images, maximum 10 MB each.");return;}
+  button.disabled=true;button.textContent="CHECKING WAVESPEED PRICE...";result.replaceChildren();
+  try{const selection=window.myDanceAudioSelection;const duration=getMyDanceDuration();if(!selection||!myDanceDecodedAudio||myDanceDecodedAudio.duration<duration||Math.abs(selection.end-selection.start-duration)>.05)throw new Error("Select a full "+duration+"-second segment in the audio waveform first.");const clip=await trimDanceAudioRange(audioFile,selection.start,selection.start+duration);await startWaveSpeedVideoFlow({mode:"dance-to-music",prompt:"Show exactly "+dancers+" dancer"+(Number(dancers)===1?"":"s")+". Use the uploaded reference images as visual guidance for the dancers, and synchronize their choreography to the uploaded music. "+prompt,duration,ratio:"16:9",audioFile:clip,images,status,result,button});}
+  catch(e){status.textContent=e.message||"Could not start WaveSpeed generation.";}finally{button.disabled=false;if(button.textContent.startsWith("CHECKING "))button.textContent="GENERATE VIDEO · "+getMyDanceDuration()+" SECONDS";}
+  return;
+ }
  if(!currentUser){alert("Please sign in to continue.");return;}
  const audioFile=document.getElementById("myDanceMusicFile").files?.[0];
  const prompt=document.getElementById("myDancePrompt").value.trim();
@@ -4375,18 +4832,19 @@ async function startMyDanceMusicGeneration(){
   status.textContent="Preparing your selected audio segment...";
   const selection=window.myDanceAudioSelection;
   if(!selection||!myDanceDecodedAudio)throw new Error("Upload an MP3 and choose the audio segment first.");
-  if(myDanceDecodedAudio.duration<15||Math.abs((selection.end-selection.start)-15)>.05)throw new Error("Please select a full 15-second segment from your MP3.");
-  const audio=await trimDanceAudioRange(audioFile,selection.start,selection.start+15);
+  const duration=getMyDanceDuration();
+  if(myDanceDecodedAudio.duration<duration||Math.abs((selection.end-selection.start)-duration)>.05)throw new Error("Please select a full "+duration+"-second segment from your MP3.");
+  const audio=await trimDanceAudioRange(audioFile,selection.start,selection.start+duration);
   if(!audio.size)throw new Error("The selected audio segment could not be processed.");
-  const isOwner=currentUser.id==="dce2d514-964d-49be-b83d-45e6721b49a7",providerUsd=15*0.216,ownerCredits=Math.max(1,Math.round(providerUsd*0.9168*140)),chargeCredits=isOwner?ownerCredits:541;
-  if(!confirm("Generate a 15-second video for "+chargeCredits+" credits?"+(isOwner?" (estimated provider cost)":"")))return;
+  const isOwner=currentUser.id==="dce2d514-964d-49be-b83d-45e6721b49a7",providerUsd=duration*0.216,ownerCredits=Math.max(1,Math.ceil(providerUsd*0.9168*140)),chargeCredits=isOwner?ownerCredits:laneCustomerCredits(providerUsd);
+  if(!confirm("Generate a "+duration+"-second video for "+chargeCredits+" credits?"+(isOwner?" (estimated provider cost)":"")))return;
   button.disabled=true;button.textContent="UPLOADING AND STARTING...";status.textContent="Uploading your audio and reference images...";
   result.replaceChildren();
   const {data:sessionData}=await supabaseClient.auth.getSession(),token=sessionData?.session?.access_token;
   if(!token)throw new Error("Your session has expired. Please sign in again.");
   const form=new FormData();
   form.append("simpleMode","1");form.append("prompt",prompt);form.append("videoDirection",prompt);
-  form.append("duration","15");form.append("ratio","16:9");form.append("dancers",String(dancers));
+  form.append("duration",String(duration));form.append("ratio","16:9");form.append("dancers",String(dancers));
   form.append("musicFile",audio);
   images.forEach((file,index)=>form.append("referenceImage"+index,file));
   const response=await fetch(SUPABASE_URL+"/functions/v1/dance-studio",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY},body:form});
@@ -4418,15 +4876,28 @@ async function startMyDanceMusicGeneration(){
 
 async function startDanceStudioGeneration(){
  const button=document.getElementById("danceGenerateButton"), status=document.getElementById("danceStatus"), result=document.getElementById("danceResult");
+ if(Number(document.getElementById("danceDuration")?.value)===30){
+  if(!currentUser){alert("Please sign in first.");return;}
+  const prompt=document.getElementById("dancePrompt").value.trim(),image=window.laneDancerReferencePhoto||null;let audio=document.getElementById("danceMusicFile").files[0];
+  if(prompt.length<10||prompt.length>1000){alert("Enter a choreography prompt from 10 to 1,000 characters.");return;}
+  if(!image||!["image/jpeg","image/png","image/webp"].includes(image.type)||image.size>10*1024*1024){alert("Please select a valid dancer reference photo under 10 MB.");return;}
+  if(!audio){alert("Please upload your MP3 music file.");return;}if(audio.size>128*1024*1024||!(audio.type==="audio/mpeg"||audio.type==="audio/mp3"||/\.mp3$/i.test(audio.name))){alert("Please upload a valid MP3 under 128 MB.");return;}
+  const style=document.getElementById("danceStyleChoice")?.value||"";if(!style){alert("Please choose a dance style.");return;}
+  button.disabled=true;button.textContent="CHECKING OMN PRICE...";result.replaceChildren();
+  try{audio=await trimDanceAudioReference(audio,30);const brief="Create a 30-second dance choreography music video. Main dancer must be the person in the performer reference photo; preserve their identity and appearance. Dance style: "+style+". Choreography: "+prompt+". Synchronize the full-body movements precisely to the uploaded music. Use clear full-body framing and professional cinematic camera work.";await startWaveSpeedVideoFlow({mode:"choreography",prompt:brief,duration:30,ratio:document.getElementById("danceRatio").value,audioFile:audio,images:[image],status,result,button});}
+  catch(e){status.textContent=e.message||"Could not start WaveSpeed choreography.";}finally{button.disabled=false;if(button.textContent==="CHECKING OMN PRICE...")button.textContent="GENERATE CHOREOGRAPHY";}
+  return;
+ }
  if(!currentUser){alert("Please sign in first.");return;}
  const prompt=document.getElementById("dancePrompt").value.trim();
  if(prompt.length<10){alert("Please enter a creative direction of at least 10 characters.");return;}
  if(prompt.length>1000){alert("Your video prompt must not exceed 1,000 characters.");return;}
- const image=document.getElementById("danceReferenceImage").files[0];
- const useAudioReference=document.getElementById("danceUseMusicReference").checked;
- let audio=useAudioReference?document.getElementById("danceMusicFile").files[0]:null;
- if(useAudioReference&&!audio){alert("Choose an MP3 file, or turn off the music-reference checkbox.");return;}
- if(image&&image.size>10*1024*1024){alert("Reference image maximum size is 10 MB.");return;}
+ const image=window.laneDancerReferencePhoto||null;
+ if(!image){alert("Please upload your dancer photo in AI Image Studio → Upload Reference Image first. The same photo will be reused here automatically.");return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(image.type)||image.size>10*1024*1024){alert("The saved dancer photo must be a JPG, PNG or WEBP image under 10 MB. Please select it again in AI Image Studio.");return;}
+ const duration=Number(document.getElementById("danceDuration").value);
+ let audio=document.getElementById("danceMusicFile").files[0];
+ if(!audio){alert("Please upload your MP3 music file.");return;}
  if(audio&&audio.size>30*1024*1024){alert("Music reference maximum size is 30 MB.");return;}
  if(audio&&!(audio.type==="audio/mpeg"||audio.type==="audio/mp3"||/\.mp3$/i.test(audio.name))){alert("Only MP3 files are supported. Please choose an .mp3 file.");return;}
  if(audio){
@@ -4434,19 +4905,18 @@ async function startDanceStudioGeneration(){
    const audioUrl=URL.createObjectURL(audio),probe=new Audio();
    const audioDuration=await new Promise((resolve,reject)=>{probe.onloadedmetadata=()=>resolve(probe.duration);probe.onerror=()=>reject(new Error("Could not read this audio file. Please use a valid MP3 file."));probe.src=audioUrl;});
    URL.revokeObjectURL(audioUrl);
-   if(!Number.isFinite(audioDuration)||audioDuration<=0)throw new Error("Could not read this audio file. Please use a valid MP3.");
+   if(!Number.isFinite(audioDuration)||audioDuration<duration)throw new Error("Your MP3 must be at least "+duration+" seconds long to match the selected video duration.");
    const signature=new Uint8Array(await audio.slice(0,3).arrayBuffer());
    const isMp3Signature=(signature[0]===0x49&&signature[1]===0x44&&signature[2]===0x33)||(signature[0]===0xff&&(signature[1]&0xe0)===0xe0);
    if(!isMp3Signature)throw new Error("Only genuine MP3 files are supported. WAV and other formats are not accepted.");
-   status.textContent="Preparing MP3 reference: trimming/re-encoding the first 14.8 seconds...";
-   audio=await trimDanceAudioReference(audio,14.8);
+   status.textContent="Preparing MP3 reference: trimming/re-encoding "+duration+" seconds...";
+   audio=await trimDanceAudioReference(audio,duration);
    if(!audio.size)throw new Error("Could not prepare the MP3 reference. Please choose another MP3 file.");
-   status.textContent="MP3 reference ready (first 14.8 seconds). Preparing your video...";
+   status.textContent="MP3 reference ready ("+duration+" seconds). Preparing your video...";
   }catch(error){alert(error.message||"Could not process the music reference.");return;}
  }
- const duration=Number(document.getElementById("danceDuration").value);
  const owner=currentUser.id==="dce2d514-964d-49be-b83d-45e6721b49a7";
- const providerUsd=duration*0.216, customerCredits=({5:181,10:361,15:541})[duration]||0;
+ const providerUsd=duration*0.216, customerCredits=laneCustomerCredits(providerUsd);
  const credits=owner?Math.max(1,Math.round(providerUsd*0.9168*140)):customerCredits;
  if(!credits){alert("Please select a supported video duration.");return;}
  if(!confirm("Generate a "+duration+"-second Dance Studio video for "+credits+" credits?"+(owner?" (provider cost: $"+providerUsd.toFixed(2)+")":"")))return;
@@ -4456,7 +4926,8 @@ async function startDanceStudioGeneration(){
   const {data:sessionData}=await supabaseClient.auth.getSession(), token=sessionData?.session?.access_token;
   if(!token)throw new Error("Your session has expired. Please sign in again.");
   const form=new FormData();
-  const vals={prompt,duration,ratio:document.getElementById("danceRatio").value,location:document.getElementById("danceLocation").value,cast:document.getElementById("danceCast").value,dancers:document.getElementById("danceCount").value,outfits:document.getElementById("danceOutfits").value,danceStyle:document.getElementById("danceStyle").value,choreography:document.getElementById("danceChoreo").value,energy:document.getElementById("danceEnergy").value,genre:document.getElementById("danceGenre").value,bpm:document.getElementById("danceBpm").value,lyrics:document.getElementById("danceLyrics").value,musicPrompt:document.getElementById("danceMusicPrompt").value,videoDirection:prompt};
+  const selectedDanceStyle=document.getElementById("danceStyleChoice")?.value||"";if(!selectedDanceStyle){alert("Please choose a dance style.");return;}const choreographyPrompt="Use the person in the uploaded reference photo as the only dancer. Preserve their identity, face, hairstyle, clothing appearance and body proportions. Create a full-body dance performance precisely synchronized to the uploaded MP3. Dance style: "+selectedDanceStyle+". Choreography direction: "+prompt;
+  const vals={prompt:choreographyPrompt,duration,ratio:document.getElementById("danceRatio").value,location:"As described in the choreography prompt",cast:"Solo Performer",dancers:"1",outfits:"Preserve the appearance in the uploaded reference photo",danceStyle:selectedDanceStyle,choreography:prompt,energy:"As described in the choreography prompt",genre:"Match the uploaded MP3",bpm:"Match the uploaded MP3",lyrics:"",musicPrompt:"Use the uploaded MP3 as the exact music reference and synchronize every movement to its rhythm.",videoDirection:choreographyPrompt};
   Object.entries(vals).forEach(([k,v])=>form.append(k,String(v)));
   if(image)form.append("referenceImage",image);if(audio)form.append("musicFile",audio);
   const response=await fetch(SUPABASE_URL+"/functions/v1/dance-studio",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY},body:form});
@@ -4480,6 +4951,167 @@ async function startDanceStudioGeneration(){
  }catch(e){status.textContent=e.message||"An error occurred.";button.textContent="TRY AGAIN";}
  finally{button.disabled=false;}
 }
+async function populateDanceMusicVideoSongs(){
+ const select=document.getElementById("danceMvSong");if(!select)return;
+ if(!currentUser){select.innerHTML='<option value="">Please sign in first</option>';return;}
+ select.innerHTML='<option value="">Loading saved songs...</option>';
+ try{
+  const {data,error}=await supabaseClient.storage.from("user-songs").list(currentUser.id,{limit:100,sortBy:{column:"created_at",order:"desc"}});
+  if(error)throw error;
+  const songs=(data||[]).filter(file=>file.name&&!file.name.startsWith(".lane_mv_clip_")&&/\.mp3$/i.test(file.name));
+  select.replaceChildren();
+  if(!songs.length){select.add(new Option("No saved MP3 songs found — create a song in AI Music Studio first",""));return;}
+  select.add(new Option("Select a saved song",""));
+  songs.forEach(file=>select.add(new Option(file.name,file.name)));
+ }catch(error){select.innerHTML='<option value="">Could not load saved songs</option>';document.getElementById("danceMvStatus").textContent=error.message||"Could not load your music library.";}
+}
+async function startWaveSpeedVideoFlow(options){
+ const status=options.status,result=options.result,button=options.button;
+ const {data:sessionData}=await supabaseClient.auth.getSession(),token=sessionData?.session?.access_token;
+ if(!token)throw new Error("Your session has expired. Please sign in again.");
+ const form=new FormData();
+ for(const [k,v] of Object.entries({mode:options.mode,prompt:options.prompt,duration:String(options.duration),ratio:options.ratio||"16:9",resolution:"480p",songPath:options.songPath||""}))if(v!==""&&v!=null)form.append(k,String(v));
+ if(options.audioFile)form.append("musicFile",options.audioFile);
+ (options.images||[]).forEach((file,i)=>form.append(options.mode==="choreography"?"referenceImage":"referenceImage"+i,file));
+ status.textContent="Calculating WaveSpeed price. No credits are charged yet...";
+ const quoteResponse=await fetch(SUPABASE_URL+"/functions/v1/wavespeed-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY},body:form});
+ const quoteText=await quoteResponse.text();let quote={};try{quote=JSON.parse(quoteText)}catch{quote={error:quoteText.slice(0,400)}}
+ if(!quoteResponse.ok||!quote.success)throw new Error(quote.error||"Could not calculate the WaveSpeed price.");
+ const priceLine=quote.owner?"OWNER API PRICE: $"+quote.providerCostUsd.toFixed(2)+" · "+quote.credits.toLocaleString()+" credits":quote.credits.toLocaleString()+" credits";
+ const usdLine=quote.owner?"Provider API price: $"+quote.providerCostUsd.toFixed(2):"";
+ if(!confirm("WAVESPEED MUSIC VIDEO\n\nDuration: "+quote.duration+" seconds\nResolution: 480p\n"+usdLine+"\n"+priceLine+"\n\nStart the paid video generation?")){status.textContent="Quote ready. Generation cancelled; no credits were charged.";return;}
+ status.textContent="Confirmed. Submitting your video to WaveSpeed...";
+ const buyResponse=await fetch(SUPABASE_URL+"/functions/v1/wavespeed-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"purchase",generationId:quote.generationId})});
+ const buyText=await buyResponse.text();let purchase={};try{purchase=JSON.parse(buyText)}catch{purchase={error:buyText.slice(0,400)}}
+ if(!buyResponse.ok||!purchase.success)throw new Error(purchase.error||"WaveSpeed could not start the generation.");
+ status.textContent="WaveSpeed is generating your video. "+(purchase.creditsUsed?"Charged: "+purchase.creditsUsed+" credits.":"");
+ button.textContent="VIDEO GENERATING...";
+ let finished=false;
+ for(let i=0;i<180;i++){
+  await new Promise(r=>setTimeout(r,10000));
+  const poll=await fetch(SUPABASE_URL+"/functions/v1/wavespeed-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"status",generationId:quote.generationId})});
+  const raw=await poll.text();let p={};try{p=JSON.parse(raw)}catch{p={error:raw.slice(0,400)}}
+  if(!poll.ok)throw new Error(p.error||"Could not check WaveSpeed generation status.");
+  if(p.status==="SUCCEEDED"&&p.videoUrl){
+   const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=p.videoUrl;video.style.cssText="width:100%;max-width:100%;margin-top:12px;border-radius:12px";
+   const link=document.createElement("a");link.href=p.videoUrl;link.download="LANE-AI-WaveSpeed-Music-Video.mp4";link.rel="noopener";link.textContent="⬇ DOWNLOAD VIDEO";link.style.display="block";link.style.marginTop="10px";
+   result.replaceChildren(video,link);status.textContent="Completed! Your video is saved in your LANE library.";button.textContent="GENERATE ANOTHER VIDEO";finished=true;break;
+  }
+  if(p.status==="FAILED")throw new Error(p.error||"WaveSpeed generation failed. Any confirmed refund is reflected in your LANE credits.");
+  status.textContent="WaveSpeed status: processing · "+(i+1)+"/180";
+ }
+ if(!finished){status.textContent="Your video is still processing. Check My Files before starting another generation. Reference: "+quote.generationId;button.textContent="CHECK AGAIN";button.disabled=false;return;}
+}
+async function startOmnVideoFlow(options){
+ const status=options.status,result=options.result,button=options.button;
+ const {data:sessionData}=await supabaseClient.auth.getSession(),token=sessionData?.session?.access_token;
+ if(!token)throw new Error("Your session has expired. Please sign in again.");
+ const form=new FormData();
+ for(const [k,v] of Object.entries({mode:options.mode,prompt:options.prompt,duration:String(options.duration),ratio:options.ratio||"16:9",resolution:"480p",songPath:options.songPath||""}))if(v!==""&&v!=null)form.append(k,String(v));
+ if(options.audioFile)form.append("musicFile",options.audioFile);
+ (options.images||[]).forEach((file,i)=>form.append(options.mode==="choreography"?"referenceImage":"referenceImage"+i,file));
+ status.textContent="Checking the exact OmnAPI price. No credits are charged at this stage...";
+ const quoteResponse=await fetch(SUPABASE_URL+"/functions/v1/omn-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY},body:form});
+ const quoteText=await quoteResponse.text();let quote={};try{quote=JSON.parse(quoteText);}catch{quote={error:quoteText.slice(0,400)};}
+ if(!quoteResponse.ok||!quote.success)throw new Error(quote.error||"Could not calculate the generation price.");
+ const priceLine=quote.owner?"Owner account · no LANE customer credits will be charged. Provider estimate: "+quote.providerCredits+" OmnAPI credits.":quote.credits.toLocaleString()+" LANE credits (includes 50% LANE markup).";
+ const expiry=new Date(quote.expiresAt).toLocaleTimeString();
+ if(!confirm("OMN MUSIC VIDEO PRICE\n\nDuration: "+quote.billableSeconds+" seconds\nResolution: "+quote.resolution+"\nProvider cost: "+quote.providerCredits+" OmnAPI credits\n"+priceLine+"\n\nQuote expires at "+expiry+".\n\nStart the paid generation now?")){status.textContent="Quote ready. Generation cancelled; no credits were charged.";return;}
+ status.textContent="Purchase confirmed. Submitting the video to OmnAPI...";
+ const buyResponse=await fetch(SUPABASE_URL+"/functions/v1/omn-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"purchase",generationId:quote.generationId})});
+ const buyText=await buyResponse.text();let purchase={};try{purchase=JSON.parse(buyText);}catch{purchase={error:buyText.slice(0,400)};}
+ if(!buyResponse.ok||!purchase.success)throw new Error(purchase.error||"OmnAPI could not start the generation.");
+ status.textContent="OmnAPI is generating your video. "+(purchase.creditsUsed?("Charged: "+purchase.creditsUsed+" LANE credits. "):"");
+ button.textContent="VIDEO GENERATING...";
+ let finished=false;
+ for(let i=0;i<180;i++){
+  await new Promise(r=>setTimeout(r,15000));
+  const poll=await fetch(SUPABASE_URL+"/functions/v1/omn-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"status",generationId:quote.generationId})});
+  const pollText=await poll.text();let p={};try{p=JSON.parse(pollText);}catch{p={error:pollText.slice(0,400)};}
+  if(!poll.ok)throw new Error(p.error||"Could not check OmnAPI generation status.");
+  if(p.status==="SUCCEEDED"&&p.videoUrl){
+   const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=p.videoUrl;video.style.cssText="width:100%;max-width:100%;margin-top:12px;border-radius:12px";
+   const link=document.createElement("a");link.href=p.videoUrl;link.download="LANE-AI-Omn-Music-Video.mp4";link.rel="noopener";link.textContent="⬇ DOWNLOAD VIDEO";link.style.display="block";link.style.marginTop="10px";
+   result.replaceChildren(video,link);status.textContent="Completed! Your Omn music video is saved in your LANE library.";button.textContent="GENERATE ANOTHER VIDEO";finished=true;break;
+  }
+  if(p.status==="FAILED")throw new Error(p.error||"OmnAPI generation failed. Any confirmed provider refund will be reflected in your LANE credits.");
+  status.textContent="OmnAPI status: "+(p.stage||"processing")+" · "+(p.progress||0)+"%";
+ }
+ if(!finished){status.textContent="Your video is still processing on OmnAPI. You can safely check again later; do not submit a duplicate generation.";button.textContent="CHECK AGAIN";button.disabled=false;return;}
+ button.disabled=false;
+}
+async function startFullLengthMusicVideoGeneration(){
+ const status=document.getElementById("danceMvStatus"),button=document.getElementById("danceMvGenerateButton"),result=document.getElementById("danceMvResult");
+ const fileName=document.getElementById("danceMvSong")?.value||"",prompt=document.getElementById("danceMvVisual")?.value.trim()||"",duration=Number(document.getElementById("danceMvDuration")?.value||60);
+ if(!currentUser){alert("Please sign in first.");return;}if(!fileName){alert("Please select a song from your saved music library.");return;}
+ if(prompt.length<10||prompt.length>1000){alert("Please describe your music video in 10 to 1,000 characters.");return;}
+ if(![60,120,180,240].includes(duration)){alert("Please select a duration from 1 to 4 minutes.");return;}
+ button.disabled=true;button.textContent="PREPARING AUDIO...";result.replaceChildren();
+ try{
+  const path=currentUser.id+"/"+fileName;
+  const {data:signed,error:signedError}=await supabaseClient.storage.from("user-songs").createSignedUrl(path,600);
+  if(signedError||!signed?.signedUrl)throw new Error(signedError?.message||"Could not access the selected song.");
+  const source=await fetch(signed.signedUrl);if(!source.ok)throw new Error("Could not download the selected song.");
+  const blob=await source.blob();if(!blob.size)throw new Error("The selected song is empty.");
+  const audioFile=new File([blob],fileName,{type:blob.type||"audio/mpeg"});
+  const AudioClass=window.AudioContext||window.webkitAudioContext;if(!AudioClass)throw new Error("Audio conversion is not supported in this browser.");
+  const context=new AudioClass();let decoded;try{decoded=await context.decodeAudioData(await blob.arrayBuffer());}finally{await context.close().catch(()=>{});}
+  if(decoded.duration<duration)throw new Error("The selected song is shorter than "+duration+" seconds.");
+  const exactClip=await trimDanceAudioReference(audioFile,duration);
+  if(!exactClip.size)throw new Error("Could not prepare the exact audio segment.");
+  await startWaveSpeedVideoFlow({mode:"music",prompt,duration,ratio:document.getElementById("danceMvRatio")?.value==="landscape"?"16:9":"9:16",audioFile:exactClip,status,result,button});
+ }catch(e){status.textContent=e.message||"WaveSpeed generation failed.";}
+ finally{button.disabled=false;if(button.textContent==="PREPARING AUDIO...")button.textContent="GENERATE MUSIC VIDEO";}
+}
+async function startDanceMusicVideoGeneration(){
+ const requestedDuration=Number(document.getElementById("danceMvDuration")?.value||15);
+ if(requestedDuration>30)return startFullLengthMusicVideoGeneration();
+ const button=document.getElementById("danceMvGenerateButton"),status=document.getElementById("danceMvStatus"),result=document.getElementById("danceMvResult");
+ if(!currentUser){alert("Please sign in first.");return;}
+ const fileName=document.getElementById("danceMvSong")?.value||"",prompt=document.getElementById("danceMvVisual")?.value.trim()||"",duration=Number(document.getElementById("danceMvDuration")?.value||15),ratio=document.getElementById("danceMvRatio")?.value||"portrait";
+ if(!fileName){alert("Please select a song from your saved music library.");return;}
+ if(prompt.length<10){alert("Please describe your music video in at least 10 characters.");return;}
+ if(prompt.length>1000){alert("Your video description must not exceed 1,000 characters.");return;}
+ button.disabled=true;button.textContent="PREPARING SONG...";result.replaceChildren();status.textContent="Preparing your selected song for video generation...";
+ let uploadedPath=null;
+ try{
+  const path=currentUser.id+"/"+fileName;
+  const {data:signed,error:signedError}=await supabaseClient.storage.from("user-songs").createSignedUrl(path,600);
+  if(signedError||!signed?.signedUrl)throw new Error(signedError?.message||"Could not access the selected song.");
+  const response=await fetch(signed.signedUrl);if(!response.ok)throw new Error("Could not download the selected song from your library.");
+  const sourceBlob=await response.blob();if(!sourceBlob.size)throw new Error("The selected song is empty.");
+  const AudioClass=window.AudioContext||window.webkitAudioContext;if(!AudioClass)throw new Error("Audio conversion is not supported in this browser.");
+  const context=new AudioClass();let decoded;try{decoded=await context.decodeAudioData(await sourceBlob.arrayBuffer());}finally{await context.close().catch(()=>{});}
+  if(decoded.duration<duration)throw new Error("The selected song is shorter than "+duration+" seconds. Please choose a longer track.");
+  status.textContent="Preparing the MP3 audio excerpt...";
+  const mp3=await trimDanceAudioReference(new File([sourceBlob],fileName,{type:sourceBlob.type||"audio/mpeg"}),duration);
+  if(mp3.size>15*1024*1024)throw new Error("The MP3 excerpt is too large. Please choose a shorter or smaller source track.");
+  uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
+  const {error:uploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,mp3,{contentType:"audio/mpeg",upsert:false});
+  if(uploadError)throw new Error("Could not prepare the song for video generation: "+uploadError.message);
+  status.textContent="Starting your music video...";
+  const {data,error}=await supabaseClient.functions.invoke("generate-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,ratio}});
+  if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"The music video request could not be started.");
+  status.textContent="Your music video is being generated...";
+  button.textContent="GENERATING VIDEO...";
+  let finished=false;
+  for(let i=0;i<180;i++){
+   await new Promise(resolve=>setTimeout(resolve,10000));
+   const check=await supabaseClient.functions.invoke("generate-music-video",{body:{action:"status",generationId:data.generationId}});
+   const d=check.data;
+   if(check.error||!d||d.error){status.textContent="Video accepted. Rechecking generation status...";continue;}
+   if(d.status==="SUCCEEDED"&&d.output){
+    const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output;video.style.width="100%";video.style.marginTop="12px";
+    const link=document.createElement("a");link.href=d.output;link.target="_blank";link.rel="noopener";link.download="lane-ai-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
+    result.replaceChildren(video,link);status.textContent="Your music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
+   }
+   if(d.status==="FAILED"||d.status==="CANCELLED"){throw new Error((d.failure||d.error||"Music video generation failed.")+(d.refunded?" Credits were refunded.":""));}
+   status.textContent="Your music video is still processing...";
+  }
+  if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
+ }catch(error){status.textContent=error.message||"Music video generation failed.";}
+ finally{button.disabled=false;button.textContent="GENERATE MUSIC VIDEO";if(uploadedPath){supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});}}
+}
 function openDanceModeFromHome(mode){
  const modal=document.getElementById("danceStudioPreview");
  if(modal){modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
@@ -4490,11 +5122,6 @@ function openDanceMode(mode){
  if(!dialog)return;
  dialog.classList.remove("mode-active","show-legacy-generator");
  document.querySelectorAll("#danceStudioPreview .dance-mode-workspace").forEach(el=>el.style.display="none");
- if(mode==="faceSwap"){
-  closeDanceStudioPreview();
-  openFaceSwapComingSoon();
-  return;
- }
  if(mode==="danceMusic"){
   dialog.classList.add("mode-active");
   const title=document.getElementById("dancePreviewTitle");
@@ -4506,14 +5133,15 @@ function openDanceMode(mode){
  if(mode==="danceVideo"){
   dialog.classList.add("show-legacy-generator");
   const title=document.getElementById("dancePreviewTitle");
-  if(title)title.textContent="AI DANCE VIDEO";
+  if(title)title.textContent="DANCE CHOREOGRAPHY STUDIO";
   return;
  }
  dialog.classList.add("mode-active");
  const workspace=document.getElementById(mode==="podcast"?"dancePodcastWorkspace":"danceMusicVideoWorkspace");
  if(workspace)workspace.style.display="block";
+ if(mode==="musicVideo")populateDanceMusicVideoSongs();
  const title=document.getElementById("dancePreviewTitle");
- if(title)title.textContent=mode==="podcast"?"AI PODCAST":"AI MUSIC VIDEO";
+ if(title)title.textContent=mode==="podcast"?"AI PODCAST":"AI MUSIC VIDEO STUDIO";
 }
 function backToDanceModes(){
  const dialog=document.querySelector("#danceStudioPreview .dance-preview-dialog");
@@ -4521,7 +5149,7 @@ function backToDanceModes(){
  dialog.classList.remove("mode-active","show-legacy-generator");
  document.querySelectorAll("#danceStudioPreview .dance-mode-workspace").forEach(el=>el.style.display="none");
  const title=document.getElementById("dancePreviewTitle");
- if(title)title.textContent="AI DANCE STUDIO";
+ if(title)title.textContent="DANCE CHOREOGRAPHY STUDIO";
 }
 function openDanceStudioPreview(){
  const m=document.getElementById("danceStudioPreview");if(!m)return;
@@ -4532,57 +5160,9 @@ function closeDanceStudioPreview(){
  const m=document.getElementById("danceStudioPreview");if(!m)return;
  m.classList.remove("open");m.setAttribute("aria-hidden","true");document.body.style.overflow="";
 }
-function openFaceSwapComingSoon(){
- const m=document.getElementById("faceLabModal");if(!m)return;
- if(!currentUser){alert("Please sign in first to use Face Lab.");document.getElementById("support")?.scrollIntoView({behavior:"smooth"});return;}
- m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
-}
-function closeFaceLab(){const m=document.getElementById("faceLabModal");m.classList.remove("open");m.setAttribute("aria-hidden","true");document.body.style.overflow="";}
-function updateFaceLabEstimate(){
- const f=document.getElementById("faceLabVideo").files?.[0],box=document.getElementById("faceLabEstimate");
- if(!f){box.textContent="Price: Upload an MP4 video to calculate the required credits.";return;}
- const selected=Number(document.getElementById("faceLabDuration").value),url=URL.createObjectURL(f),v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>{
-  URL.revokeObjectURL(url);const d=Math.ceil(v.duration);if(!Number.isFinite(d)||![5,10,15,30].includes(selected)||d!==selected){box.textContent="For the "+selected+" second option, upload a video whose duration rounds up to exactly "+selected+" seconds.";return;}
-  const c=Math.ceil(selected*0.01*2*0.9168*100);box.textContent="Duration: "+selected+" sec · Cost: "+c+" credits · Estimated price: $"+(selected*0.02).toFixed(2)+". Your share: 50% of the final sale price.";
- };v.onerror=()=>{URL.revokeObjectURL(url);box.textContent="Could not read the video duration.";};v.src=url;
-}
-async function startFaceLab(){
- const video=document.getElementById("faceLabVideo").files?.[0],face=document.getElementById("faceLabPhoto").files?.[0];
- const status=document.getElementById("faceLabStatus"),btn=document.getElementById("faceLabStart"),result=document.getElementById("faceLabResult");
- result.style.display="none";
- if(!currentUser){status.textContent="Please sign in to your account.";return;}
- if(!video||!face){status.textContent="Please select an MP4 video and a face photo.";return;}
- if(video.size>100*1024*1024||face.size>10*1024*1024){status.textContent="Maximum file size: 100 MB for video and 10 MB for photo.";return;}
- btn.disabled=true;btn.textContent="UPLOADING & STARTING…";status.textContent="Uploading files and starting Face Swap…";
- try{
-  const {data:{session}}=await supabaseClient.auth.getSession();if(!session)throw new Error("Your session has expired. Please sign in again.");
-  const form=new FormData();form.append("video",video);form.append("face_image",face);form.append("duration_seconds",document.getElementById("faceLabDuration").value);
-  form.append("target_index",document.getElementById("faceLabIndex").value);form.append("target_gender",document.getElementById("faceLabGender").value);
-  const {data,error}=await supabaseClient.functions.invoke("face-swap-video",{body:form});
-  if(error)throw error;if(data?.error)throw new Error(data.error);
-  const id=data.job_id;if(!id)throw new Error("The job ID was not returned.");
-  status.textContent="Face Swap is processing. "+data.credits_charged+" credits have been charged. Status will be checked automatically.";
-  btn.textContent="PROCESSING…";
-  const poll=async()=>{
-   try{
-    const {data:d,error:e}=await supabaseClient.functions.invoke("face-swap-video",{body:{action:"status",job_id:id}});
-    if(e)throw e;if(d?.status==="completed"&&d.output_url){
-      status.textContent="Completed! Your video has been processed.";
-      const a=document.getElementById("faceLabDownload");a.href=d.output_url;result.style.display="block";btn.disabled=false;btn.textContent="GENERATE FACE SWAP";return true;
-    }
-    if(["failed","cancelled","timeout"].includes(d?.status)){
-      status.textContent=d.error||"Processing failed. Your credits have been refunded.";btn.disabled=false;btn.textContent="TRY AGAIN";return true;
-    }
-    status.textContent="Processing your video…";return false;
-   }catch(e){status.textContent="Checking status: "+(e.message||"error");return false;}
-  };
-  let done=false;for(let i=0;i<90&&!done;i++){await new Promise(r=>setTimeout(r,7000));done=await poll();}
-  if(!done){status.textContent="The task is still processing. You may close this window and check again later.";btn.disabled=false;btn.textContent="STARTED — CHECK STATUS";}
- }catch(e){status.textContent=e.message||"An error occurred.";btn.disabled=false;btn.textContent="TRY AGAIN";}
-}
-
 </script>
 
 
 </body>
 </html>
+
