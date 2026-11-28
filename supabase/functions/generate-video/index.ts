@@ -756,6 +756,10 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "start-lipsync") {
+      return json({ error: "Lip Sync is currently disabled." }, 410);
+    }
+
     if (action !== "start" && action !== "start-lipsync") {
       return json({ error: "Unsupported action. Use start, status or check-key." }, 400);
     }
