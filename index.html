@@ -4609,7 +4609,6 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil"){
  if(!currentUser)return;
  const owner=isLaneOwnerAccount();
  const credits=owner?laneOwnerCredits(providerUsd,ownerRounding):laneCustomerCredits(providerUsd);
- const payableUsd=owner?Number(providerUsd):Number(providerUsd)*1.5;
  const old=document.getElementById("laneSelectedPriceDialog");
  if(old)old.remove();
  const overlay=document.createElement("div");
@@ -4622,9 +4621,6 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil"){
  const durationLine=document.createElement("div");
  durationLine.textContent=laneDurationLabel(duration);
  durationLine.style.cssText="font-size:16px;color:#f4c18b;margin-bottom:12px";
- const amount=document.createElement("div");
- amount.textContent=laneFormatUsd(payableUsd);
- amount.style.cssText="font-size:38px;line-height:1.15;font-weight:900;color:#ff9b2f;margin:4px 0 10px";
  const creditsLine=document.createElement("div");
  creditsLine.textContent=credits.toLocaleString()+" LANE credits";
  creditsLine.style.cssText="font-size:17px;font-weight:700;color:#ffd09b;margin-bottom:24px";
@@ -4634,7 +4630,7 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil"){
  confirm.style.cssText="min-width:150px;padding:12px 24px;border:0;border-radius:10px;background:#ff941f;color:#090909;font-size:15px;font-weight:900;cursor:pointer";
  confirm.addEventListener("click",()=>overlay.remove());
  overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
- panel.append(durationLine,amount,creditsLine,confirm);
+ panel.append(durationLine,creditsLine,confirm);
  overlay.appendChild(panel);
  document.body.appendChild(overlay);
  confirm.focus();
