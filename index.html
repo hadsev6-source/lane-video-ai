@@ -4660,9 +4660,11 @@ function updateMusicPrice(){
 }
 function updateNewVideoCost(){
  const duration=Number(document.getElementById("videoDuration")?.value||5),el=document.getElementById("videoEstimatedCost");if(!el)return;
- const usd=duration*0.07,credits=laneCustomerCredits(usd);
+ // Match the exact customer debit table used by the generate-video Edge Function.
+ const serverVideoCredits={5:192,10:303,15:557,20:743,30:1114};
+ const credits=serverVideoCredits[duration]||serverVideoCredits[5];
  el.textContent=credits.toLocaleString()+" LANE credits";
- el.setAttribute("aria-label","Estimated price: "+credits.toLocaleString()+" LANE credits");
+ el.setAttribute("aria-label","Video price: "+credits.toLocaleString()+" LANE credits");
 }
 function updateDancePrice(){
  const d=Number(document.getElementById("danceDuration")?.value||15),owner=isLaneOwnerAccount(),el=document.getElementById("dancePrice");
