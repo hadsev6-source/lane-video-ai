@@ -2904,7 +2904,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       : credits.toLocaleString() + " LANE credits";
   }
   if (newVideoDuration) {
-    newVideoDuration.addEventListener("change", updateNewVideoCost);
+    newVideoDuration.addEventListener("change", () => { updateNewVideoCost(); const d=Number(newVideoDuration.value),usd=d*.07; laneShowSelectedPrice(d,usd,"VIDEO STUDIO","ceil"); });
     updateNewVideoCost();
   }
 
@@ -3099,7 +3099,17 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     });
   }
 
-  async function generateImages() {
+  function generateImages(){
+    if(!currentUser){alert("Please sign in before generating images.");return;}
+    const prompt=document.getElementById("imagePrompt")?.value.trim();
+    const reference=document.getElementById("imageReference")?.files?.[0];
+    if(!prompt){alert("Please describe your image first.");return;}
+    if(reference&&reference.size>10*1024*1024){alert("Please choose an image smaller than 10 MB.");return;}
+    const credits=isLaneOwnerAccount()?laneOwnerCredits(0.014):15;
+    laneShowSelectedPrice(1,0,"IMAGE STUDIO","round",generateImagesNow,credits,"IMAGE");
+  }
+
+  async function generateImagesNow() {
     const prompt = document.getElementById("imagePrompt").value.trim();
     const quantity = 1; // Fixed: generate one image for 15 credits.
     const style = document.getElementById("imageStyle").value;
@@ -3166,7 +3176,14 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     }
   }
 
-  async function generateMusic() {
+  function generateMusic(){
+    if(!currentUser){alert("Please sign in before generating music.");return;}
+    const duration=Number(document.getElementById("songDuration")?.value||240);
+    const credits=isLaneOwnerAccount()?laneOwnerCredits(0.10):25;
+    laneShowSelectedPrice(duration,0.10,"MUSIC STUDIO","round",generateMusicNow,credits,"MUSIC STUDIO · "+laneDurationLabel(duration));
+  }
+
+  async function generateMusicNow() {
     const output = document.getElementById("songProjectOutput");
     const player = document.getElementById("generatedSongPlayer");
     const button = document.getElementById("generateMusicButton");
@@ -4605,10 +4622,10 @@ function lanePriceBreakdown(el,rows,owner,heading){
 function laneBuildPriceRows(durations,rate,providerForDuration,ownerRounding="ceil"){
  return durations.map(d=>{const usd=providerForDuration?providerForDuration(d):d*rate;return {seconds:d,usd,ownerCredits:laneOwnerCredits(usd,typeof ownerRounding==="function"?ownerRounding(d):ownerRounding),customerCredits:laneCustomerCredits(usd)};});
 }
-function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil"){
+function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",onConfirm=null,fixedCredits=null,displayLabel=null){
  if(!currentUser)return;
  const owner=isLaneOwnerAccount();
- const credits=owner?laneOwnerCredits(providerUsd,ownerRounding):laneCustomerCredits(providerUsd);
+ const credits=fixedCredits===null?(owner?laneOwnerCredits(providerUsd,ownerRounding):laneCustomerCredits(providerUsd)):fixedCredits;
  const old=document.getElementById("laneSelectedPriceDialog");
  if(old)old.remove();
  const overlay=document.createElement("div");
@@ -4619,16 +4636,16 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil"){
  const panel=document.createElement("div");
  panel.style.cssText="width:min(420px,100%);box-sizing:border-box;padding:28px 24px;border:2px solid #ff941f;border-radius:18px;background:#080808;color:#ffad52;text-align:center;box-shadow:0 0 28px rgba(255,145,20,.22);font-family:inherit";
  const durationLine=document.createElement("div");
- durationLine.textContent=laneDurationLabel(duration);
+ durationLine.textContent=displayLabel||((title?title+" · ":"")+laneDurationLabel(duration));
  durationLine.style.cssText="font-size:16px;color:#f4c18b;margin-bottom:12px";
  const creditsLine=document.createElement("div");
  creditsLine.textContent=credits.toLocaleString()+" LANE credits";
- creditsLine.style.cssText="font-size:17px;font-weight:700;color:#ffd09b;margin-bottom:24px";
+ creditsLine.style.cssText="font-size:20px;font-weight:800;color:#ff9b2f;margin-bottom:24px";
  const confirm=document.createElement("button");
  confirm.type="button";
- confirm.textContent="ПОТВЪРДИ";
+ confirm.textContent="CONFIRM";
  confirm.style.cssText="min-width:150px;padding:12px 24px;border:0;border-radius:10px;background:#ff941f;color:#090909;font-size:15px;font-weight:900;cursor:pointer";
- confirm.addEventListener("click",()=>overlay.remove());
+ confirm.addEventListener("click",()=>{overlay.remove();if(typeof onConfirm==="function")onConfirm();});
  overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
  panel.append(durationLine,creditsLine,confirm);
  overlay.appendChild(panel);
