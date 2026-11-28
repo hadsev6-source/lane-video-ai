@@ -2605,6 +2605,22 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
  .dance-home-mode strong{margin-top:10px}
  .dance-home-mode em{margin-bottom:11px}
 }
+
+/* Mobile MENU alignment: flush to the right edge and keep the full dropdown on-screen. */
+@media (max-width: 600px) {
+  header.site-header { padding-right: 4px !important; }
+  header.site-header > .main-menu {
+    right: 0 !important;
+    left: auto !important;
+  }
+  header.site-header > .main-menu > .main-menu-dropdown {
+    right: 0 !important;
+    left: auto !important;
+    width: min(320px, calc(100vw - 16px)) !important;
+    max-width: calc(100vw - 16px) !important;
+    box-sizing: border-box !important;
+  }
+}
 </style>
 <div class="dance-mode-picker" aria-label="Choose a Dance Studio creation mode">
  
