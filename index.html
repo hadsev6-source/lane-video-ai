@@ -1984,7 +1984,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 <div class="field full"><label for="songPrompt">Additional Instructions</label><textarea id="songPrompt" placeholder="Describe instruments, arrangement, intro, chorus, energy, structure and production..."></textarea></div>
 </div>
 <div class="cost-preview">Estimated cost: <strong>25 credits</strong> per song.</div>
-<button class="primary-btn" id="generateMusicButton" onclick="generateMusic()" type="button">GENERATE MUSIC</button>
+<button class="primary-btn" id="generateMusicButton" onclick="generateMusic()" type="button">CONTINUE</button>
 <div class="project-output hidden" id="songProjectOutput" aria-live="polite"></div>
 <audio id="generatedSongPlayer" class="hidden" controls preload="none" style="width:100%;margin-top:16px"></audio>
 </div>
@@ -3204,9 +3204,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
   function generateMusic(){
     if(!currentUser){alert("Please sign in before generating music.");return;}
-    const duration=Number(document.getElementById("songDuration")?.value||240);
-    const credits=isLaneOwnerAccount()?laneOwnerCredits(0.10):25;
-    laneShowSelectedPrice(duration,0.10,"MUSIC STUDIO","round",showMusicFinalConfirmation,credits,"MUSIC STUDIO · "+laneDurationLabel(duration));
+    showMusicFinalConfirmation();
   }
 
   function showMusicFinalConfirmation(){
@@ -3227,13 +3225,13 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     const panel=document.createElement("div");
     panel.style.cssText="width:min(440px,100%);max-height:85vh;overflow:auto;box-sizing:border-box;padding:24px;border:2px solid #ff941f;border-radius:16px;background:#090909;color:#f5d2a8;font-family:inherit";
     const heading=document.createElement("h2");heading.textContent="CONFIRM SONG GENERATION";heading.style.cssText="margin:0 0 16px;color:#ffad52;font-size:20px";
-    const note=document.createElement("p");note.textContent="Review the settings. Credits are charged only after you confirm.";note.style.cssText="line-height:1.5;color:#eee";
+    const note=document.createElement("p");note.textContent="Review your song settings and price. No credits are charged until you press the final generation button.";note.style.cssText="line-height:1.5;color:#eee";
     const list=document.createElement("div");list.style.cssText="display:grid;gap:9px;margin:16px 0";
     fields.forEach(([label,value])=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #49351f;padding:7px 0";const a=document.createElement("span");a.textContent=label;a.style.color="#c9b8a5";const b=document.createElement("strong");b.textContent=value; b.style.textAlign="right";row.append(a,b);list.appendChild(row);});
     const price=document.createElement("p");price.textContent=credits+" LANE credits";price.style.cssText="font-size:20px;font-weight:900;color:#ffad52;text-align:center;margin:18px 0";
     const actions=document.createElement("div");actions.style.cssText="display:flex;gap:10px;flex-wrap:wrap";
     const cancel=document.createElement("button");cancel.type="button";cancel.textContent="CANCEL";cancel.style.cssText="flex:1;min-width:110px;padding:12px;border:1px solid #777;border-radius:9px;background:#222;color:#fff;font-weight:800";
-    const confirm=document.createElement("button");confirm.type="button";confirm.textContent="GENERATE SONG";confirm.style.cssText="flex:1;min-width:150px;padding:12px;border:0;border-radius:9px;background:#ff941f;color:#090909;font-weight:900";
+    const confirm=document.createElement("button");confirm.type="button";confirm.textContent=isLaneOwnerAccount()?"START GENERATION":"GENERATE — 25 CREDITS";confirm.style.cssText="flex:1;min-width:150px;padding:12px;border:0;border-radius:9px;background:#ff941f;color:#090909;font-weight:900";
     cancel.addEventListener("click",()=>overlay.remove());
     confirm.addEventListener("click",()=>{overlay.remove();generateMusicNow();});
     overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
