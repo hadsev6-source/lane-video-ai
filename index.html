@@ -5236,7 +5236,36 @@ async function startDanceMusicVideoGeneration(){
   status.textContent="Preparing the exact selected audio segment...";
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
   const prompt="Video title: "+title+". Visual direction: "+visual;
-  await startWaveSpeedVideoFlow({mode:"music",prompt,duration,ratio:document.getElementById("danceMvRatio")?.value==="landscape"?"16:9":"9:16",audioFile:exactClip,status,result,button});
+  const ratio=document.getElementById("danceMvRatio")?.value||"portrait";
+  if(duration<=30){
+   const uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
+   try{
+    const {error:uploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,exactClip,{contentType:"audio/mpeg",upsert:false});
+    if(uploadError)throw new Error("Could not prepare the selected audio: "+uploadError.message);
+    status.textContent="Submitting your selected audio segment for video generation...";
+    const {data,error}=await supabaseClient.functions.invoke("generate-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,ratio}});
+    if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"The music video request could not be started.");
+    status.textContent="Your music video is being generated...";
+    button.textContent="GENERATING VIDEO...";
+    let finished=false;
+    for(let i=0;i<180;i++){
+     await new Promise(resolve=>setTimeout(resolve,10000));
+     const check=await supabaseClient.functions.invoke("generate-music-video",{body:{action:"status",generationId:data.generationId}});
+     const d=check.data;
+     if(check.error||!d||d.error){status.textContent="Video accepted. Rechecking generation status...";continue;}
+     if(d.status==="SUCCEEDED"&&d.output){
+      const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output;video.style.width="100%";video.style.marginTop="12px";
+      const link=document.createElement("a");link.href=d.output;link.target="_blank";link.rel="noopener";link.download="lane-ai-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
+      result.replaceChildren(video,link);status.textContent="Your music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
+     }
+     if(d.status==="FAILED"||d.status==="CANCELLED")throw new Error((d.failure||d.error||"Music video generation failed.")+(d.refunded?" Credits were refunded.":""));
+     status.textContent="Your music video is still processing...";
+    }
+    if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
+   }finally{supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});}
+  }else{
+   await startWaveSpeedVideoFlow({mode:"music",prompt,duration,ratio:ratio==="landscape"?"16:9":"9:16",audioFile:exactClip,status,result,button});
+  }
  }catch(error){status.textContent=error.message||"Music video generation failed.";}
  finally{button.disabled=false;if(button.textContent==="PREPARING SELECTED AUDIO...")button.textContent="GENERATE MUSIC VIDEO";}
 }
