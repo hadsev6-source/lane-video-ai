@@ -24,7 +24,7 @@ Deno.serve(async(req)=>{
    const {data:job,error}=await admin.from("video_generations").select("*").eq("id",body.generationId).eq("user_id",user.id).maybeSingle();
    if(error||!job) return out({error:"Generation not found."},404);
    if(job.storage_path){const {data}=await admin.storage.from(OUTPUT_BUCKET).createSignedUrl(job.storage_path,3600);return out({success:true,status:"SUCCEEDED",videoUrl:data?.signedUrl||null,generationId:job.id});}
-   const pid=job.runway_task_id;
+   const pid=job.provider_task_id;
    const pr=await fetch(`${BASE}/predictions/${pid}/result`,{headers:{Authorization:`Bearer ${key}`}});
    const envelope=await pr.json(), result=envelope.data||envelope, status=String(result.status||"processing").toLowerCase();
    if(status==="completed"||status==="succeeded"){
@@ -99,7 +99,7 @@ Deno.serve(async(req)=>{
   }
   const audio=await putFile("musicFile","audio");
   if(simpleMode&&!audio)throw new Error("An MP3 music file is required.");
-  const {data:job,error:insertErr}=await admin.from("video_generations").insert({id:jobId,user_id:user.id,runway_task_id:"pending-"+jobId,prompt:promptFinal,model:modelName,duration,status:"SUBMITTING",credits_charged:credits}).select("id").single();
+  const {data:job,error:insertErr}=await admin.from("video_generations").insert({id:jobId,user_id:user.id,provider_task_id:"pending-"+jobId,prompt:promptFinal,model:modelName,duration,status:"SUBMITTING",credits_charged:credits}).select("id").single();
   if(insertErr||!job)throw new Error("Could not create generation record.");
   const {data:debited,error:debitErr}=await admin.rpc("debit_video_credits",{p_job_id:jobId});
   if(debitErr||debited!==true){await admin.from("video_generations").delete().eq("id",jobId);return out({error:"Not enough credits.",requiredCredits:credits},402);}
@@ -118,7 +118,7 @@ Deno.serve(async(req)=>{
    await admin.from("video_generations").update({status:"FAILED",error_message:"WaveSpeed HTTP "+response.status+": "+providerMessage,refunded:refund===true,updated_at:new Date().toISOString()}).eq("id",jobId);
    return out({error:"WaveSpeed HTTP "+response.status+": "+providerMessage,refunded:refund===true},502);
   }
-  await admin.from("video_generations").update({runway_task_id:pid,status:String(task.status||"PROCESSING").toUpperCase(),updated_at:new Date().toISOString()}).eq("id",jobId);
+  await admin.from("video_generations").update({provider_task_id:pid,status:String(task.status||"PROCESSING").toUpperCase(),updated_at:new Date().toISOString()}).eq("id",jobId);
   if(owner){const fx=Number(Deno.env.get("OWNER_USD_TO_EUR")||OWNER_USD_TO_EUR);await admin.from("owner_api_costs").insert({user_id:user.id,service:"video_generation",provider:"WaveSpeed",model:modelName,amount_usd:providerCostUsd,usd_to_eur:fx,amount_eur:providerCostUsd*fx,credits_charged:credits,generation_id:jobId,duration_seconds:duration,metadata:{costSource:"published_rate_estimate",referenceImage:imageUrls.length>0,referenceImageCount:imageUrls.length,referenceAudio:!!audio}});}
   return out({success:true,generationId:jobId,taskId:pid,status:"PROCESSING",model:useFast480?"Seedance 2.0 Fast":"Seedance 2.0",resolution:useFast480?"480p":"720p",creditsUsed:credits,providerEstimateUsd:providerCostUsd,ownerPricing:owner});
  }catch(e){console.error("Dance Studio error",e);return out({error:e instanceof Error?e.message:"Unexpected Dance Studio error."},500);}
