@@ -102,20 +102,10 @@ async function getWaveSpeedActualCost(apiKey: string, predictionId: string): Pro
 }
 
 
-const RUNWAY_BASE = "https://api.dev.runwayml.com/v1";
-const RUNWAY_VERSION = "2024-11-06";
 const STORAGE_BUCKET = "generated-videos";
 const SIGNED_URL_SECONDS = 60 * 60;
 
 type JsonObject = Record<string, unknown>;
-
-function runwayHeaders(apiKey: string) {
-  return {
-    Authorization: `Bearer ${apiKey}`,
-    "Content-Type": "application/json",
-    "X-Runway-Version": RUNWAY_VERSION,
-  };
-}
 
 async function readJson(response: Response): Promise<JsonObject> {
   const value = await response.json();
@@ -125,11 +115,6 @@ async function readJson(response: Response): Promise<JsonObject> {
   }
 
   return value as JsonObject;
-}
-
-function normalizedRunwayStatus(value: unknown): string {
-  if (typeof value !== "string" || !value.trim()) return "PENDING";
-  return value.trim().toUpperCase();
 }
 
 async function refundJob(
@@ -274,7 +259,6 @@ Deno.serve(async (req: Request) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
       Deno.env.get("MY_SERVICE_ROLE_KEY");
-    const runwayKey = Deno.env.get("RUNWAY_API_KEY");
     const wavespeedKey = Deno.env.get("WAVESPEED_API_KEY");
 
     if (!supabaseUrl || !anonKey || !serviceKey) {
@@ -326,52 +310,6 @@ Deno.serve(async (req: Request) => {
 
     const action = typeof body.action === "string" ? body.action : "start";
 
-    // Check Runway API key without creating a task or charging credits.
-    if (action === "check-key") {
-      if (!runwayKey) return json({ success: false, keyAccepted: false, message: "Runway API key is not configured." }, 500);
-      try {
-        const response = await fetch(`${RUNWAY_BASE}/organization`, {
-          method: "GET",
-          headers: runwayHeaders(runwayKey),
-        });
-
-        if (!response.ok) {
-          const details = await response.text();
-          console.error(
-            "Runway key check failed:",
-            response.status,
-            details.slice(0, 1000),
-          );
-
-          return json({
-            success: false,
-            keyAccepted: false,
-            httpStatus: response.status,
-            message: response.status === 401
-              ? "Runway rejected the API key."
-              : `Runway returned HTTP ${response.status}.`,
-          });
-        }
-
-        const organization = await readJson(response);
-        return json({
-          success: true,
-          keyAccepted: true,
-          message: "Runway API key is valid and active.",
-          creditBalance: typeof organization.creditBalance === "number"
-            ? organization.creditBalance
-            : null,
-        });
-      } catch (error) {
-        console.error("Runway key check error:", error);
-        return json({
-          success: false,
-          keyAccepted: false,
-          message: "Could not complete the Runway API key check.",
-        }, 502);
-      }
-    }
-
     // Check the status of a video job owned by the signed-in user.
     if (action === "status") {
       const generationId =
@@ -384,7 +322,7 @@ Deno.serve(async (req: Request) => {
       const { data: job, error: jobError } = await admin
         .from("video_generations")
         .select(
-          "id, user_id, runway_task_id, model, status, storage_path, refunded, error_message, duration, credits_charged, owner_billable_seconds",
+          "id, user_id, provider_task_id, model, status, storage_path, refunded, error_message, duration, credits_charged, owner_billable_seconds",
         )
         .eq("id", generationId)
         .eq("user_id", user.id)
@@ -396,30 +334,28 @@ Deno.serve(async (req: Request) => {
       }
 
       if (job.storage_path) {
-        if (isOwnerUser(user.id)) {
-          if (job.model === "infinitetalk-fast") {
-            const billableSeconds = Number(job.owner_billable_seconds || 0);
-            const actual = await getWaveSpeedActualCost(wavespeedKey || "", String(job.runway_task_id || ""));
-            await recordOwnerApiCost(admin, {
-              userId: user.id, service: "video_lipsync", provider: "WaveSpeed",
-              model: "wavespeed-ai/infinitetalk-fast",
-              usd: actual ?? billableSeconds * 0.015,
-              credits: ownerCreditsForUsd(actual ?? billableSeconds * 0.015), generationId,
-              durationSeconds: billableSeconds,
-              metadata: { costSource: actual === null ? "published_rate_estimate" : "provider_billing_record" },
-            });
-          } else {
-            const completedDuration = Number(job.duration || 0);
-            const completedModel = String(job.model || "");
-            await recordOwnerApiCost(admin, {
-              userId: user.id, service: "video_generation", provider: "Runway",
-              model: completedModel,
-              usd: Number(job.owner_provider_cost_usd ?? (completedDuration * (completedModel === "gen4.5" ? 0.12 : 0.20))),
-              credits: ownerCreditsForUsd(completedDuration * (completedModel === "gen4.5" ? 0.12 : 0.20)), generationId,
-              durationSeconds: completedDuration,
-              metadata: { costSource: job.owner_provider_cost_usd == null ? "published_rate_estimate" : "provider_task_estimate" },
-            });
-          }
+        if (isOwnerUser(user.id) && job.model === "infinitetalk-fast") {
+          const billableSeconds = Number(job.owner_billable_seconds || 0);
+          const actual = await getWaveSpeedActualCost(wavespeedKey || "", String(job.provider_task_id || ""));
+          const usd = actual ?? billableSeconds * 0.015;
+          await recordOwnerApiCost(admin, {
+            userId: user.id, service: "video_lipsync", provider: "WaveSpeed",
+            model: "wavespeed-ai/infinitetalk-fast", usd,
+            credits: ownerCreditsForUsd(usd), generationId,
+            durationSeconds: billableSeconds,
+            metadata: { costSource: actual === null ? "published_rate_estimate" : "provider_billing_record" },
+          });
+        } else if (isOwnerUser(user.id) && job.model === "wavespeed-wan-3.0") {
+          const completedDuration = Number(job.duration || 0);
+          const actual = await getWaveSpeedActualCost(wavespeedKey || "", String(job.provider_task_id || ""));
+          const usd = actual ?? completedDuration * 0.07;
+          await recordOwnerApiCost(admin, {
+            userId: user.id, service: "video_generation", provider: "WaveSpeed",
+            model: "alibaba/wan-3.0/text-to-video", usd,
+            credits: ownerCreditsForUsd(usd), generationId,
+            durationSeconds: completedDuration,
+            metadata: { resolution: "480p", costSource: actual === null ? "published_rate_estimate" : "provider_billing_record" },
+          });
         }
         const videoUrl = await createVideoSignedUrl(admin, job.storage_path);
 
@@ -440,10 +376,10 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      // Lip Sync jobs use WaveSpeed InfiniteTalk Fast; standard jobs continue through Runway.
+      // WaveSpeed handles supported Lip Sync and text-to-video jobs.
       if (job.model === "infinitetalk-fast") {
         if (!wavespeedKey) return json({ error: "WaveSpeed is not configured on the server." }, 500);
-        const predictionId = typeof job.runway_task_id === "string" ? job.runway_task_id : "";
+        const predictionId = typeof job.provider_task_id === "string" ? job.provider_task_id : "";
         if (!predictionId || predictionId.startsWith("pending-")) {
           return json({ success: true, generationId, status: job.status || "SUBMITTING" });
         }
@@ -520,7 +456,7 @@ Deno.serve(async (req: Request) => {
 
       if (job.model === "wavespeed-wan-3.0") {
         if (!wavespeedKey) return json({error:"WaveSpeed is not configured."},500);
-        const predictionId=String(job.runway_task_id||"");
+        const predictionId=String(job.provider_task_id||"");
         if(!predictionId||predictionId.startsWith("pending-")) return json({success:true,generationId,status:job.status||"SUBMITTING"});
         let response:Response;
         try{response=await fetch(WAVESPEED_RESULT_BASE+"/"+encodeURIComponent(predictionId)+"/result",{headers:{Authorization:"Bearer "+wavespeedKey}});}catch{return json({error:"Could not contact WaveSpeed to check the video."},502);}
@@ -541,219 +477,7 @@ Deno.serve(async (req: Request) => {
         if(["failed","cancelled","timeout","deleted"].includes(state)){const refund=job.refunded?{refunded:false,error:null}:await refundJob(admin,generationId);await admin.from("video_generations").update({status:state==="cancelled"?"CANCELED":"FAILED",error_message:String(task.error||"WaveSpeed generation failed."),...(refund.refunded?{refunded:true}:{}),updated_at:new Date().toISOString()}).eq("id",generationId).eq("user_id",user.id);return json({success:true,generationId,status:state==="cancelled"?"CANCELED":"FAILED",refunded:job.refunded===true||refund.refunded,refundPending:!job.refunded&&!refund.refunded});}
         const normalized=state==="created"?"PENDING":state.toUpperCase();await admin.from("video_generations").update({status:normalized,updated_at:new Date().toISOString()}).eq("id",generationId).eq("user_id",user.id).neq("status","SUCCEEDED");return json({success:true,generationId,status:normalized,message:"Video is still processing."});
       }
-      const taskId =
-        typeof job.runway_task_id === "string" ? job.runway_task_id : "";
-
-      if (!taskId || taskId.startsWith("pending-")) {
-        return json({
-          success: true,
-          generationId,
-          status: job.status || "SUBMITTING",
-          message: "The video task is being submitted.",
-        });
-      }
-
-      let taskResponse: Response;
-
-      try {
-        taskResponse = await fetch(
-          `${RUNWAY_BASE}/tasks/${encodeURIComponent(taskId)}`,
-          { method: "GET", headers: runwayHeaders(runwayKey) },
-        );
-      } catch (error) {
-        console.error("Runway status connection error:", error);
-        return json({
-          error: "Could not contact Runway to check the task.",
-        }, 502);
-      }
-
-      let task: JsonObject;
-
-      try {
-        task = await readJson(taskResponse);
-      } catch (error) {
-        console.error("Invalid Runway status response:", error);
-        return json({
-          error: "Runway returned an unreadable task status.",
-        }, 502);
-      }
-
-      if (!taskResponse.ok) {
-        console.error("Runway status request failed:", taskResponse.status, task);
-        return json({
-          error: "Runway could not return the task status.",
-          providerStatus: taskResponse.status,
-        }, 502);
-      }
-
-      const status = normalizedRunwayStatus(task.status);
-
-      // Save the finished video to Supabase Storage.
-      if (status === "SUCCEEDED") {
-        const outputs = Array.isArray(task.output) ? task.output : [];
-        const remoteVideoUrl =
-          typeof outputs[0] === "string" ? outputs[0] : "";
-
-        if (!remoteVideoUrl.startsWith("https://")) {
-          console.error("Runway succeeded without a usable output URL.");
-          return json({
-            error: "Runway completed the task but returned no usable video URL.",
-          }, 502);
-        }
-
-        let videoResponse: Response;
-
-        try {
-          videoResponse = await fetch(remoteVideoUrl);
-        } catch (error) {
-          console.error("Video download connection error:", error);
-          return json({
-            error: "The video is ready, but could not be downloaded from Runway yet.",
-          }, 502);
-        }
-
-        if (!videoResponse.ok) {
-          console.error("Video download failed:", videoResponse.status);
-          return json({
-            error: "The video is ready, but could not be downloaded from Runway yet.",
-          }, 502);
-        }
-
-        const contentType =
-          videoResponse.headers.get("content-type") || "video/mp4";
-
-        if (
-          !contentType.toLowerCase().includes("video") &&
-          !contentType.toLowerCase().includes("octet-stream")
-        ) {
-          console.error("Unexpected video content type:", contentType);
-          return json({
-            error: "Runway returned an unexpected file type.",
-          }, 502);
-        }
-
-        const downloadedVideo = await videoResponse.arrayBuffer();
-        const videoBytes = fastStartMp4(downloadedVideo);
-        const storagePath = `${user.id}/${generationId}.mp4`;
-
-        const { error: uploadError } = await admin.storage
-          .from(STORAGE_BUCKET)
-          .upload(storagePath, videoBytes, {
-            contentType: "video/mp4",
-            upsert: true,
-          });
-
-        if (uploadError) {
-          console.error("Supabase video upload failed:", uploadError);
-          return json({
-            error: "The video is ready, but saving it to storage failed. Please retry.",
-          }, 500);
-        }
-
-        const { error: saveError } = await admin
-          .from("video_generations")
-          .update({
-            status: "SUCCEEDED",
-            storage_path: storagePath,
-            output_url: null,
-            error_message: null,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", generationId)
-          .eq("user_id", user.id);
-
-        if (saveError) {
-          console.error("Could not save completed video record:", saveError);
-          return json({
-            error: "The video was uploaded, but its database record could not be updated. Please retry.",
-          }, 500);
-        }
-
-        if (isOwnerUser(user.id)) {
-          const completedDuration = Number(job.duration || 0);
-          const completedModel = String(job.model || "");
-          const rate = completedModel === "gen4.5" ? 0.12 : 0.20;
-          await recordOwnerApiCost(admin, {
-            userId: user.id, service: "video_generation", provider: "Runway",
-            model: completedModel, usd: Number(job.owner_provider_cost_usd ?? (completedDuration * rate)),
-            credits: ownerCreditsForUsd(completedDuration * rate), generationId,
-            durationSeconds: completedDuration,
-            metadata: { costSource: job.owner_provider_cost_usd == null ? "published_rate_estimate" : "provider_task_estimate" },
-          });
-        }
-
-        const videoUrl = await createVideoSignedUrl(admin, storagePath);
-
-        return json({
-          success: true,
-          generationId,
-          status: "SUCCEEDED",
-          storagePath,
-          ...(videoUrl ? { videoUrl } : {
-            message: "Video saved. Request status again to create a download link.",
-          }),
-        });
-      }
-
-      // Refund credits when Runway reports a failed or canceled task.
-      if (status === "FAILED" || status === "CANCELED") {
-        const providerFailure =
-          typeof task.failure === "string" && task.failure.trim()
-            ? task.failure.trim()
-            : `Runway task ${status.toLowerCase()}.`;
-
-        const refund = job.refunded
-          ? { refunded: false, error: null }
-          : await refundJob(admin, generationId);
-
-        const { error: statusSaveError } = await admin
-          .from("video_generations")
-          .update({
-            status,
-            error_message: providerFailure,
-            ...(refund.refunded ? { refunded: true } : {}),
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", generationId)
-          .eq("user_id", user.id);
-
-        if (statusSaveError) {
-          console.error("Could not save failed video status:", statusSaveError);
-        }
-
-        return json({
-          success: true,
-          generationId,
-          status,
-          refunded: job.refunded === true || refund.refunded,
-          refundPending: !job.refunded && !refund.refunded,
-          message: "Video generation did not complete.",
-        });
-      }
-
-      // Do not let a late processing response overwrite a completed job.
-      if (job.status !== "SUCCEEDED" && job.status !== "COMPLETED") {
-        const { error: statusSaveError } = await admin
-          .from("video_generations")
-          .update({
-            status,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", generationId)
-          .eq("user_id", user.id)
-          .neq("status", "SUCCEEDED");
-
-        if (statusSaveError) {
-          console.error("Could not update processing status:", statusSaveError);
-        }
-      }
-
-      return json({
-        success: true,
-        generationId,
-        status,
-        message: "Video is still processing.",
-      });
+      return json({ error: "This legacy video model is disabled. Saved videos remain available in My Files." }, 410);
     }
 
     if (action === "start-lipsync") {
@@ -761,7 +485,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action !== "start" && action !== "start-lipsync") {
-      return json({ error: "Unsupported action. Use start, status or check-key." }, 400);
+      return json({ error: "Unsupported action. Use start or status." }, 400);
     }
 
     if (action === "start-lipsync") {
@@ -823,7 +547,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Could not prepare secure media links for Lip Sync." }, 500);
       }
       const { data: job, error: insertError } = await admin.from("video_generations").insert({
-        user_id: user.id, runway_task_id: `pending-${crypto.randomUUID()}`, prompt: "Lip Sync photo animation",
+        user_id: user.id, provider_task_id: `pending-${crypto.randomUUID()}`, prompt: "Lip Sync photo animation",
         model: "infinitetalk-fast", duration: videoDuration, owner_billable_seconds: billableAudioSeconds,
         status: "SUBMITTING", credits_charged: credits,
       }).select("id").single();
@@ -871,7 +595,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "WaveSpeed could not start Lip Sync: " + providerError, refunded: refund.refunded, refundPending: !refund.refunded, generationId }, 502);
       }
       const providerStatus = typeof task.status === "string" ? task.status.toUpperCase() : "PENDING";
-      const { error: taskSaveError } = await admin.from("video_generations").update({ runway_task_id: predictionId, status: providerStatus, updated_at: new Date().toISOString() }).eq("id", generationId).eq("user_id", user.id);
+      const { error: taskSaveError } = await admin.from("video_generations").update({ provider_task_id: predictionId, status: providerStatus, updated_at: new Date().toISOString() }).eq("id", generationId).eq("user_id", user.id);
       if (taskSaveError) console.error("Could not save WaveSpeed prediction ID:", taskSaveError);
       return json({ success: true, generationId, taskId: predictionId, status: providerStatus, model: "infinitetalk-fast", duration: videoDuration, creditsUsed: credits, message: "Lip Sync task started." });
     }
@@ -889,7 +613,7 @@ Deno.serve(async (req: Request) => {
     const owner = isOwnerUser(user.id);
     const usdCost = duration * 0.07;
     const credits = owner ? ownerCreditsForUsd(usdCost) : Math.ceil(usdCost * 0.9168 * 140 * 1.50);
-    const { data: job, error: insertError } = await admin.from("video_generations").insert({user_id:user.id,runway_task_id:"pending-"+crypto.randomUUID(),prompt:promptText,model:"wavespeed-wan-3.0",duration,status:"SUBMITTING",credits_charged:credits}).select("id").single();
+    const { data: job, error: insertError } = await admin.from("video_generations").insert({user_id:user.id,provider_task_id:"pending-"+crypto.randomUUID(),prompt:promptText,model:"wavespeed-wan-3.0",duration,status:"SUBMITTING",credits_charged:credits}).select("id").single();
     if (insertError || !job) return json({error:"Could not create the video job."},500);
     const generationId = job.id as string;
     const {data:debitResult,error:debitError}=await admin.rpc("debit_video_credits",{p_job_id:generationId});
@@ -903,7 +627,7 @@ Deno.serve(async (req: Request) => {
     const taskId=typeof task.id==="string"?task.id.trim():"";
     if(!providerResponse.ok||!taskId){const message=String(task.error||envelope.message||"WaveSpeed could not start video generation.").slice(0,1000);const refund=await refundJob(admin,generationId);await admin.from("video_generations").update({status:"FAILED",error_message:message,...(refund.refunded?{refunded:true}:{}),updated_at:new Date().toISOString()}).eq("id",generationId);return json({error:"WaveSpeed could not start video generation.",refunded:refund.refunded,refundPending:!refund.refunded,generationId},502);}
     const taskStatus=typeof task.status==="string"?task.status.toUpperCase():"PENDING";
-    const {error:saveError}=await admin.from("video_generations").update({runway_task_id:taskId,owner_provider_cost_usd:usdCost,status:taskStatus,updated_at:new Date().toISOString()}).eq("id",generationId).eq("user_id",user.id);
+    const {error:saveError}=await admin.from("video_generations").update({provider_task_id:taskId,owner_provider_cost_usd:usdCost,status:taskStatus,updated_at:new Date().toISOString()}).eq("id",generationId).eq("user_id",user.id);
     if(saveError)console.error("Could not save WaveSpeed task ID:",saveError);
     return json({success:true,generationId,taskId,status:taskStatus,model:"wavespeed-wan-3.0",duration,ratio,creditsUsed:credits,message:"Video task started successfully."});
   } catch (error) {
