@@ -5236,6 +5236,7 @@ async function startDanceMusicVideoGeneration(){
   status.textContent="Preparing the exact selected audio segment...";
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
   const prompt="Video title: "+title+". Visual direction: "+visual;
+  if(prompt.length<10||prompt.length>4000)throw new Error("The combined title and visual description must be 10–4,000 characters. Current length: "+prompt.length+". Please shorten the description.");
   const ratio=document.getElementById("danceMvRatio")?.value||"portrait";
   if(duration<=30){
    const uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
