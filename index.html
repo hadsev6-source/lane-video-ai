@@ -2817,12 +2817,13 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     if(!currentUser){panel.innerHTML="<strong>NOTIFICATIONS</strong><p>Sign in to view account activity.</p>";return;}
     panel.innerHTML="<strong>NOTIFICATIONS</strong><p>Loading recent activity...</p>";
     try{
-      const [music,video,credits]=await Promise.all([
+      const [music,video,credits,videoEvents]=await Promise.all([
         supabaseClient.from("music_generation_jobs").select("status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(3),
         supabaseClient.from("video_generations").select("status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(3),
-        supabaseClient.from("credit_transactions").select("amount,description,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(3)
+        supabaseClient.from("credit_transactions").select("amount,description,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(3),
+        supabaseClient.from("video_notifications").select("id,event,message,created_at,read_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(6)
       ]);
-      const items=[...(music.data||[]).map(x=>({label:"Music generation: "+x.status,date:x.created_at})),...(video.data||[]).map(x=>({label:"Video generation: "+x.status,date:x.created_at})),...(credits.data||[]).map(x=>({label:(x.description||"Credit balance updated")+" ("+x.amount+" credits)",date:x.created_at}))].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+      const items=[...(videoEvents.data||[]).map(x=>({label:x.message,date:x.created_at,notificationId:x.id})),...(music.data||[]).map(x=>({label:"Music generation: "+x.status,date:x.created_at})),...(video.data||[]).map(x=>({label:"Video generation: "+x.status,date:x.created_at})),...(credits.data||[]).map(x=>({label:(x.description||"Credit balance updated")+" ("+x.amount+" credits)",date:x.created_at}))].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
       panel.replaceChildren();const h=document.createElement("strong");h.textContent="NOTIFICATIONS";panel.appendChild(h);
       if(!items.length){const p=document.createElement("p");p.textContent="No recent account activity.";panel.appendChild(p);return;}
       items.forEach(item=>{const p=document.createElement("p");p.textContent=item.label+" · "+new Date(item.date).toLocaleString();panel.appendChild(p);});
