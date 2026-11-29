@@ -1843,6 +1843,17 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 <p id="userEmail" style="margin-bottom:0"></p>
 </div>
 <button class="danger-btn" onclick="signOut()">SIGN OUT</button>
+<div id="laneOwnerProfilePricing" class="lane-owner-profile-pricing" style="display:none;margin-top:18px;padding:16px;border:1px solid #8a5722;border-radius:12px;background:#17110a">
+  <h3 style="margin:0 0 6px;color:#ffad52">AI MUSIC VIDEO · OWNER COSTS</h3>
+  <p class="mini-note" style="margin:0 0 12px">HeyGen Video 1 · Reference-to-Video · 480p · estimated provider cost</p>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+    <div style="padding:10px;border:1px solid #60401e;border-radius:8px"><strong>5 seconds</strong><div style="margin-top:4px">17.5¢ · 22 LANE credits</div></div>
+    <div style="padding:10px;border:1px solid #60401e;border-radius:8px"><strong>10 seconds</strong><div style="margin-top:4px">35¢ · 45 LANE credits</div></div>
+    <div style="padding:10px;border:1px solid #60401e;border-radius:8px"><strong>15 seconds</strong><div style="margin-top:4px">52.5¢ · 67 LANE credits</div></div>
+    <div style="padding:10px;border:1px solid #60401e;border-radius:8px"><strong>30 seconds</strong><div style="margin-top:4px">105¢ · 135 LANE credits</div></div>
+  </div>
+  <p class="mini-note" style="margin:10px 0 0">Estimated at 3.5¢ per second. LANE credits are the internal-cost equivalent only; this does not deduct credits or change customer pricing.</p>
+</div>
 </div>
 </div>
 </section>
@@ -4722,7 +4733,9 @@ function updateLanePricingMode(){
  const panel=document.getElementById("lanePricingMode");
  const owner=isLaneOwnerAccount();
  const ownerVideoPricing=document.getElementById("videoOwnerPricing");
+ const ownerProfilePricing=document.getElementById("laneOwnerProfilePricing");
  if(ownerVideoPricing)ownerVideoPricing.style.display=owner?"block":"none";
+ if(ownerProfilePricing)ownerProfilePricing.style.display=owner?"block":"none";
  if(!panel)return;
  if(!currentUser){panel.style.display="none";panel.textContent="";return;}
  panel.style.display="block";
