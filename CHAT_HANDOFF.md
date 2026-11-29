@@ -62,3 +62,24 @@ This file is the durable project handoff note for continuing work in a new assis
 - The active functions no longer read `RUNWAY_API_KEY`, but the current connected Supabase tools do not expose Edge Function secret deletion. Remove the now-unused `RUNWAY_API_KEY` manually in Supabase Dashboard → Project Settings → Edge Functions → Secrets. Until then it is dormant, not used by deployed functions.
 - Preserve the 7 historical `owner_api_costs` rows with provider `Runway` and the already-applied historical migration `20261124121040_add_runway_estimated_cost_to_video_jobs`; these are accounting/migration history, not active integrations. Do not delete or rewrite historical financial records.
 - Recheck the secret deletion in a later session and update this file when confirmed.
+
+## Four-section audit — 2026-11-29
+
+### Current front-end routes
+- AI Music Video: 10–30 sec calls `generate-music-video`; 60–240 sec calls `wavespeed-music-video`. Both are WaveSpeed music-video generation.
+- Dance to My Music: 10/15/30 sec calls the shared `startWaveSpeedVideoFlow` → `wavespeed-music-video`.
+- Dance Choreography Studio: 10/15 sec calls `dance-studio` → WaveSpeed Seedance 2.0 Fast reference-to-video (480p); 30 sec calls the shared WaveSpeed music-video flow.
+- Video Studio: calls `generate-video` → WaveSpeed Wan 3.0 text-to-video (480p).
+- AI song composition is separate from the four video routes: the current UI calls `generate-music-songgpt` for SongGPT audio; uploaded MP3 is then used by WaveSpeed for video.
+- Corrected the 10–30 sec AI Music Video request body from `audio_url` to `audio` after WaveSpeed returned the exact validation error that `audio` is required. Deployed Edge Function `generate-music-video` v38. Commit `5933ca37e8ef2599c0292456de22286c2e1a36a8`.
+- Corrected the 30-second choreography price-check UI label from OmnAPI to WaveSpeed. Vercel production deployment READY: `dpl_BNXD6W1T4kkf6qK2wWaPJWcRvAhT`, commit `30a1bad3d84dcc06d57f2cfc7a72debac5f364b9`.
+- Re-audited all 16 active Supabase Edge Functions; none contains Runway references.
+
+### Database evidence at audit time
+- One 30-second `dance-to-music` WaveSpeed video completed successfully and was saved in `generated-videos` (job `9d139218-27d2-4ace-a54d-4f976be7b723`).
+- Video generations: 4 historical `gen4.5` successes stored; 3 historical `seedance2_5` successes stored; 1 WaveSpeed music-video success stored; 3 failed 15-sec `wavespeed-music-video-short` attempts with provider validation error “field audio is required”. Those 3 attempts were under the owner account; owner jobs bypass customer credit debit, so `subscription_credits_used` and `purchased_credits_used` are zero and no customer refund is due. No generated video was saved for those failures.
+- Existing historical saved video records remain accessible through the storage-path branch of `generate-video` status handling.
+- Three current route-level statements are code-verified but not live generation-tested after the payload fix: short AI Music Video, 10/15-sec Dance Choreography Seedance Fast, and Video Studio Wan 3.0. Do not trigger a paid generation without user approval.
+- Two older music-generation jobs (`wavespeed-ai/ace-step`) remain in `processing` since 2026-11-24, with no stored audio. The current visible AI music generation UI routes to SongGPT instead. Investigate these legacy jobs separately; do not assume they are active or charge/refund them without provider-state verification.
+- Storage object counts at audit: generated-videos 8, user-songs 26, dance-studio-references 3.
+- No live paid generation was submitted during this audit. WaveSpeed key existence is inferred from deployed function configuration references and historical successful jobs; no direct provider-authenticated health check was available from the connected tools.
