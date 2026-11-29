@@ -4745,7 +4745,7 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",o
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
- const promptOnly=document.getElementById("danceMvUseAudio")?.checked!==true,rate=promptOnly?.045:.03;
+ const promptOnly=document.getElementById("danceMvUseAudio")?.checked!==true,rate=promptOnly ? 0.045 : 0.03;
  const owner=isLaneOwnerAccount(),rows=laneBuildPriceRows([10,15,20,30,60,120,180,240],rate,null,"round");
  lanePriceBreakdown(el,rows,owner,"ESTIMATED PRICE BY VIDEO LENGTH");
  const selected=rows.find(r=>r.seconds===d);
@@ -4753,7 +4753,7 @@ function updateDanceMvPrice(){
  if(promptOnly&&d>30)el.textContent="Prompt-only WaveSpeed · up to 30 seconds. Enable audio reference for longer videos.";
 }
 function moneySafe(value){return laneFormatUsd(value);}
-document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),rate=document.getElementById("danceMvUseAudio")?.checked===true?.03:.045,usd=d*rate;laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
+document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),rate=document.getElementById("danceMvUseAudio")?.checked===true ? 0.03 : 0.045,usd=d*rate;laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
 updateDanceMvPrice();
 function updateImagePrice(){
  const el=document.getElementById("imageCostPreview");if(!el)return;
