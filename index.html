@@ -5011,7 +5011,7 @@ async function startDanceStudioGeneration(){
   if(!image||!["image/jpeg","image/png","image/webp"].includes(image.type)||image.size>10*1024*1024){alert("Please select a valid dancer reference photo under 10 MB.");return;}
   if(!audio){alert("Please upload your MP3 music file.");return;}if(audio.size>128*1024*1024||!(audio.type==="audio/mpeg"||audio.type==="audio/mp3"||/\.mp3$/i.test(audio.name))){alert("Please upload a valid MP3 under 128 MB.");return;}
   const style=document.getElementById("danceStyleChoice")?.value||"";if(!style){alert("Please choose a dance style.");return;}
-  button.disabled=true;button.textContent="CHECKING OMN PRICE...";result.replaceChildren();
+  button.disabled=true;button.textContent="CHECKING WAVESPEED PRICE...";result.replaceChildren();
   try{audio=await trimDanceAudioReference(audio,30);const brief="Create a 30-second dance choreography music video. Main dancer must be the person in the performer reference photo; preserve their identity and appearance. Dance style: "+style+". Choreography: "+prompt+". Synchronize the full-body movements precisely to the uploaded music. Use clear full-body framing and professional cinematic camera work.";await startWaveSpeedVideoFlow({mode:"choreography",prompt:brief,duration:30,ratio:document.getElementById("danceRatio").value,audioFile:audio,images:[image],status,result,button});}
   catch(e){status.textContent=e.message||"Could not start WaveSpeed choreography.";}finally{button.disabled=false;if(button.textContent==="CHECKING OMN PRICE...")button.textContent="GENERATE CHOREOGRAPHY";}
   return;
