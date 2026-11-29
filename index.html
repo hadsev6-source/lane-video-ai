@@ -2578,6 +2578,9 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
  <p>Upload an MP3, choose the exact part of the track on the waveform, and create a music video synchronized to that selection.</p>
  <label for="danceMvTitle">VIDEO TITLE · REQUIRED</label>
  <input id="danceMvTitle" type="text" maxlength="120" placeholder="Give your music video a title" required>
+ <label for="danceMvLyrics">LYRICS / SPOKEN TEXT · OPTIONAL</label>
+ <textarea id="danceMvLyrics" maxlength="1000" placeholder="Paste the exact lyrics or spoken words that should be performed..."></textarea>
+ <p class="dance-preview-help">Add the words to be sung or spoken. They will be included with your visual prompt when the existing music-video generation request is sent.</p>
  <label for="danceMvVisual">VISUAL PROMPT · REQUIRED</label>
  <textarea id="danceMvVisual" maxlength="1000" placeholder="Describe the artist, location, story, camera movement, atmosphere and visual style..." required></textarea>
  <label for="danceMvAudioFile">UPLOAD YOUR MP3 FILE · REQUIRED</label>
@@ -2600,7 +2603,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   <div><label for="danceMvRatio">VIDEO FORMAT</label><select id="danceMvRatio"><option value="portrait">9:16 Portrait</option><option value="landscape">16:9 Landscape</option></select></div>
  </div>
  <div class="dance-preview-help" id="danceMvPrice" aria-live="polite"></div>
- <div class="dance-mode-status" id="danceMvStatus">Add a title, visual prompt and MP3, then select and preview the exact audio segment.</div>
+ <div class="dance-mode-status" id="danceMvStatus">Add a title, optional lyrics, visual prompt and MP3, then select and preview the exact audio segment.</div>
  <button class="video-tool-action" type="button" id="danceMvGenerateButton" onclick="startDanceMusicVideoGeneration()">GENERATE MUSIC VIDEO</button>
  <div id="danceMvResult"></div>
 </section>
@@ -5256,7 +5259,7 @@ setupDanceMvAudioEditor();
 async function startFullLengthMusicVideoGeneration(){return startDanceMusicVideoGeneration();}
 async function startDanceMusicVideoGeneration(){
  const status=document.getElementById("danceMvStatus"),button=document.getElementById("danceMvGenerateButton"),result=document.getElementById("danceMvResult");
- const title=document.getElementById("danceMvTitle")?.value.trim()||"",visual=document.getElementById("danceMvVisual")?.value.trim()||"",file=document.getElementById("danceMvAudioFile")?.files?.[0],duration=getDanceMvDuration(),selection=window.danceMvAudioSelection;
+ const title=document.getElementById("danceMvTitle")?.value.trim()||"",lyrics=document.getElementById("danceMvLyrics")?.value.trim()||"",visual=document.getElementById("danceMvVisual")?.value.trim()||"",file=document.getElementById("danceMvAudioFile")?.files?.[0],duration=getDanceMvDuration(),selection=window.danceMvAudioSelection;
  if(!currentUser){status.textContent="Please sign in before generating your music video.";return;}
  const missing=[];if(!title)missing.push("video title");if(visual.length<10)missing.push("visual prompt (at least 10 characters)");if(!file)missing.push("MP3 audio file");
  if(missing.length){status.textContent="Before generating, please complete: "+missing.join(", ")+". No price quote or generation has been started.";return;}
@@ -5268,8 +5271,8 @@ async function startDanceMusicVideoGeneration(){
  try{
   status.textContent="Preparing the exact selected audio segment...";
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
-  const prompt="Video title: "+title+". Visual direction: "+visual;
-  if(prompt.length<10||prompt.length>2000)throw new Error("The combined title and visual description must be 10–2,000 characters. Current length: "+prompt.length+". Please shorten the description.");
+  const prompt="Video title: "+title+(lyrics?". Lyrics / spoken text to perform: "+lyrics:"")+". Visual direction: "+visual;
+  if(prompt.length<10||prompt.length>2000)throw new Error("The combined title, lyrics and visual description must be 10–2,000 characters. Current length: "+prompt.length+". Please shorten the text.");
   const ratio=document.getElementById("danceMvRatio")?.value||"portrait";
   if(duration<=30){
    const uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
