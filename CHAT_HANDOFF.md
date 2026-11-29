@@ -34,8 +34,31 @@ This file is the durable project handoff note for continuing work in a new assis
 - Before removing the legacy `runway_task_id` field, inspect every use and preserve existing provider task IDs by renaming the database column to a neutral name such as `provider_task_id`, with a forward migration and coordinated code changes.
 - Before declaring Runway removed, search all tracked source files and Supabase Edge Function secrets, inspect any deployed functions that may differ from GitHub, and verify the resulting deployment/functions. Do not trigger paid generation jobs as a test.
 
-## Current status
-- Repository and Vercel access were confirmed in the previous session.
-- No code changes or deployments have been made yet.
-- First task: improve safe project handoff/context continuity.
-- Second task: remove all active Runway integrations and references without damaging WaveSpeed generation, task polling, credit charging/refunds, or saved jobs.
+## Current status — 2026-11-29
+
+### Continuity / handoff
+- Created this durable handoff file in commit `32d04d09b33e24fc5dc0a8d7e234494ded613281`.
+- This preserves engineering context between new ChatGPT chats. It does not extend or remove ChatGPT's own chat limit and does not transfer a complete chat transcript automatically.
+- The main site already persists Supabase sign-in, but it does not contain a ChatGPT-style transcript feature. Do not confuse auth-session persistence with conversation persistence.
+
+### Provider retirement changes completed
+- Added `provider_task_id` and copied all 15 existing task IDs without loss in Supabase migration `20261129081217_add_provider_task_id`.
+- Deployed the following updated Supabase Edge Functions:
+  - `generate-video` v54
+  - `check-video-status` v37
+  - `generate-music-video` v35
+  - `wavespeed-music-video` v8
+  - `dance-studio` v23
+  - `omn-music-video` v3
+- All active Edge Functions in the Supabase project were scanned after deployment; none contain retired provider API calls, key reads, or legacy task-column references.
+- Main repository frontend/server source files (`index.html`, `admin.html`, `analytics.html`, `api/generate.js`, `sw.js`, `vercel.json`) were scanned; none contain retired provider references.
+- Dropped `public.video_generations.runway_task_id` in migration `20261129081424_drop_legacy_task_id_column`. The table now has `provider_task_id` only. Verification: 15 rows retained; 0 missing provider task IDs.
+- The old status endpoint now returns saved links for already-saved videos and refuses to contact the retired provider for unfinished legacy jobs.
+- WaveSpeed generation and task polling remain active. No paid generation job was submitted as a test.
+- GitHub main branch includes the code changes and migrations. Vercel `lane-video-ai` production deployment `dpl_A4UphbWg2WEhtwvJWTRRs2NDEGXr` is READY at commit `4c8b5a79b2779a76d753a299d9d54f360404ceb3`.
+- The separate Vercel `dance-studio` frontend is V0-connected and its source is not available in the linked GitHub repository list; its Supabase Edge Function was updated and deployed.
+
+### Remaining manual cleanup / historical records
+- The active functions no longer read `RUNWAY_API_KEY`, but the current connected Supabase tools do not expose Edge Function secret deletion. Remove the now-unused `RUNWAY_API_KEY` manually in Supabase Dashboard → Project Settings → Edge Functions → Secrets. Until then it is dormant, not used by deployed functions.
+- Preserve the 7 historical `owner_api_costs` rows with provider `Runway` and the already-applied historical migration `20261124121040_add_runway_estimated_cost_to_video_jobs`; these are accounting/migration history, not active integrations. Do not delete or rewrite historical financial records.
+- Recheck the secret deletion in a later session and update this file when confirmed.
