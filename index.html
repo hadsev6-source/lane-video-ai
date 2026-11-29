@@ -1848,16 +1848,16 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   <p class="mini-note" style="margin:0 0 12px">HeyGen Video 1 · Reference-to-Video · 480p · estimated provider cost</p>
   <div style="overflow-x:auto">
     <table style="width:100%;border-collapse:collapse;min-width:320px;text-align:left">
-      <thead><tr style="color:#ffcf91"><th style="padding:9px;border-bottom:1px solid #60401e">Продължителност</th><th style="padding:9px;border-bottom:1px solid #60401e">Цена в USD</th><th style="padding:9px;border-bottom:1px solid #60401e">LANE кредити</th></tr></thead>
+      <thead><tr style="color:#ffcf91"><th style="padding:9px;border-bottom:1px solid #60401e">Продължителност</th><th style="padding:9px;border-bottom:1px solid #60401e">Цена в EUR</th><th style="padding:9px;border-bottom:1px solid #60401e">LANE кредити</th></tr></thead>
       <tbody>
-        <tr><td style="padding:9px;border-bottom:1px solid #392918">5 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,18$</td><td style="padding:9px;border-bottom:1px solid #392918">22</td></tr>
-        <tr><td style="padding:9px;border-bottom:1px solid #392918">10 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,35$</td><td style="padding:9px;border-bottom:1px solid #392918">45</td></tr>
-        <tr><td style="padding:9px;border-bottom:1px solid #392918">15 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,53$</td><td style="padding:9px;border-bottom:1px solid #392918">67</td></tr>
-        <tr><td style="padding:9px;border-bottom:1px solid #392918">30 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">1,05$</td><td style="padding:9px;border-bottom:1px solid #392918">135</td></tr>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">5 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,16 €</td><td style="padding:9px;border-bottom:1px solid #392918">22</td></tr>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">10 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,32 €</td><td style="padding:9px;border-bottom:1px solid #392918">45</td></tr>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">15 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,48 €</td><td style="padding:9px;border-bottom:1px solid #392918">67</td></tr>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">30 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,96 €</td><td style="padding:9px;border-bottom:1px solid #392918">135</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="mini-note" style="margin:10px 0 0">Ориентировъчна себестойност за твоя профил: 0,035$ на секунда. Стойностите са закръглени до 2 знака след десетичната запетая. Само за собственика; клиентските цени и кредити не се променят.</p>
+  <p class="mini-note" style="margin:10px 0 0">Ориентировъчна себестойност за твоя профил: 0,035 USD/сек., преобразувана в EUR по заложения курс 0,9168. Стойностите са закръглени до евроцент. Само за собственика; клиентските цени и кредити не се променят.</p>
 </div>
 </div>
 </div>
@@ -4800,9 +4800,9 @@ function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
  const owner=isLaneOwnerAccount(),rate=owner ? 0.035 : 0.03,rows=laneBuildPriceRows([5,10,15,30],rate,null,"round");
  const selected=rows.find(r=>r.seconds===d);
- const euro=usd=>Number(usd).toFixed(2).replace(".",",")+"$";
+ const euro=usd=>"€"+(Number(usd)*0.9168).toFixed(2).replace(".",",");
  if(owner){
-  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · 480p · ТВОЯТА СЕБЕСТОЙНОСТ</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Продължителност</th><th style="padding:8px;border-bottom:1px solid #5a3b18">Цена в USD</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE кредити</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+r.seconds+' сек.</td><td style="padding:8px;border-bottom:1px solid #392918">'+euro(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div style="margin-top:9px;padding:9px;border:1px solid #795325;border-radius:7px;color:#ffd18d">Избран вариант: '+d+' сек. · '+euro(selected.usd)+' · '+selected.ownerCredits+' LANE кредита</div><div class="mini-note" style="margin-top:7px">Ориентировъчна цена по тарифа 0,035$ на секунда. Стойностите са закръглени до 2 знака. Само за собственика.</div>';
+  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · 480p · ТВОЯТА СЕБЕСТОЙНОСТ</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Продължителност</th><th style="padding:8px;border-bottom:1px solid #5a3b18">Цена в EUR</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE кредити</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+r.seconds+' сек.</td><td style="padding:8px;border-bottom:1px solid #392918">'+euro(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div style="margin-top:9px;padding:9px;border:1px solid #795325;border-radius:7px;color:#ffd18d">Избран вариант: '+d+' сек. · '+euro(selected.usd)+' · '+selected.ownerCredits+' LANE кредита</div><div class="mini-note" style="margin-top:7px">Ориентировъчна ставка 0,035 USD/сек., преобразувана в EUR по заложения курс 0,9168. Закръглено до евроцент. Само за собственика.</div>';
  }else{
   lanePriceBreakdown(el,rows,false,"AI MUSIC VIDEO · HEYGEN VIDEO 1 · 480p");
  }
@@ -5315,7 +5315,7 @@ async function startDanceMusicVideoGeneration(){
  if(imageFile&&(imageFile.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(imageFile.type))){status.textContent="Performer photo must be JPG, PNG or WEBP and under 10 MB.";return;}
  const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
  button.disabled=true;button.textContent="PREPARING SELECTED AUDIO...";result.replaceChildren();
- let uploadedPath="",uploadedImagePath="",serverOwnsUploads=false;
+ let uploadedPath="",uploadedImagePath="",serverOwnsUploads=false,generationPending=false;
  try{
   status.textContent="Preparing the exact selected audio segment for HeyGen...";
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
@@ -5333,7 +5333,7 @@ async function startDanceMusicVideoGeneration(){
   status.textContent="Submitting the selected audio"+(uploadedImagePath?" and performer photo":"")+" to HeyGen Video 1...";
   const {data,error}=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,imagePath:uploadedImagePath,ratio}});
   if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"HeyGen could not start the music video generation.");
-  serverOwnsUploads=true;status.textContent="HeyGen is generating your music video...";button.textContent="GENERATING WITH HEYGEN...";
+  serverOwnsUploads=true;generationPending=true;status.textContent="HeyGen is generating your music video...";button.textContent="GENERATING WITH HEYGEN...";
   let finished=false;
   for(let i=0;i<180;i++){
    await new Promise(resolve=>setTimeout(resolve,10000));
@@ -5343,16 +5343,16 @@ async function startDanceMusicVideoGeneration(){
    if(d.status==="SUCCEEDED"&&(d.output||d.videoUrl)){
     const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output||d.videoUrl;video.style.width="100%";video.style.marginTop="12px";
     const link=document.createElement("a");link.href=video.src;link.target="_blank";link.rel="noopener";link.download="lane-ai-heygen-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
-    result.replaceChildren(video,link);status.textContent="Your HeyGen music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
+    result.replaceChildren(video,link);status.textContent="Your HeyGen music video is ready.";finished=true;generationPending=false;if(typeof loadMyFiles==="function")await loadMyFiles();break;
    }
-   if(d.status==="FAILED")throw new Error((d.error||"HeyGen generation failed.")+(d.refunded?" Credits were refunded.":""));
+   if(d.status==="FAILED"){generationPending=false;throw new Error((d.error||"HeyGen generation failed.")+(d.refunded?" Credits were refunded.":""));}
    status.textContent="HeyGen is still processing your video...";
   }
-  if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
- }catch(error){status.textContent=error.message||"HeyGen music video generation failed.";}
+  if(!finished){generationPending=true;status.textContent="The video is still processing. The Generate button remains locked to prevent duplicate paid jobs. Check My Files before starting another request. Task: "+data.taskId;button.textContent="GENERATION STILL PROCESSING";}
+ }catch(error){generationPending=false;status.textContent=error.message||"HeyGen music video generation failed.";}
  finally{
   if(!serverOwnsUploads){if(uploadedPath)supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});if(uploadedImagePath)supabaseClient.storage.from("user-songs").remove([uploadedImagePath]).catch(()=>{});}
-  button.disabled=false;if(button.textContent==="PREPARING SELECTED AUDIO...")button.textContent="GENERATE MUSIC VIDEO";
+  if(!generationPending){button.disabled=false;button.textContent="GENERATE MUSIC VIDEO";}
  }
 }
 function openDanceModeFromHome(mode){
