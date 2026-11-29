@@ -4781,9 +4781,14 @@ function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
  const owner=isLaneOwnerAccount(),rate=owner ? 0.035 : 0.03,rows=laneBuildPriceRows([5,10,15,30],rate,null,"round");
- lanePriceBreakdown(el,rows,owner,"HEYGEN VIDEO 1 · 480p · PRICE BY VIDEO LENGTH");
+ if(owner){
+  const cents=usd=>{const n=Number((usd*100).toFixed(1));return (Number.isInteger(n)?n.toFixed(0):n.toFixed(1))+"¢";};
+  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · 480p · ТВОЯ СЕБЕСТОЙНОСТ</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px">'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #5a3b18;padding:5px 0"><span>'+laneDurationLabel(r.seconds)+'</span><strong style="text-align:right">'+cents(r.usd)+' · '+r.ownerCredits.toLocaleString()+' кредита</strong></div>').join('')+'</div><div class="mini-note" style="margin-top:7px">Ориентировъчна цена на HeyGen: 3.5¢/секунда · LANE кредити са еквивалентът по вътрешния курс.</div>';
+ }else{
+  lanePriceBreakdown(el,rows,false,"AI MUSIC VIDEO · HEYGEN VIDEO 1 · 480p");
+ }
  const selected=rows.find(r=>r.seconds===d);
- if(selected)el.dataset.selectedPrice=owner?moneySafe(selected.usd)+" / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
+ if(selected)el.dataset.selectedPrice=owner?(selected.usd*100).toFixed(1)+" cents / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
 }
 function moneySafe(value){return laneFormatUsd(value);}
 document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),usd=d*(isLaneOwnerAccount() ? 0.035 : 0.03);laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
