@@ -2575,9 +2575,8 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
  <input id="danceMvTitle" type="text" maxlength="120" placeholder="Give your music video a title" required>
  <label for="danceMvVisual">VISUAL PROMPT · REQUIRED</label>
  <textarea id="danceMvVisual" maxlength="1000" placeholder="Describe the artist, location, story, camera movement, atmosphere and visual style..." required></textarea>
- <div class="dance-audio-toggle" style="margin:12px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.18);border-radius:10px"><label for="danceMvUseAudio" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input id="danceMvUseAudio" type="checkbox" style="width:18px;height:18px;accent-color:#ff9b2f"> <span><strong>USE UPLOADED AUDIO AS REFERENCE</strong><small style="display:block;opacity:.72;margin-top:3px">Off = send only the visual prompt to WaveSpeed</small></span></label></div>
- <div id="danceMvAudioControls" hidden><label for="danceMvAudioFile">UPLOAD YOUR MP3 FILE · REQUIRED WHEN AUDIO IS ENABLED</label>
- <input id="danceMvAudioFile" type="file" accept=".mp3,audio/mpeg"></div>
+ <label for="danceMvAudioFile">UPLOAD YOUR MP3 FILE · REQUIRED</label>
+ <input id="danceMvAudioFile" type="file" accept=".mp3,audio/mpeg" required>
  <div id="danceMvAudioEditor" class="dance-audio-editor" hidden>
   <div class="dance-audio-editor-head"><strong>YOUR AUDIO · WAVEFORM</strong><span id="danceMvAudioDuration">Reading audio...</span></div>
   <div class="dance-waveform-wrap" id="danceMvWaveformWrap">
@@ -4745,15 +4744,13 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",o
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
- const promptOnly=document.getElementById("danceMvUseAudio")?.checked!==true,rate=promptOnly ? 0.045 : 0.03;
- const owner=isLaneOwnerAccount(),rows=laneBuildPriceRows([10,15,20,30,60,120,180,240],rate,null,"round");
+ const owner=isLaneOwnerAccount(),rows=laneBuildPriceRows([10,15,20,30,60,120,180,240],.03,null,"round");
  lanePriceBreakdown(el,rows,owner,"ESTIMATED PRICE BY VIDEO LENGTH");
  const selected=rows.find(r=>r.seconds===d);
  if(selected)el.dataset.selectedPrice=owner?moneySafe(selected.usd)+" / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
- if(promptOnly&&d>30)el.textContent="Prompt-only WaveSpeed · up to 30 seconds. Enable audio reference for longer videos.";
 }
 function moneySafe(value){return laneFormatUsd(value);}
-document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),rate=document.getElementById("danceMvUseAudio")?.checked===true ? 0.03 : 0.045,usd=d*rate;laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
+document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),usd=d*.03;laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
 updateDanceMvPrice();
 function updateImagePrice(){
  const el=document.getElementById("imageCostPreview");if(!el)return;
@@ -5239,71 +5236,56 @@ function setupDanceMvAudioEditor(){
  audio?.addEventListener("timeupdate",()=>{const p=document.getElementById("danceMvWavePlayhead");if(p&&danceMvDecodedAudio?.duration)p.style.left=(audio.currentTime/danceMvDecodedAudio.duration*100)+"%";});
  window.addEventListener("resize",drawDanceMvWaveform);
 }
-const danceMvUseAudio=document.getElementById("danceMvUseAudio"),danceMvAudioControls=document.getElementById("danceMvAudioControls"),danceMvAudioInput=document.getElementById("danceMvAudioFile");
-function syncDanceMvAudioMode(){
- const enabled=danceMvUseAudio?.checked===true;
- if(danceMvAudioControls)danceMvAudioControls.hidden=!enabled;
- if(danceMvAudioInput){danceMvAudioInput.disabled=!enabled;danceMvAudioInput.required=enabled;if(!enabled)danceMvAudioInput.value="";}
- if(!enabled){danceMvDecodedAudio=null;window.danceMvAudioSelection=null;const editor=document.getElementById("danceMvAudioEditor");if(editor)editor.hidden=true;const preview=document.getElementById("danceMvAudioPreview");if(preview){preview.pause();preview.removeAttribute("src");}}
- updateDanceMvPrice();
-}
-danceMvUseAudio?.addEventListener("change",syncDanceMvAudioMode);
-syncDanceMvAudioMode();
 setupDanceMvAudioEditor();
 async function startFullLengthMusicVideoGeneration(){return startDanceMusicVideoGeneration();}
 async function startDanceMusicVideoGeneration(){
  const status=document.getElementById("danceMvStatus"),button=document.getElementById("danceMvGenerateButton"),result=document.getElementById("danceMvResult");
- const title=document.getElementById("danceMvTitle")?.value.trim()||"",visual=document.getElementById("danceMvVisual")?.value.trim()||"",useAudio=document.getElementById("danceMvUseAudio")?.checked===true,file=document.getElementById("danceMvAudioFile")?.files?.[0],duration=getDanceMvDuration(),selection=window.danceMvAudioSelection;
+ const title=document.getElementById("danceMvTitle")?.value.trim()||"",visual=document.getElementById("danceMvVisual")?.value.trim()||"",file=document.getElementById("danceMvAudioFile")?.files?.[0],duration=getDanceMvDuration(),selection=window.danceMvAudioSelection;
  if(!currentUser){status.textContent="Please sign in before generating your music video.";return;}
- const missing=[];if(!title)missing.push("video title");if(visual.length<10)missing.push("visual prompt (at least 10 characters)");if(useAudio&&!file)missing.push("MP3 audio file");
+ const missing=[];if(!title)missing.push("video title");if(visual.length<10)missing.push("visual prompt (at least 10 characters)");if(!file)missing.push("MP3 audio file");
  if(missing.length){status.textContent="Before generating, please complete: "+missing.join(", ")+". No price quote or generation has been started.";return;}
+ if(!danceMvDecodedAudio||!selection){status.textContent="Please wait until the uploaded MP3 waveform has finished loading.";return;}
+ if(danceMvDecodedAudio.duration<duration){status.textContent="The uploaded MP3 is shorter than the selected video duration.";return;}
  if(![10,15,20,30,60,120,180,240].includes(duration)){status.textContent="Please choose a supported video duration.";return;}
- const prompt="Video title: "+title+". Visual direction: "+visual;
- if(prompt.length<10||prompt.length>2000){status.textContent="The combined title and visual description must be 10–2,000 characters. Current length: "+prompt.length+".";return;}
- const ratio=document.getElementById("danceMvRatio")?.value||"portrait";
- button.disabled=true;result.replaceChildren();
+ const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
+ button.disabled=true;button.textContent="PREPARING SELECTED AUDIO...";result.replaceChildren();
  try{
-  if(!useAudio){
-   if(duration>30)throw new Error("Prompt-only WaveSpeed generation supports up to 30 seconds. Enable the audio reference for videos longer than 30 seconds.");
-   button.textContent="SENDING PROMPT TO WAVESPEED...";
-   await startWaveSpeedVideoFlow({mode:"music-prompt",prompt,duration,ratio:ratio==="landscape"?"16:9":"9:16",status,result,button});
-  }else{
-   if(!danceMvDecodedAudio||!selection){throw new Error("Please wait until the uploaded MP3 waveform has finished loading.");}
-   if(danceMvDecodedAudio.duration<duration)throw new Error("The uploaded MP3 is shorter than the selected video duration.");
-   const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02)throw new Error("The selected audio segment is not long enough.");
-   button.textContent="PREPARING SELECTED AUDIO...";
-   status.textContent="Preparing the exact selected audio segment...";
-   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
-   if(duration<=30){
-    const uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
-    try{
-     const {error:uploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,exactClip,{contentType:"audio/mpeg",upsert:false});
-     if(uploadError)throw new Error("Could not prepare the selected audio: "+uploadError.message);
-     status.textContent="Submitting your selected audio segment for video generation...";
-     const {data,error}=await supabaseClient.functions.invoke("generate-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,ratio}});
-     if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"The music video request could not be started.");
-     status.textContent="Your music video is being generated...";button.textContent="GENERATING VIDEO...";
-     let finished=false;
-     for(let i=0;i<180;i++){
-      await new Promise(resolve=>setTimeout(resolve,10000));
-      const check=await supabaseClient.functions.invoke("generate-music-video",{body:{action:"status",generationId:data.generationId}}),d=check.data;
-      if(check.error||!d||d.error){status.textContent="Video accepted. Rechecking generation status...";continue;}
-      if(d.status==="SUCCEEDED"&&d.output){
-       const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output;video.style.width="100%";video.style.marginTop="12px";
-       const link=document.createElement("a");link.href=d.output;link.target="_blank";link.rel="noopener";link.download="lane-ai-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
-       result.replaceChildren(video,link);status.textContent="Your music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
-      }
-      if(d.status==="FAILED"||d.status==="CANCELLED")throw new Error((d.failure||d.error||"Music video generation failed.")+(d.refunded?" Credits were refunded.":""));
-      status.textContent="Your music video is still processing...";
+  status.textContent="Preparing the exact selected audio segment...";
+  const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
+  const prompt="Video title: "+title+". Visual direction: "+visual;
+  if(prompt.length<10||prompt.length>2000)throw new Error("The combined title and visual description must be 10–2,000 characters. Current length: "+prompt.length+". Please shorten the description.");
+  const ratio=document.getElementById("danceMvRatio")?.value||"portrait";
+  if(duration<=30){
+   const uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
+   try{
+    const {error:uploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,exactClip,{contentType:"audio/mpeg",upsert:false});
+    if(uploadError)throw new Error("Could not prepare the selected audio: "+uploadError.message);
+    status.textContent="Submitting your selected audio segment for video generation...";
+    const {data,error}=await supabaseClient.functions.invoke("generate-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,ratio}});
+    if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"The music video request could not be started.");
+    status.textContent="Your music video is being generated...";
+    button.textContent="GENERATING VIDEO...";
+    let finished=false;
+    for(let i=0;i<180;i++){
+     await new Promise(resolve=>setTimeout(resolve,10000));
+     const check=await supabaseClient.functions.invoke("generate-music-video",{body:{action:"status",generationId:data.generationId}});
+     const d=check.data;
+     if(check.error||!d||d.error){status.textContent="Video accepted. Rechecking generation status...";continue;}
+     if(d.status==="SUCCEEDED"&&d.output){
+      const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output;video.style.width="100%";video.style.marginTop="12px";
+      const link=document.createElement("a");link.href=d.output;link.target="_blank";link.rel="noopener";link.download="lane-ai-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
+      result.replaceChildren(video,link);status.textContent="Your music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
      }
-     if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
-    }finally{supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});}
-   }else{
-    await startWaveSpeedVideoFlow({mode:"music",prompt,duration,ratio:ratio==="landscape"?"16:9":"9:16",audioFile:exactClip,status,result,button});
-   }
+     if(d.status==="FAILED"||d.status==="CANCELLED")throw new Error((d.failure||d.error||"Music video generation failed.")+(d.refunded?" Credits were refunded.":""));
+     status.textContent="Your music video is still processing...";
+    }
+    if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
+   }finally{supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});}
+  }else{
+   await startWaveSpeedVideoFlow({mode:"music",prompt,duration,ratio:ratio==="landscape"?"16:9":"9:16",audioFile:exactClip,status,result,button});
   }
  }catch(error){status.textContent=error.message||"Music video generation failed.";}
- finally{button.disabled=false;if(button.textContent==="PREPARING SELECTED AUDIO..."||button.textContent==="SENDING PROMPT TO WAVESPEED...")button.textContent="GENERATE MUSIC VIDEO";}
+ finally{button.disabled=false;if(button.textContent==="PREPARING SELECTED AUDIO...")button.textContent="GENERATE MUSIC VIDEO";}
 }
 function openDanceModeFromHome(mode){
  const modal=document.getElementById("danceStudioPreview");
