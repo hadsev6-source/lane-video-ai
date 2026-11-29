@@ -49,7 +49,7 @@ Deno.serve(async(req)=>{
    }
    const owner=isOwner(user.id),providerUsd=duration*RATE_480,credits=owner?ownerCredits(providerUsd):customerCredits(duration);
    const stored={audioPath,audioBucket,assets,providerUsd,mode,ratio:body.ratio==="9:16"?"9:16":"16:9",resolution:"480p",prompt,audioUrl:audioSigned.signedUrl,imageUrls};
-   const {data:job,error:insertError}=await admin.from("video_generations").insert({id:jobId,user_id:user.id,runway_task_id:"wavespeed-mv-quote:"+jobId,prompt:JSON.stringify(stored),model:"wavespeed_music_video",duration,status:"QUOTED",credits_charged:credits}).select("id").single();
+   const {data:job,error:insertError}=await admin.from("video_generations").insert({id:jobId,user_id:user.id,provider_task_id:"wavespeed-mv-quote:"+jobId,prompt:JSON.stringify(stored),model:"wavespeed_music_video",duration,status:"QUOTED",credits_charged:credits}).select("id").single();
    if(insertError||!job)throw new Error("Could not save your WaveSpeed price quote.");
    return out({success:true,generationId:jobId,duration,credits,owner,resolution:"480p",...(owner?{providerCostUsd:providerUsd}:{})});
   }
@@ -68,7 +68,7 @@ Deno.serve(async(req)=>{
    const raw=await response.text();let env:any={};try{env=JSON.parse(raw)}catch{env={message:raw}}const task=env.data||env,pid=task.id;
    if(!response.ok||!pid){const msg=String(task.error||env.message||env.error||"WaveSpeed rejected the request.").slice(0,1200);let refunded=false;{const {data}=await admin.rpc("refund_video_credits",{p_job_id:id});refunded=data===true;}
     await admin.from("video_generations").update({status:"FAILED",error_message:msg,refunded,updated_at:new Date().toISOString()}).eq("id",id);return out({error:"WaveSpeed: "+msg,refunded},502);}
-   await admin.from("video_generations").update({runway_task_id:pid,status:String(task.status||"PROCESSING").toUpperCase(),updated_at:new Date().toISOString()}).eq("id",id);
+   await admin.from("video_generations").update({provider_task_id:pid,status:String(task.status||"PROCESSING").toUpperCase(),updated_at:new Date().toISOString()}).eq("id",id);
    if(isOwner(user.id))await admin.from("owner_api_costs").insert({user_id:user.id,service:"long_music_video",provider:"WaveSpeed",model:"music-video-generator",amount_usd:stored.providerUsd,usd_to_eur:USD_EUR,amount_eur:stored.providerUsd*USD_EUR,credits_charged:credits,generation_id:id,duration_seconds:job.duration,metadata:{publishedRateUsdPerSecond:RATE_480,laneMarkupPercent:0,costSource:"published_rate_estimate"}});
    return out({success:true,generationId:id,taskId:pid,creditsUsed:credits,status:"PROCESSING"});
   }
@@ -77,8 +77,8 @@ Deno.serve(async(req)=>{
    if(error||!job)return out({error:"Generation not found."},404);
    if(job.storage_path){const {data}=await admin.storage.from("generated-videos").createSignedUrl(job.storage_path,3600);return out({success:true,status:"SUCCEEDED",videoUrl:data?.signedUrl||null,generationId:id});}
    if(job.status==="FAILED")return out({success:false,status:"FAILED",error:job.error_message||"WaveSpeed generation failed.",refunded:job.refunded===true});
-   if(!job.runway_task_id||job.runway_task_id.startsWith("wavespeed-mv-quote:"))return out({success:true,status:job.status,generationId:id});
-   const pr=await fetch(BASE+"/predictions/"+encodeURIComponent(job.runway_task_id)+"/result",{headers:{Authorization:"Bearer "+key}});
+   if(!job.provider_task_id||job.provider_task_id.startsWith("wavespeed-mv-quote:"))return out({success:true,status:job.status,generationId:id});
+   const pr=await fetch(BASE+"/predictions/"+encodeURIComponent(job.provider_task_id)+"/result",{headers:{Authorization:"Bearer "+key}});
    const raw=await pr.text();let env:any={};try{env=JSON.parse(raw)}catch{env={message:raw}}if(!pr.ok)return out({error:env.message||"Could not check WaveSpeed status."},502);
    const task=env.data||env,state=String(task.status||"processing").toLowerCase();
    if(state==="completed"){
