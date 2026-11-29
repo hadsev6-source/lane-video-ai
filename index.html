@@ -3850,23 +3850,46 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     return data.videoUrl;
   }
 
+  async function openVideoForPhoneSave(video) {
+    if (!currentUser) {
+      alert("Please sign in first.");
+      return;
+    }
+    // Open a browsing context synchronously from the tap so mobile popup
+    // blockers do not swallow the user gesture while the signed URL is fetched.
+    const tab = window.open("about:blank", "_blank");
+    showFileMessage("Opening your video. Use the phone's video menu to save it.");
+    try {
+      const url = await getVideoDownloadUrl(video);
+      if (tab && !tab.closed) {
+        try { tab.opener = null; } catch (_) {}
+        tab.location.replace(url);
+      } else {
+        // If popups are blocked, keep the same gesture flow and open the
+        // authenticated signed video in the current tab rather than forcing a download.
+        window.location.href = url;
+      }
+    } catch (error) {
+      if (tab && !tab.closed) tab.close();
+      console.error("Could not open video for phone saving:", error);
+      showFileMessage("Could not open video: " + (error?.message || String(error)), true);
+    }
+  }
+
   async function downloadGeneratedVideo(video, saveToPhone = false) {
+    if (saveToPhone) {
+      await openVideoForPhoneSave(video);
+      return;
+    }
     if (!currentUser) {
       alert("Please sign in first.");
       return;
     }
     const fileName = "lane-video-" + String(video.id || Date.now()).slice(0, 12) + ".mp4";
-    showFileMessage(saveToPhone ? "Preparing video for your phone..." : "Preparing video download...");
+    showFileMessage("Preparing video download...");
     try {
       const url = await getVideoDownloadUrl(video);
-      await downloadUrlToDevice(
-        url,
-        fileName,
-        "video/mp4",
-        saveToPhone
-          ? "Video download started. Check your phone's Downloads folder."
-          : "Video download started."
-      );
+      await downloadUrlToDevice(url, fileName, "video/mp4", "Video download started.");
     } catch (error) {
       console.error("Video download failed:", error);
       showFileMessage("Could not download video: " + (error?.message || String(error)), true);
@@ -4209,27 +4232,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       const openButton = document.createElement("button");
       openButton.className = "secondary-btn";
       openButton.textContent = "OPEN VIDEO";
-      openButton.onclick = async () => {
-        // Open a tab immediately inside the click gesture to avoid popup blockers.
-        const tab = window.open("about:blank", "_blank");
-        try {
-          const url = await getVideoDownloadUrl(video);
-          if (tab) {
-            tab.location.href = url;
-          } else {
-            const link = document.createElement("a");
-            link.href = url;
-            link.target = "_self";
-            link.rel = "noopener";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-          }
-        } catch (error) {
-          if (tab) tab.close();
-          showFileMessage("Could not open video: " + (error?.message || String(error)), true);
-        }
-      };
+      openButton.onclick = () => openVideoForPhoneSave(video);
 
       const downloadButton = document.createElement("button");
       downloadButton.className = "secondary-btn";
