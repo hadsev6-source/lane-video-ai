@@ -2583,6 +2583,28 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
  <p class="dance-preview-help">Add the words to be sung or spoken. They will be included with your visual prompt when the existing music-video generation request is sent.</p>
  <label for="danceMvVisual">VISUAL PROMPT · REQUIRED</label>
  <textarea id="danceMvVisual" maxlength="1000" placeholder="Describe the artist, location, story, camera movement, atmosphere and visual style..." required></textarea>
+ <div class="field full" style="margin-top:12px">
+  <label>PERFORMER IMAGE · CHOOSE A MODE</label>
+  <div class="checkbox-row" style="align-items:center">
+   <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="radio" name="danceMvImageMode" value="generated" checked style="width:auto"> WITHOUT PHOTO — generate the performer from my visual prompt</label>
+  </div>
+  <div class="checkbox-row" style="align-items:center;margin-top:8px">
+   <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="radio" name="danceMvImageMode" value="upload" style="width:auto"> WITH PHOTO — upload the performer image</label>
+  </div>
+  <div id="danceMvImageUploadWrap" class="hidden" style="margin-top:10px">
+   <label for="danceMvImageFile">UPLOAD PERFORMER PHOTO · JPG / PNG / WEBP</label>
+   <input id="danceMvImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+   <p class="dance-preview-help">For InfiniteTalk, use a clear image with the performer's face visible. The selected image determines the output framing.</p>
+  </div>
+ </div>
+ <div class="field full" style="margin-top:12px">
+  <label for="danceMvGenerator">VIDEO GENERATOR</label>
+  <select id="danceMvGenerator">
+   <option value="infinitetalk" selected>INFINITETALK · PRIMARY</option>
+   <option value="music-video-generator">WAVESPEED MUSIC VIDEO GENERATOR · BACKUP</option>
+  </select>
+  <p class="dance-preview-help">InfiniteTalk is the default. The existing WaveSpeed Music Video Generator remains available as a manual backup.</p>
+ </div>
  <label for="danceMvAudioFile">UPLOAD YOUR MP3 FILE · REQUIRED</label>
  <input id="danceMvAudioFile" type="file" accept=".mp3,audio/mpeg" required>
  <div id="danceMvAudioEditor" class="dance-audio-editor" hidden>
@@ -5259,52 +5281,62 @@ setupDanceMvAudioEditor();
 async function startFullLengthMusicVideoGeneration(){return startDanceMusicVideoGeneration();}
 async function startDanceMusicVideoGeneration(){
  const status=document.getElementById("danceMvStatus"),button=document.getElementById("danceMvGenerateButton"),result=document.getElementById("danceMvResult");
- const title=document.getElementById("danceMvTitle")?.value.trim()||"",lyrics=document.getElementById("danceMvLyrics")?.value.trim()||"",visual=document.getElementById("danceMvVisual")?.value.trim()||"",file=document.getElementById("danceMvAudioFile")?.files?.[0],duration=getDanceMvDuration(),selection=window.danceMvAudioSelection;
+ const title=document.getElementById("danceMvTitle")?.value.trim()||"",lyrics=document.getElementById("danceMvLyrics")?.value.trim()||"",visual=document.getElementById("danceMvVisual")?.value.trim()||"",file=document.getElementById("danceMvAudioFile")?.files?.[0],imageFile=document.getElementById("danceMvImageFile")?.files?.[0],imageMode=document.querySelector('input[name="danceMvImageMode"]:checked')?.value||"generated",generator=document.getElementById("danceMvGenerator")?.value||"infinitetalk",duration=getDanceMvDuration(),selection=window.danceMvAudioSelection;
  if(!currentUser){status.textContent="Please sign in before generating your music video.";return;}
- const missing=[];if(!title)missing.push("video title");if(visual.length<10)missing.push("visual prompt (at least 10 characters)");if(!file)missing.push("MP3 audio file");
+ const missing=[];if(!title)missing.push("video title");if(visual.length<10)missing.push("visual prompt (at least 10 characters)");if(!file)missing.push("MP3 audio file");if(imageMode==="upload"&&!imageFile)missing.push("performer photo");
  if(missing.length){status.textContent="Before generating, please complete: "+missing.join(", ")+". No price quote or generation has been started.";return;}
  if(!danceMvDecodedAudio||!selection){status.textContent="Please wait until the uploaded MP3 waveform has finished loading.";return;}
  if(danceMvDecodedAudio.duration<duration){status.textContent="The uploaded MP3 is shorter than the selected video duration.";return;}
  if(![10,15,20,30,60,120,180,240].includes(duration)){status.textContent="Please choose a supported video duration.";return;}
+ if(imageFile&&(imageFile.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(imageFile.type))){status.textContent="Performer photo must be JPG, PNG or WEBP and under 10 MB.";return;}
  const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
  button.disabled=true;button.textContent="PREPARING SELECTED AUDIO...";result.replaceChildren();
+ let uploadedPath="",uploadedImagePath="";
  try{
   status.textContent="Preparing the exact selected audio segment...";
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
-  const prompt="Video title: "+title+(lyrics?". Lyrics / spoken text to perform: "+lyrics:"")+". Visual direction: "+visual;
-  if(prompt.length<10||prompt.length>2000)throw new Error("The combined title, lyrics and visual description must be 10–2,000 characters. Current length: "+prompt.length+". Please shorten the text.");
+  const prompt="Video title: "+title+(lyrics?". Lyrics / spoken text: "+lyrics:"")+". Visual direction: "+visual;
+  if(prompt.length<10||prompt.length>3000)throw new Error("The combined title, lyrics and visual description must be 10–3,000 characters. Current length: "+prompt.length+". Please shorten the text.");
   const ratio=document.getElementById("danceMvRatio")?.value||"portrait";
-  if(duration<=30){
-   const uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
-   try{
-    const {error:uploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,exactClip,{contentType:"audio/mpeg",upsert:false});
-    if(uploadError)throw new Error("Could not prepare the selected audio: "+uploadError.message);
-    status.textContent="Submitting your selected audio segment for video generation...";
-    const {data,error}=await supabaseClient.functions.invoke("generate-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,ratio}});
-    if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"The music video request could not be started.");
-    status.textContent="Your music video is being generated...";
-    button.textContent="GENERATING VIDEO...";
-    let finished=false;
-    for(let i=0;i<180;i++){
-     await new Promise(resolve=>setTimeout(resolve,10000));
-     const check=await supabaseClient.functions.invoke("generate-music-video",{body:{action:"status",generationId:data.generationId}});
-     const d=check.data;
-     if(check.error||!d||d.error){status.textContent="Video accepted. Rechecking generation status...";continue;}
-     if(d.status==="SUCCEEDED"&&d.output){
-      const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output;video.style.width="100%";video.style.marginTop="12px";
-      const link=document.createElement("a");link.href=d.output;link.target="_blank";link.rel="noopener";link.download="lane-ai-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
-      result.replaceChildren(video,link);status.textContent="Your music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
-     }
-     if(d.status==="FAILED"||d.status==="CANCELLED")throw new Error((d.failure||d.error||"Music video generation failed.")+(d.refunded?" Credits were refunded.":""));
-     status.textContent="Your music video is still processing...";
-    }
-    if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
-   }finally{supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});}
-  }else{
-   await startWaveSpeedVideoFlow({mode:"music",prompt,duration,ratio:ratio==="landscape"?"16:9":"9:16",audioFile:exactClip,status,result,button});
+  if(generator==="music-video-generator"){
+   status.textContent="Starting the backup WaveSpeed Music Video Generator...";
+   await startWaveSpeedVideoFlow({mode:"music",prompt,duration,ratio:ratio==="landscape"?"16:9":"9:16",audioFile:exactClip,images:imageMode==="upload"&&imageFile?[imageFile]:[],status,result,button});
+   return;
   }
+  uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
+  const {error:audioUploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,exactClip,{contentType:"audio/mpeg",upsert:false});
+  if(audioUploadError)throw new Error("Could not prepare the selected MP3: "+audioUploadError.message);
+  if(imageMode==="upload"){
+   uploadedImagePath=currentUser.id+"/.lane_mv_image_"+crypto.randomUUID()+"."+(imageFile.type==="image/jpeg"?"jpg":imageFile.type==="image/png"?"png":"webp");
+   const {error:imageUploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedImagePath,imageFile,{contentType:imageFile.type,upsert:false});
+   if(imageUploadError)throw new Error("Could not upload the performer photo: "+imageUploadError.message);
+  }
+  status.textContent=imageMode==="upload"?"Submitting audio and your performer photo to InfiniteTalk...":"Creating a performer image from your visual prompt, then submitting it with the MP3 to InfiniteTalk...";
+  const {data,error}=await supabaseClient.functions.invoke("generate-infinitetalk-music-video",{body:{promptText:prompt,imagePrompt:visual,duration,songPath:uploadedPath,imagePath:uploadedImagePath,ratio}});
+  if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"InfiniteTalk could not start the video generation.");
+  status.textContent="InfiniteTalk is generating your music video..."+(data.generatedImage?" The performer image was generated automatically.":"");
+  button.textContent="GENERATING WITH INFINITETALK...";
+  let finished=false;
+  for(let i=0;i<180;i++){
+   await new Promise(resolve=>setTimeout(resolve,10000));
+   const check=await supabaseClient.functions.invoke("generate-infinitetalk-music-video",{body:{action:"status",generationId:data.generationId}});
+   const d=check.data;
+   if(check.error||!d||d.error){status.textContent="InfiniteTalk accepted the task. Rechecking its status...";continue;}
+   if(d.status==="SUCCEEDED"&&d.output){
+    const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output;video.style.width="100%";video.style.marginTop="12px";
+    const link=document.createElement("a");link.href=d.output;link.target="_blank";link.rel="noopener";link.download="lane-ai-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
+    result.replaceChildren(video,link);status.textContent="Your InfiniteTalk music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
+   }
+   if(d.status==="FAILED")throw new Error((d.error||"InfiniteTalk generation failed.")+(d.refunded?" Credits were refunded.":""));
+   status.textContent="InfiniteTalk is still processing your video...";
+  }
+  if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
  }catch(error){status.textContent=error.message||"Music video generation failed.";}
- finally{button.disabled=false;if(button.textContent==="PREPARING SELECTED AUDIO...")button.textContent="GENERATE MUSIC VIDEO";}
+ finally{
+  if(uploadedPath)supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});
+  if(uploadedImagePath&&generator!=="infinitetalk")supabaseClient.storage.from("user-songs").remove([uploadedImagePath]).catch(()=>{});
+  button.disabled=false;if(button.textContent==="PREPARING SELECTED AUDIO...")button.textContent="GENERATE MUSIC VIDEO";
+ }
 }
 function openDanceModeFromHome(mode){
  const modal=document.getElementById("danceStudioPreview");
