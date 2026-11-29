@@ -4171,6 +4171,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       row.style.alignItems = "flex-start";
 
       const preview = document.createElement("video");
+      preview.dataset.laneVideoId = String(video.id);
       preview.controls = true;
       preview.playsInline = true;
       preview.setAttribute("playsinline", "");
