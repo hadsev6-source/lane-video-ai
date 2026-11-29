@@ -42,7 +42,7 @@ Deno.serve(async(req:Request)=>{
     const {error:save}=await admin.from("video_generations").update({status:"SUCCEEDED",storage_path:path,output_url:null,error_message:null,updated_at:new Date().toISOString()}).eq("id",id).eq("user_id",user.id);if(save)throw save;
     if(isOwner(user.id)){
      const usd=Number(job.duration||0)*HEYGEN_RATE_480P_REFERENCE;
-     await admin.from("owner_api_costs").upsert({user_id:user.id,service:"music_video_generation",provider:"HeyGen",model:"heygen-video-1/reference-to-video/480p",amount_usd:usd,usd_to_eur:FX,amount_eur:usd*FX,credits_charged:ownerCredits(usd),generation_id:id,duration_seconds:job.duration,metadata:{costSource:"published_rate_estimate",resolution:"480p",mode:"reference_to_video",audioReference:true,officialRateUsdPerSecond:HEYGEN_RATE_480P_REFERENCE}},{onConflict:"user_id,service,generation_id"});
+     await admin.from("owner_api_costs").upsert({user_id:user.id,service:"music_video_generation",provider:"HeyGen",model:"heygen-video-1/reference-to-video/480p",amount_usd:usd,usd_to_eur:FX,amount_eur:usd*FX,credits_charged:ownerCredits(usd),generation_id:id,duration_seconds:job.duration,metadata:{costSource:"configured_rate_estimate",resolution:"480p",mode:"reference_to_video",audioReference:true,configuredRateUsdPerSecond:HEYGEN_RATE_480P_REFERENCE}},{onConflict:"user_id,service,generation_id"});
     }
     const {data:signed}=await admin.storage.from("generated-videos").createSignedUrl(path,3600);
     const audioPath=String(job.prompt||"").match(/"uploadedAudioPath":"([^"]+)"/)?.[1],imagePath=String(job.prompt||"").match(/"uploadedImagePath":"([^"]+)"/)?.[1];
