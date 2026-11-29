@@ -2632,8 +2632,16 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   <audio id="danceMvAudioPreview" preload="metadata"></audio>
  </div>
  <div class="dance-mode-fields">
-  <div><label for="danceMvDuration">VIDEO DURATION</label><select id="danceMvDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="30" disabled>30 seconds · unavailable in HeyGen reference mode</option></select></div>
+  <div><label for="danceMvDuration">VIDEO DURATION</label><select id="danceMvDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds · 768p</option></select></div>
   <div><label for="danceMvRatio">VIDEO FORMAT</label><select id="danceMvRatio"><option value="portrait">9:16 Portrait</option><option value="landscape">16:9 Landscape</option></select></div>
+ </div>
+ <div class="field full" style="margin-top:12px">
+  <label for="danceMvLipSync">PERFORMER MOUTH MOVEMENT</label>
+  <select id="danceMvLipSync">
+   <option value="off" selected>NO LIP-SYNC · music video / dance only</option>
+   <option value="on">LIP-SYNC · performer sings to the song</option>
+  </select>
+  <p class="dance-preview-help">No lip-sync keeps the mouth relaxed while the performer moves to the beat. Lip-sync adds a separate HeyGen facial synchronization pass using the same song.</p>
  </div>
  <div class="dance-preview-help" id="danceMvPrice" aria-live="polite"></div>
  <div class="dance-mode-status" id="danceMvStatus">Add a title, optional lyrics, visual prompt and MP3, then select and preview the exact audio segment.</div>
@@ -5321,7 +5329,7 @@ async function startDanceMusicVideoGeneration(){
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
   const prompt="Video title: "+title+(lyrics?". Lyrics / spoken text: "+lyrics:"")+". Visual direction: "+visual+". Create a cinematic music video guided by the supplied song. Match the visual rhythm, camera movement, scene changes and performance energy to the audio. Do not add subtitles, lyrics, logos or watermarks.";
   if(prompt.length<10||prompt.length>3000)throw new Error("The combined title, lyrics and visual description must be 10–3,000 characters. Current length: "+prompt.length+". Please shorten the text.");
-  const ratio=document.getElementById("danceMvRatio")?.value||"portrait";
+  const ratio=document.getElementById("danceMvRatio")?.value||"portrait",lipSync=document.getElementById("danceMvLipSync")?.value==="on";
   uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
   const {error:audioUploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,exactClip,{contentType:"audio/mpeg",upsert:false});
   if(audioUploadError)throw new Error("Could not prepare the selected MP3: "+audioUploadError.message);
@@ -5331,15 +5339,16 @@ async function startDanceMusicVideoGeneration(){
    if(imageUploadError)throw new Error("Could not upload the performer photo: "+imageUploadError.message);
   }
   status.textContent="Submitting the selected audio"+(uploadedImagePath?" and performer photo":"")+" to HeyGen Video 1...";
-  const {data,error}=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,imagePath:uploadedImagePath,ratio}});
+  const {data,error}=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,imagePath:uploadedImagePath,ratio,lipSync}});
   if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"HeyGen could not start the music video generation.");
-  serverOwnsUploads=true;generationPending=true;status.textContent="HeyGen is generating your music video...";button.textContent="GENERATING WITH HEYGEN...";
+  serverOwnsUploads=true;generationPending=true;status.textContent=lipSync?"HeyGen is generating the video before lip synchronization...":"HeyGen is generating your no-lip-sync music video...";button.textContent="GENERATING WITH HEYGEN...";
   let finished=false;
   for(let i=0;i<180;i++){
    await new Promise(resolve=>setTimeout(resolve,10000));
    const check=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{action:"status",generationId:data.generationId}});
    const d=check.data;
    if(check.error||!d||d.error){status.textContent="HeyGen accepted the task. Rechecking its status...";continue;}
+   if(d.stage==="LIP_SYNC"){status.textContent="Video created. HeyGen is now synchronizing the performer’s lips to the song...";button.textContent="SYNCHRONIZING LIPS...";continue;}
    if(d.status==="SUCCEEDED"&&(d.output||d.videoUrl)){
     const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output||d.videoUrl;video.style.width="100%";video.style.marginTop="12px";
     const link=document.createElement("a");link.href=video.src;link.target="_blank";link.rel="noopener";link.download="lane-ai-heygen-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
