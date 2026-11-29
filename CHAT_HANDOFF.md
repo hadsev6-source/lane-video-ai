@@ -95,3 +95,10 @@ This file is the durable project handoff note for continuing work in a new assis
 - Git commits: frontend provider/duration change `ce28df2262a6bb2f88a97cb48d05fd09649fcd2d`; owner pricing expression cleanup `778e9dd1e9a2971924f9715399d70d5604cc6a15`.
 - Supabase function deployment: `generate-heygen-music-video` version 1, function id `6b065a9c-66b6-4ea3-8164-4375b1f792e1`.
 - No paid generation was submitted as a test. HeyGen's exact raw REST payload field names and account key availability have not yet been live-validated; verify with a single owner-approved test before considering the integration fully live. Existing InfiniteTalk and WaveSpeed functions remain deployed but are no longer selectable or called by the AI Music Video frontend.
+
+
+## AI Music Video owner price display — 2026-11-29
+- User clarified the owner view should show the price in the AI Music Video section as duration + HeyGen cost in cents + equivalent LANE credits, like the prior breakdown.
+- Updated `index.html` function `updateDanceMvPrice()`: owner rows now explicitly show 5/10/15/30 seconds, cents at $0.035/sec, and owner credits using existing owner conversion. Non-owner display continues to use the unchanged customer calculation ($0.03/sec base and existing 1.5 markup).
+- Owner values: 5 sec = 17.5¢ / 22 credits; 10 sec = 35¢ / 45 credits; 15 sec = 52.5¢ / 67 credits; 30 sec = 105¢ / 135 credits.
+- Commit `ab5e73c3051bd5d7947df1f020cc3bb87dbf7012`. Vercel production deployment `dpl_EhHZFAwety1xxyRTbMPQQokLww7Y` was still BUILDING at last check; verify READY before closing.
