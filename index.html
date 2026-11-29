@@ -4800,8 +4800,8 @@ function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
  const owner=isLaneOwnerAccount(),rate=owner ? 0.035 : 0.03,rows=laneBuildPriceRows([5,10,15,30],rate,null,"round");
  const selected=rows.find(r=>r.seconds===d);
+ const euro=usd=>new Intl.NumberFormat("bg-BG",{style:"currency",currency:"EUR"}).format(Number(usd)/1.0957);
  if(owner){
-  const euro=usd=>new Intl.NumberFormat("bg-BG",{style:"currency",currency:"EUR"}).format(Number(usd)/1.0957);
   el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · 480p · ТВОЯТА СЕБЕСТОЙНОСТ</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Продължителност</th><th style="padding:8px;border-bottom:1px solid #5a3b18">Цена в EUR</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE кредити</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+r.seconds+' сек.</td><td style="padding:8px;border-bottom:1px solid #392918">'+euro(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div style="margin-top:9px;padding:9px;border:1px solid #795325;border-radius:7px;color:#ffd18d">Избран вариант: '+d+' сек. · '+euro(selected.usd)+' · '+selected.ownerCredits+' LANE кредита</div><div class="mini-note" style="margin-top:7px">Оценка по $0.035/сек. и курса на ЕЦБ 27.11.2026 г. (1 EUR = 1.0957 USD). Само за собственика.</div>';
  }else{
   lanePriceBreakdown(el,rows,false,"AI MUSIC VIDEO · HEYGEN VIDEO 1 · 480p");
@@ -5293,7 +5293,7 @@ function setupDanceMvAudioEditor(){
   const len=getDanceMvDuration(),d=danceMvDecodedAudio?.duration||0;
   if(d&&d<len){document.getElementById("danceMvStatus").textContent="The uploaded track is shorter than "+len+" seconds. Upload a longer MP3.";return;}
   if(d){const start=Math.min(window.danceMvAudioSelection?.start||0,d-len);window.danceMvAudioSelection={start,end:start+len};updateDanceMvWaveSelection();}
-  const label=document.getElementById("danceMvPrice");if(label)label.textContent="Selected video length: "+(len>=60?(len/60)+" minute(s)":len+" seconds")+". The same-length audio segment will be used.";
+  if(isLaneOwnerAccount()){updateDanceMvPrice();}else{const label=document.getElementById("danceMvPrice");if(label)label.textContent="Selected video length: "+(len>=60?(len/60)+" minute(s)":len+" seconds")+". The same-length audio segment will be used.";}
  });
  document.getElementById("danceMvClipStart")?.addEventListener("input",e=>{const d=danceMvDecodedAudio?.duration||0,len=getDanceMvDuration(),start=Math.max(0,Math.min(Number(e.target.value)||0,d-len));window.danceMvAudioSelection={start,end:start+len};updateDanceMvWaveSelection();});
  document.getElementById("danceMvPreviewSelection")?.addEventListener("click",playDanceMvSelection);
