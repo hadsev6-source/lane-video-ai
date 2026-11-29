@@ -2594,16 +2594,11 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   <div id="danceMvImageUploadWrap" class="hidden" style="margin-top:10px">
    <label for="danceMvImageFile">UPLOAD PERFORMER PHOTO · JPG / PNG / WEBP</label>
    <input id="danceMvImageFile" type="file" accept="image/jpeg,image/png,image/webp">
-   <p class="dance-preview-help">For InfiniteTalk, use a clear image with the performer's face visible. The selected image determines the output framing.</p>
+   <p class="dance-preview-help">The uploaded photo will guide the visual appearance of your HeyGen music video.</p>
   </div>
  </div>
  <div class="field full" style="margin-top:12px">
-  <label for="danceMvGenerator">VIDEO GENERATOR</label>
-  <select id="danceMvGenerator">
-   <option value="infinitetalk" selected>INFINITETALK · PRIMARY</option>
-   <option value="music-video-generator">WAVESPEED MUSIC VIDEO GENERATOR · BACKUP</option>
-  </select>
-  <p class="dance-preview-help">InfiniteTalk is the default. The existing WaveSpeed Music Video Generator remains available as a manual backup.</p>
+  <p class="dance-preview-help">VIDEO GENERATOR · HEYGEN VIDEO 1 · REFERENCE-TO-VIDEO. Your selected MP3 guides the visual rhythm and timing.</p>
  </div>
  <label for="danceMvAudioFile">UPLOAD YOUR MP3 FILE · REQUIRED</label>
  <input id="danceMvAudioFile" type="file" accept=".mp3,audio/mpeg" required>
@@ -2621,7 +2616,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   <audio id="danceMvAudioPreview" preload="metadata"></audio>
  </div>
  <div class="dance-mode-fields">
-  <div><label for="danceMvDuration">VIDEO DURATION</label><select id="danceMvDuration"><optgroup label="SHORT CLIPS"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></optgroup><optgroup label="FULL-LENGTH VIDEO"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="240">4 minutes</option></optgroup></select></div>
+  <div><label for="danceMvDuration">VIDEO DURATION</label><select id="danceMvDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option></select></div>
   <div><label for="danceMvRatio">VIDEO FORMAT</label><select id="danceMvRatio"><option value="portrait">9:16 Portrait</option><option value="landscape">16:9 Landscape</option></select></div>
  </div>
  <div class="dance-preview-help" id="danceMvPrice" aria-live="polite"></div>
@@ -4785,13 +4780,13 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",o
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
- const owner=isLaneOwnerAccount(),rows=laneBuildPriceRows([10,15,20,30,60,120,180,240],.03,null,"round");
- lanePriceBreakdown(el,rows,owner,"ESTIMATED PRICE BY VIDEO LENGTH");
+ const owner=isLaneOwnerAccount(),rate=owner?.035:.03,rows=laneBuildPriceRows([5,10,15,30],rate,null,"round");
+ lanePriceBreakdown(el,rows,owner,"HEYGEN VIDEO 1 · 480p · PRICE BY VIDEO LENGTH");
  const selected=rows.find(r=>r.seconds===d);
  if(selected)el.dataset.selectedPrice=owner?moneySafe(selected.usd)+" / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
 }
 function moneySafe(value){return laneFormatUsd(value);}
-document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),usd=d*.03;laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
+document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),usd=d*(isLaneOwnerAccount()?.035:.03);laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
 updateDanceMvPrice();
 function updateImagePrice(){
  const el=document.getElementById("imageCostPreview");if(!el)return;
@@ -5282,28 +5277,23 @@ setupDanceMvAudioEditor();
 async function startFullLengthMusicVideoGeneration(){return startDanceMusicVideoGeneration();}
 async function startDanceMusicVideoGeneration(){
  const status=document.getElementById("danceMvStatus"),button=document.getElementById("danceMvGenerateButton"),result=document.getElementById("danceMvResult");
- const title=document.getElementById("danceMvTitle")?.value.trim()||"",lyrics=document.getElementById("danceMvLyrics")?.value.trim()||"",visual=document.getElementById("danceMvVisual")?.value.trim()||"",file=document.getElementById("danceMvAudioFile")?.files?.[0],imageFile=document.getElementById("danceMvImageFile")?.files?.[0],imageMode=document.querySelector('input[name="danceMvImageMode"]:checked')?.value||"generated",generator=document.getElementById("danceMvGenerator")?.value||"infinitetalk",duration=getDanceMvDuration(),selection=window.danceMvAudioSelection;
+ const title=document.getElementById("danceMvTitle")?.value.trim()||"",lyrics=document.getElementById("danceMvLyrics")?.value.trim()||"",visual=document.getElementById("danceMvVisual")?.value.trim()||"",file=document.getElementById("danceMvAudioFile")?.files?.[0],imageFile=document.getElementById("danceMvImageFile")?.files?.[0],imageMode=document.querySelector('input[name="danceMvImageMode"]:checked')?.value||"generated",duration=getDanceMvDuration(),selection=window.danceMvAudioSelection;
  if(!currentUser){status.textContent="Please sign in before generating your music video.";return;}
  const missing=[];if(!title)missing.push("video title");if(visual.length<10)missing.push("visual prompt (at least 10 characters)");if(!file)missing.push("MP3 audio file");if(imageMode==="upload"&&!imageFile)missing.push("performer photo");
  if(missing.length){status.textContent="Before generating, please complete: "+missing.join(", ")+". No price quote or generation has been started.";return;}
  if(!danceMvDecodedAudio||!selection){status.textContent="Please wait until the uploaded MP3 waveform has finished loading.";return;}
  if(danceMvDecodedAudio.duration<duration){status.textContent="The uploaded MP3 is shorter than the selected video duration.";return;}
- if(![10,15,20,30,60,120,180,240].includes(duration)){status.textContent="Please choose a supported video duration.";return;}
+ if(![5,10,15,30].includes(duration)){status.textContent="Only 5, 10, 15 or 30 seconds are supported.";return;}
  if(imageFile&&(imageFile.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(imageFile.type))){status.textContent="Performer photo must be JPG, PNG or WEBP and under 10 MB.";return;}
  const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
  button.disabled=true;button.textContent="PREPARING SELECTED AUDIO...";result.replaceChildren();
  let uploadedPath="",uploadedImagePath="",serverOwnsUploads=false;
  try{
-  status.textContent="Preparing the exact selected audio segment...";
+  status.textContent="Preparing the exact selected audio segment for HeyGen...";
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
-  const prompt="Video title: "+title+(lyrics?". Lyrics / spoken text: "+lyrics:"")+". Visual direction: "+visual;
+  const prompt="Video title: "+title+(lyrics?". Lyrics / spoken text: "+lyrics:"")+". Visual direction: "+visual+". Create a cinematic music video guided by the supplied song. Match the visual rhythm, camera movement, scene changes and performance energy to the audio. Do not add subtitles, lyrics, logos or watermarks.";
   if(prompt.length<10||prompt.length>3000)throw new Error("The combined title, lyrics and visual description must be 10–3,000 characters. Current length: "+prompt.length+". Please shorten the text.");
   const ratio=document.getElementById("danceMvRatio")?.value||"portrait";
-  if(generator==="music-video-generator"){
-   status.textContent="Starting the backup WaveSpeed Music Video Generator...";
-   await startWaveSpeedVideoFlow({mode:"music",prompt,duration,ratio:ratio==="landscape"?"16:9":"9:16",audioFile:exactClip,images:imageMode==="upload"&&imageFile?[imageFile]:[],status,result,button});
-   return;
-  }
   uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
   const {error:audioUploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,exactClip,{contentType:"audio/mpeg",upsert:false});
   if(audioUploadError)throw new Error("Could not prepare the selected MP3: "+audioUploadError.message);
@@ -5312,28 +5302,26 @@ async function startDanceMusicVideoGeneration(){
    const {error:imageUploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedImagePath,imageFile,{contentType:imageFile.type,upsert:false});
    if(imageUploadError)throw new Error("Could not upload the performer photo: "+imageUploadError.message);
   }
-  status.textContent=imageMode==="upload"?"Submitting audio and your performer photo to InfiniteTalk...":"Creating a performer image from your visual prompt, then submitting it with the MP3 to InfiniteTalk...";
-  const {data,error}=await supabaseClient.functions.invoke("generate-infinitetalk-music-video",{body:{promptText:prompt,imagePrompt:visual,duration,songPath:uploadedPath,imagePath:uploadedImagePath,ratio}});
-  if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"InfiniteTalk could not start the video generation.");
-  serverOwnsUploads=true;
-  status.textContent="InfiniteTalk is generating your music video..."+(data.generatedImage?" The performer image was generated automatically.":"");
-  button.textContent="GENERATING WITH INFINITETALK...";
+  status.textContent="Submitting the selected audio"+(uploadedImagePath?" and performer photo":"")+" to HeyGen Video 1...";
+  const {data,error}=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,imagePath:uploadedImagePath,ratio}});
+  if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"HeyGen could not start the music video generation.");
+  serverOwnsUploads=true;status.textContent="HeyGen is generating your music video...";button.textContent="GENERATING WITH HEYGEN...";
   let finished=false;
   for(let i=0;i<180;i++){
    await new Promise(resolve=>setTimeout(resolve,10000));
-   const check=await supabaseClient.functions.invoke("generate-infinitetalk-music-video",{body:{action:"status",generationId:data.generationId}});
+   const check=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{action:"status",generationId:data.generationId}});
    const d=check.data;
-   if(check.error||!d||d.error){status.textContent="InfiniteTalk accepted the task. Rechecking its status...";continue;}
-   if(d.status==="SUCCEEDED"&&d.output){
-    const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output;video.style.width="100%";video.style.marginTop="12px";
-    const link=document.createElement("a");link.href=d.output;link.target="_blank";link.rel="noopener";link.download="lane-ai-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
-    result.replaceChildren(video,link);status.textContent="Your InfiniteTalk music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
+   if(check.error||!d||d.error){status.textContent="HeyGen accepted the task. Rechecking its status...";continue;}
+   if(d.status==="SUCCEEDED"&&(d.output||d.videoUrl)){
+    const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output||d.videoUrl;video.style.width="100%";video.style.marginTop="12px";
+    const link=document.createElement("a");link.href=video.src;link.target="_blank";link.rel="noopener";link.download="lane-ai-heygen-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
+    result.replaceChildren(video,link);status.textContent="Your HeyGen music video is ready.";finished=true;if(typeof loadMyFiles==="function")await loadMyFiles();break;
    }
-   if(d.status==="FAILED")throw new Error((d.error||"InfiniteTalk generation failed.")+(d.refunded?" Credits were refunded.":""));
-   status.textContent="InfiniteTalk is still processing your video...";
+   if(d.status==="FAILED")throw new Error((d.error||"HeyGen generation failed.")+(d.refunded?" Credits were refunded.":""));
+   status.textContent="HeyGen is still processing your video...";
   }
   if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
- }catch(error){status.textContent=error.message||"Music video generation failed.";}
+ }catch(error){status.textContent=error.message||"HeyGen music video generation failed.";}
  finally{
   if(!serverOwnsUploads){if(uploadedPath)supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});if(uploadedImagePath)supabaseClient.storage.from("user-songs").remove([uploadedImagePath]).catch(()=>{});}
   button.disabled=false;if(button.textContent==="PREPARING SELECTED AUDIO...")button.textContent="GENERATE MUSIC VIDEO";
