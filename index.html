@@ -5277,6 +5277,7 @@ function setupDanceMvAudioEditor(){
  audio?.addEventListener("timeupdate",()=>{const p=document.getElementById("danceMvWavePlayhead");if(p&&danceMvDecodedAudio?.duration)p.style.left=(audio.currentTime/danceMvDecodedAudio.duration*100)+"%";});
  window.addEventListener("resize",drawDanceMvWaveform);
 }
+document.querySelectorAll('input[name="danceMvImageMode"]').forEach(el=>el.addEventListener("change",()=>{const wrap=document.getElementById("danceMvImageUploadWrap");if(wrap)wrap.classList.toggle("hidden",document.querySelector('input[name="danceMvImageMode"]:checked')?.value!=="upload");}));
 setupDanceMvAudioEditor();
 async function startFullLengthMusicVideoGeneration(){return startDanceMusicVideoGeneration();}
 async function startDanceMusicVideoGeneration(){
