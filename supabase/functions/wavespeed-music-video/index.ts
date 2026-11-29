@@ -23,9 +23,9 @@ Deno.serve(async(req)=>{
   const action=String(body.action||"quote");
   if(action==="quote"){
    const duration=Number(body.duration),mode=String(body.mode||"music"),prompt=String(body.prompt||"").trim();
-   if(![10,15,30,60,120,180,240].includes(duration))return out({error:"Choose 10, 15 or 30 seconds, or 1–4 minutes."},400);
+   if(![10,15,20,30,60,120,180,240].includes(duration))return out({error:"Choose 10, 15 or 30 seconds, or 1–4 minutes."},400);
    if(prompt.length<10||prompt.length>3000)return out({error:"Please provide a description from 10 to 3,000 characters."},400);
-   if(!["music","dance-to-music","choreography"].includes(mode))return out({error:"Unsupported long-video mode."},400);
+   if(!["music","music-prompt","dance-to-music","choreography"].includes(mode))return out({error:"Unsupported long-video mode."},400);
    const jobId=crypto.randomUUID(),assets:string[]=[];let audioPath="",audioBucket="",audioUrl="";
    const promptOnly=mode==="music-prompt";
    if(promptOnly){
