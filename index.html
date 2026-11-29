@@ -2179,9 +2179,9 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
         <div class="video-builder-note" id="videoPromptCounter" aria-live="polite">0 prompt characters / 1,000 total</div>
       </div>
       <div class="video-builder-field">
-        <label class="video-builder-label" for="videoTimedLyrics">LYRICS / SPOKEN WORD BY TIMESTAMP (OPTIONAL)</label>
-        <textarea id="videoTimedLyrics" maxlength="1000" rows="4" placeholder="0–5 sec: [exact words sung or spoken] — [facial expression / gesture]\n5–10 sec: [exact words] — [what should happen on screen]\n10–15 sec: [exact words] — [next visual reaction]"></textarea>
-        <div class="video-builder-note">Add the exact words and matching visual action for each time range. This text is sent together with your video description to the existing WaveSpeed model.</div>
+        <label class="video-builder-label" for="videoTimedLyrics">LYRICS / SPOKEN TEXT (OPTIONAL)</label>
+        <textarea id="videoTimedLyrics" maxlength="1000" rows="4" placeholder="Paste the lyrics or spoken words here..."></textarea>
+        <div class="video-builder-note">Paste the exact lyrics or dialogue. The text is sent together with your video description to the existing WaveSpeed model.</div>
       </div>
       <div class="video-builder-fields">
         <div class="video-builder-field">
@@ -3006,7 +3006,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     const motion = document.getElementById("videoMotion")?.value || "";
     const avoid = includeAvoid ? (document.getElementById("videoNegativePrompt")?.value.trim() || "") : "";
     const timedLyrics = document.getElementById("videoTimedLyrics")?.value.trim() || "";
-    const timedLyricsBlock = timedLyrics ? "Timed lyrics and visual actions (follow these timestamps): " + timedLyrics : "";
+    const timedLyricsBlock = timedLyrics ? "Lyrics or spoken text: " + timedLyrics : "";
     const additions = [
       timedLyricsBlock,
       "Style: " + style,
@@ -3038,10 +3038,10 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     if (!counter) return;
     const total = prompt.combined.length;
     const base = prompt.prompt.length;
-    counter.textContent = base + " description + timed lyrics + settings = " + total + " / 1,000 total";
+    counter.textContent = base + " description + lyrics text + settings = " + total + " / 1,000 total";
     counter.style.color = total >= 950 ? "#ffb36b" : "#aaa195";
     if (prompt.timedLyricsOverflow) {
-      counter.textContent += " · timed lyrics do not fit — shorten the description or timeline";
+      counter.textContent += " · lyrics text does not fit — shorten the description or lyrics";
       counter.style.color = "#ff7078";
     } else if (base > 1000) {
       counter.textContent = base + " description characters — shorten to 1,000";
