@@ -23,27 +23,21 @@ Deno.serve(async(req)=>{
   const action=String(body.action||"quote");
   if(action==="quote"){
    const duration=Number(body.duration),mode=String(body.mode||"music"),prompt=String(body.prompt||"").trim();
-   if(![10,15,20,30,60,120,180,240].includes(duration))return out({error:"Choose 10, 15 or 30 seconds, or 1–4 minutes."},400);
+   if(![10,15,30,60,120,180,240].includes(duration))return out({error:"Choose 10, 15 or 30 seconds, or 1–4 minutes."},400);
    if(prompt.length<10||prompt.length>3000)return out({error:"Please provide a description from 10 to 3,000 characters."},400);
-   if(!["music","music-prompt","dance-to-music","choreography"].includes(mode))return out({error:"Unsupported long-video mode."},400);
-   const jobId=crypto.randomUUID(),assets:string[]=[];let audioPath="",audioBucket="",audioUrl="";
-   const promptOnly=mode==="music-prompt";
-   if(promptOnly){
-    if(duration>30)return out({error:"Prompt-only WaveSpeed videos support up to 30 seconds. Enable the audio reference for longer videos."},400);
+   if(!["music","dance-to-music","choreography"].includes(mode))return out({error:"Unsupported long-video mode."},400);
+   const jobId=crypto.randomUUID(),assets:string[]=[];let audioPath="",audioBucket="";
+   const uploaded=form?.get("musicFile");
+   if(uploaded instanceof File&&uploaded.size){
+    if(uploaded.size>128*1024*1024||!(/\.(mp3|wav|aac|m4a)$/i.test(uploaded.name)||["audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/aac","audio/mp4","audio/x-m4a"].includes(uploaded.type)))return out({error:"Upload a valid MP3, WAV, AAC or M4A audio file under 128 MB."},400);
+    audioBucket="dance-studio-references";audioPath=user.id+"/wavespeed-mv/"+jobId+"-audio.mp3";
+    const {error}=await admin.storage.from(audioBucket).upload(audioPath,await uploaded.arrayBuffer(),{contentType:uploaded.type||"audio/mpeg",upsert:false});if(error)throw error;assets.push(audioPath);
    }else{
-    const uploaded=form?.get("musicFile");
-    if(uploaded instanceof File&&uploaded.size){
-     if(uploaded.size>128*1024*1024||!(/\.(mp3|wav|aac|m4a)$/i.test(uploaded.name)||["audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/aac","audio/mp4","audio/x-m4a"].includes(uploaded.type)))return out({error:"Upload a valid MP3, WAV, AAC or M4A audio file under 128 MB."},400);
-     audioBucket="dance-studio-references";audioPath=user.id+"/wavespeed-mv/"+jobId+"-audio.mp3";
-     const {error}=await admin.storage.from(audioBucket).upload(audioPath,await uploaded.arrayBuffer(),{contentType:uploaded.type||"audio/mpeg",upsert:false});if(error)throw error;assets.push(audioPath);
-    }else{
-     audioBucket="user-songs";audioPath=String(body.songPath||"");
-     if(!audioPath.startsWith(user.id+"/")||audioPath.includes("..")||! /\.(mp3|wav|aac|m4a)$/i.test(audioPath))return out({error:"Choose a valid saved song."},400);
-    }
-    const {data:audioSigned,error:audioErr}=await admin.storage.from(audioBucket).createSignedUrl(audioPath,86400);
-    if(audioErr||!audioSigned?.signedUrl)throw new Error("Could not prepare the audio securely.");
-    audioUrl=audioSigned.signedUrl;
+    audioBucket="user-songs";audioPath=String(body.songPath||"");
+    if(!audioPath.startsWith(user.id+"/")||audioPath.includes("..")||! /\.(mp3|wav|aac|m4a)$/i.test(audioPath))return out({error:"Choose a valid saved song."},400);
    }
+   const {data:audioSigned,error:audioErr}=await admin.storage.from(audioBucket).createSignedUrl(audioPath,86400);
+   if(audioErr||!audioSigned?.signedUrl)throw new Error("Could not prepare the audio securely.");
    const imageUrls:string[]=[];
    if(form){const imgs=[...form.getAll("referenceImage"),...form.getAll("referenceImage0"),...form.getAll("referenceImage1"),...form.getAll("referenceImage2")].filter(x=>x instanceof File&&x.size) as File[];
     if(imgs.length>3)return out({error:"Upload no more than three reference images."},400);
@@ -53,8 +47,8 @@ Deno.serve(async(req)=>{
      const {data:img,error:ie}=await admin.storage.from("dance-studio-references").createSignedUrl(path,86400);if(ie||!img?.signedUrl)throw new Error("Could not prepare a reference image.");imageUrls.push(img.signedUrl);
     }
    }
-   const owner=isOwner(user.id),rate=promptOnly?0.045:RATE_480,providerUsd=duration*rate,credits=owner?ownerCredits(providerUsd):Math.ceil(providerUsd*USD_EUR*CREDITS_PER_EUR*MARKUP);
-   const stored={audioPath,audioBucket,assets,providerUsd,mode,promptOnly,ratio:body.ratio==="9:16"?"9:16":"16:9",resolution:"480p",prompt,audioUrl,imageUrls};
+   const owner=isOwner(user.id),providerUsd=duration*RATE_480,credits=owner?ownerCredits(providerUsd):customerCredits(duration);
+   const stored={audioPath,audioBucket,assets,providerUsd,mode,ratio:body.ratio==="9:16"?"9:16":"16:9",resolution:"480p",prompt,audioUrl:audioSigned.signedUrl,imageUrls};
    const {data:job,error:insertError}=await admin.from("video_generations").insert({id:jobId,user_id:user.id,provider_task_id:"wavespeed-mv-quote:"+jobId,prompt:JSON.stringify(stored),model:"wavespeed_music_video",duration,status:"QUOTED",credits_charged:credits}).select("id").single();
    if(insertError||!job)throw new Error("Could not save your WaveSpeed price quote.");
    return out({success:true,generationId:jobId,duration,credits,owner,resolution:"480p",...(owner?{providerCostUsd:providerUsd}:{})});
@@ -68,14 +62,14 @@ Deno.serve(async(req)=>{
    const credits=Number(job.credits_charged||0);
    {const {data:debited,error:de}=await admin.rpc("debit_video_credits",{p_job_id:id});if(de||debited!==true)return out({error:"Not enough LANE credits.",requiredCredits:credits},402);}
    await admin.from("video_generations").update({status:"SUBMITTING",updated_at:new Date().toISOString()}).eq("id",id).eq("status","QUOTED");
-   const payload:any=stored.promptOnly?{prompt:stored.prompt,aspect_ratio:stored.ratio,resolution:stored.resolution,duration:Number(job.duration),enable_prompt_expansion:false,generate_audio:false}:{audio:stored.audioUrl,prompt:stored.prompt,aspect_ratio:stored.ratio,resolution:stored.resolution};if(!stored.promptOnly&&stored.imageUrls?.length)payload.images=stored.imageUrls;
-   let response:Response;try{response=await fetch(BASE+(stored.promptOnly?"/alibaba/wan-3.0/text-to-video":"/wavespeed-ai/music-video-generator"),{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(payload)});}
+   const payload:any={audio:stored.audioUrl,prompt:stored.prompt,aspect_ratio:stored.ratio,resolution:stored.resolution};if(stored.imageUrls?.length)payload.images=stored.imageUrls;
+   let response:Response;try{response=await fetch(BASE+"/wavespeed-ai/music-video-generator",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(payload)});}
    catch(e){await admin.from("video_generations").update({status:"SUBMISSION_UNKNOWN",error_message:"WaveSpeed submission outcome unknown. Check provider history before retrying."}).eq("id",id);return out({error:"WaveSpeed connection outcome is unknown. Do not submit again; contact support with generation ID "+id,generationId:id},502);}
    const raw=await response.text();let env:any={};try{env=JSON.parse(raw)}catch{env={message:raw}}const task=env.data||env,pid=task.id;
    if(!response.ok||!pid){const msg=String(task.error||env.message||env.error||"WaveSpeed rejected the request.").slice(0,1200);let refunded=false;{const {data}=await admin.rpc("refund_video_credits",{p_job_id:id});refunded=data===true;}
     await admin.from("video_generations").update({status:"FAILED",error_message:msg,refunded,updated_at:new Date().toISOString()}).eq("id",id);return out({error:"WaveSpeed: "+msg,refunded},502);}
    await admin.from("video_generations").update({provider_task_id:pid,status:String(task.status||"PROCESSING").toUpperCase(),updated_at:new Date().toISOString()}).eq("id",id);
-   if(isOwner(user.id))await admin.from("owner_api_costs").insert({user_id:user.id,service:stored.promptOnly?"prompt_only_music_video":"long_music_video",provider:"WaveSpeed",model:stored.promptOnly?"alibaba/wan-3.0/text-to-video":"music-video-generator",amount_usd:stored.providerUsd,usd_to_eur:USD_EUR,amount_eur:stored.providerUsd*USD_EUR,credits_charged:credits,generation_id:id,duration_seconds:job.duration,metadata:{publishedRateUsdPerSecond:RATE_480,laneMarkupPercent:0,costSource:"published_rate_estimate"}});
+   if(isOwner(user.id))await admin.from("owner_api_costs").insert({user_id:user.id,service:"long_music_video",provider:"WaveSpeed",model:"music-video-generator",amount_usd:stored.providerUsd,usd_to_eur:USD_EUR,amount_eur:stored.providerUsd*USD_EUR,credits_charged:credits,generation_id:id,duration_seconds:job.duration,metadata:{publishedRateUsdPerSecond:RATE_480,laneMarkupPercent:0,costSource:"published_rate_estimate"}});
    return out({success:true,generationId:id,taskId:pid,creditsUsed:credits,status:"PROCESSING"});
   }
   if(action==="status"){
