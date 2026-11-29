@@ -4780,13 +4780,13 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",o
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
- const owner=isLaneOwnerAccount(),rate=owner?.035:.03,rows=laneBuildPriceRows([5,10,15,30],rate,null,"round");
+ const owner=isLaneOwnerAccount(),rate=owner ? 0.035 : 0.03,rows=laneBuildPriceRows([5,10,15,30],rate,null,"round");
  lanePriceBreakdown(el,rows,owner,"HEYGEN VIDEO 1 · 480p · PRICE BY VIDEO LENGTH");
  const selected=rows.find(r=>r.seconds===d);
  if(selected)el.dataset.selectedPrice=owner?moneySafe(selected.usd)+" / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
 }
 function moneySafe(value){return laneFormatUsd(value);}
-document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),usd=d*(isLaneOwnerAccount()?.035:.03);laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
+document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),usd=d*(isLaneOwnerAccount() ? 0.035 : 0.03);laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
 updateDanceMvPrice();
 function updateImagePrice(){
  const el=document.getElementById("imageCostPreview");if(!el)return;
