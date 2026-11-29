@@ -3851,28 +3851,40 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   }
 
   async function openVideoForPhoneSave(video) {
+    const player = document.querySelector('[data-lane-video-id="' + String(video.id) + '"]');
+    if (player) {
+      player.scrollIntoView({ behavior: "smooth", block: "center" });
+      try { await player.play(); } catch (_) {}
+      return;
+    }
+    // The library preview is the playback surface; do not navigate to a
+    // signed Storage URL, which some mobile browsers interpret as a download.
+    showFileMessage("Use the video preview above to play your video.");
+  }
+
+  async function saveVideoToPhone(video) {
     if (!currentUser) {
       alert("Please sign in first.");
       return;
     }
-    // Open a browsing context synchronously from the tap so mobile popup
-    // blockers do not swallow the user gesture while the signed URL is fetched.
-    const tab = window.open("about:blank", "_blank");
-    showFileMessage("Opening your video. Use the phone's video menu to save it.");
+    showFileMessage("Preparing video for your phone...");
     try {
       const url = await getVideoDownloadUrl(video);
-      if (tab && !tab.closed) {
-        try { tab.opener = null; } catch (_) {}
-        tab.location.replace(url);
-      } else {
-        // If popups are blocked, keep the same gesture flow and open the
-        // authenticated signed video in the current tab rather than forcing a download.
-        window.location.href = url;
+      const response = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+      if (!response.ok) throw new Error("Could not retrieve video (HTTP " + response.status + ").");
+      const blob = await response.blob();
+      if (!blob.size) throw new Error("The video file is empty.");
+      const file = new File([blob], "lane-video-" + String(video.id || Date.now()).slice(0, 12) + ".mp4", { type: blob.type || "video/mp4" });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "LANE AI video" });
+        showFileMessage("Phone share menu opened. Choose Save Video or Save to Files.");
+        return;
       }
+      await downloadUrlToDevice(url, file.name, "video/mp4", "Video download started. Check your phone's Downloads or Files.");
     } catch (error) {
-      if (tab && !tab.closed) tab.close();
-      console.error("Could not open video for phone saving:", error);
-      showFileMessage("Could not open video: " + (error?.message || String(error)), true);
+      if (error && error.name === "AbortError") return;
+      console.error("Could not save video to phone:", error);
+      showFileMessage("Could not save video: " + (error?.message || String(error)), true);
     }
   }
 
@@ -4242,7 +4254,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       const phoneButton = document.createElement("button");
       phoneButton.className = "primary-btn";
       phoneButton.textContent = "SAVE TO PHONE";
-      phoneButton.onclick = () => downloadGeneratedVideo(video, true);
+      phoneButton.onclick = () => saveVideoToPhone(video);
 
       const deleteButton = document.createElement("button");
       deleteButton.className = "danger-btn";
