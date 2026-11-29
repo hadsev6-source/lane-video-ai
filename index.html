@@ -5292,7 +5292,7 @@ async function startDanceMusicVideoGeneration(){
  if(imageFile&&(imageFile.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(imageFile.type))){status.textContent="Performer photo must be JPG, PNG or WEBP and under 10 MB.";return;}
  const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
  button.disabled=true;button.textContent="PREPARING SELECTED AUDIO...";result.replaceChildren();
- let uploadedPath="",uploadedImagePath="";
+ let uploadedPath="",uploadedImagePath="",serverOwnsUploads=false;
  try{
   status.textContent="Preparing the exact selected audio segment...";
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
@@ -5315,6 +5315,7 @@ async function startDanceMusicVideoGeneration(){
   status.textContent=imageMode==="upload"?"Submitting audio and your performer photo to InfiniteTalk...":"Creating a performer image from your visual prompt, then submitting it with the MP3 to InfiniteTalk...";
   const {data,error}=await supabaseClient.functions.invoke("generate-infinitetalk-music-video",{body:{promptText:prompt,imagePrompt:visual,duration,songPath:uploadedPath,imagePath:uploadedImagePath,ratio}});
   if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"InfiniteTalk could not start the video generation.");
+  serverOwnsUploads=true;
   status.textContent="InfiniteTalk is generating your music video..."+(data.generatedImage?" The performer image was generated automatically.":"");
   button.textContent="GENERATING WITH INFINITETALK...";
   let finished=false;
@@ -5334,8 +5335,7 @@ async function startDanceMusicVideoGeneration(){
   if(!finished)status.textContent="The video is still processing. Check My Files before starting another request. Task: "+data.taskId;
  }catch(error){status.textContent=error.message||"Music video generation failed.";}
  finally{
-  if(uploadedPath)supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});
-  if(uploadedImagePath&&generator!=="infinitetalk")supabaseClient.storage.from("user-songs").remove([uploadedImagePath]).catch(()=>{});
+  if(!serverOwnsUploads){if(uploadedPath)supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});if(uploadedImagePath)supabaseClient.storage.from("user-songs").remove([uploadedImagePath]).catch(()=>{});}
   button.disabled=false;if(button.textContent==="PREPARING SELECTED AUDIO...")button.textContent="GENERATE MUSIC VIDEO";
  }
 }
