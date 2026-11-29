@@ -26,18 +26,24 @@ Deno.serve(async(req)=>{
    if(![10,15,30,60,120,180,240].includes(duration))return out({error:"Choose 10, 15 or 30 seconds, or 1–4 minutes."},400);
    if(prompt.length<10||prompt.length>3000)return out({error:"Please provide a description from 10 to 3,000 characters."},400);
    if(!["music","dance-to-music","choreography"].includes(mode))return out({error:"Unsupported long-video mode."},400);
-   const jobId=crypto.randomUUID(),assets:string[]=[];let audioPath="",audioBucket="";
-   const uploaded=form?.get("musicFile");
-   if(uploaded instanceof File&&uploaded.size){
-    if(uploaded.size>128*1024*1024||!(/\.(mp3|wav|aac|m4a)$/i.test(uploaded.name)||["audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/aac","audio/mp4","audio/x-m4a"].includes(uploaded.type)))return out({error:"Upload a valid MP3, WAV, AAC or M4A audio file under 128 MB."},400);
-    audioBucket="dance-studio-references";audioPath=user.id+"/wavespeed-mv/"+jobId+"-audio.mp3";
-    const {error}=await admin.storage.from(audioBucket).upload(audioPath,await uploaded.arrayBuffer(),{contentType:uploaded.type||"audio/mpeg",upsert:false});if(error)throw error;assets.push(audioPath);
+   const jobId=crypto.randomUUID(),assets:string[]=[];let audioPath="",audioBucket="",audioUrl="";
+   const promptOnly=mode==="music-prompt";
+   if(promptOnly){
+    if(duration>30)return out({error:"Prompt-only WaveSpeed videos support up to 30 seconds. Enable the audio reference for longer videos."},400);
    }else{
-    audioBucket="user-songs";audioPath=String(body.songPath||"");
-    if(!audioPath.startsWith(user.id+"/")||audioPath.includes("..")||! /\.(mp3|wav|aac|m4a)$/i.test(audioPath))return out({error:"Choose a valid saved song."},400);
+    const uploaded=form?.get("musicFile");
+    if(uploaded instanceof File&&uploaded.size){
+     if(uploaded.size>128*1024*1024||!(/\.(mp3|wav|aac|m4a)$/i.test(uploaded.name)||["audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/aac","audio/mp4","audio/x-m4a"].includes(uploaded.type)))return out({error:"Upload a valid MP3, WAV, AAC or M4A audio file under 128 MB."},400);
+     audioBucket="dance-studio-references";audioPath=user.id+"/wavespeed-mv/"+jobId+"-audio.mp3";
+     const {error}=await admin.storage.from(audioBucket).upload(audioPath,await uploaded.arrayBuffer(),{contentType:uploaded.type||"audio/mpeg",upsert:false});if(error)throw error;assets.push(audioPath);
+    }else{
+     audioBucket="user-songs";audioPath=String(body.songPath||"");
+     if(!audioPath.startsWith(user.id+"/")||audioPath.includes("..")||! /\.(mp3|wav|aac|m4a)$/i.test(audioPath))return out({error:"Choose a valid saved song."},400);
+    }
+    const {data:audioSigned,error:audioErr}=await admin.storage.from(audioBucket).createSignedUrl(audioPath,86400);
+    if(audioErr||!audioSigned?.signedUrl)throw new Error("Could not prepare the audio securely.");
+    audioUrl=audioSigned.signedUrl;
    }
-   const {data:audioSigned,error:audioErr}=await admin.storage.from(audioBucket).createSignedUrl(audioPath,86400);
-   if(audioErr||!audioSigned?.signedUrl)throw new Error("Could not prepare the audio securely.");
    const imageUrls:string[]=[];
    if(form){const imgs=[...form.getAll("referenceImage"),...form.getAll("referenceImage0"),...form.getAll("referenceImage1"),...form.getAll("referenceImage2")].filter(x=>x instanceof File&&x.size) as File[];
     if(imgs.length>3)return out({error:"Upload no more than three reference images."},400);
@@ -47,8 +53,8 @@ Deno.serve(async(req)=>{
      const {data:img,error:ie}=await admin.storage.from("dance-studio-references").createSignedUrl(path,86400);if(ie||!img?.signedUrl)throw new Error("Could not prepare a reference image.");imageUrls.push(img.signedUrl);
     }
    }
-   const owner=isOwner(user.id),providerUsd=duration*RATE_480,credits=owner?ownerCredits(providerUsd):customerCredits(duration);
-   const stored={audioPath,audioBucket,assets,providerUsd,mode,ratio:body.ratio==="9:16"?"9:16":"16:9",resolution:"480p",prompt,audioUrl:audioSigned.signedUrl,imageUrls};
+   const owner=isOwner(user.id),rate=promptOnly?0.045:RATE_480,providerUsd=duration*rate,credits=owner?ownerCredits(providerUsd):Math.ceil(providerUsd*USD_EUR*CREDITS_PER_EUR*MARKUP);
+   const stored={audioPath,audioBucket,assets,providerUsd,mode,promptOnly,ratio:body.ratio==="9:16"?"9:16":"16:9",resolution:"480p",prompt,audioUrl,imageUrls};
    const {data:job,error:insertError}=await admin.from("video_generations").insert({id:jobId,user_id:user.id,provider_task_id:"wavespeed-mv-quote:"+jobId,prompt:JSON.stringify(stored),model:"wavespeed_music_video",duration,status:"QUOTED",credits_charged:credits}).select("id").single();
    if(insertError||!job)throw new Error("Could not save your WaveSpeed price quote.");
    return out({success:true,generationId:jobId,duration,credits,owner,resolution:"480p",...(owner?{providerCostUsd:providerUsd}:{})});
@@ -69,7 +75,7 @@ Deno.serve(async(req)=>{
    if(!response.ok||!pid){const msg=String(task.error||env.message||env.error||"WaveSpeed rejected the request.").slice(0,1200);let refunded=false;{const {data}=await admin.rpc("refund_video_credits",{p_job_id:id});refunded=data===true;}
     await admin.from("video_generations").update({status:"FAILED",error_message:msg,refunded,updated_at:new Date().toISOString()}).eq("id",id);return out({error:"WaveSpeed: "+msg,refunded},502);}
    await admin.from("video_generations").update({provider_task_id:pid,status:String(task.status||"PROCESSING").toUpperCase(),updated_at:new Date().toISOString()}).eq("id",id);
-   if(isOwner(user.id))await admin.from("owner_api_costs").insert({user_id:user.id,service:"long_music_video",provider:"WaveSpeed",model:"music-video-generator",amount_usd:stored.providerUsd,usd_to_eur:USD_EUR,amount_eur:stored.providerUsd*USD_EUR,credits_charged:credits,generation_id:id,duration_seconds:job.duration,metadata:{publishedRateUsdPerSecond:RATE_480,laneMarkupPercent:0,costSource:"published_rate_estimate"}});
+   if(isOwner(user.id))await admin.from("owner_api_costs").insert({user_id:user.id,service:stored.promptOnly?"prompt_only_music_video":"long_music_video",provider:"WaveSpeed",model:stored.promptOnly?"alibaba/wan-3.0/text-to-video":"music-video-generator",amount_usd:stored.providerUsd,usd_to_eur:USD_EUR,amount_eur:stored.providerUsd*USD_EUR,credits_charged:credits,generation_id:id,duration_seconds:job.duration,metadata:{publishedRateUsdPerSecond:RATE_480,laneMarkupPercent:0,costSource:"published_rate_estimate"}});
    return out({success:true,generationId:id,taskId:pid,creditsUsed:credits,status:"PROCESSING"});
   }
   if(action==="status"){
