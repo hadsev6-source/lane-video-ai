@@ -1846,13 +1846,18 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 <div id="laneOwnerProfilePricing" class="lane-owner-profile-pricing" style="display:none;margin-top:18px;padding:16px;border:1px solid #8a5722;border-radius:12px;background:#17110a">
   <h3 style="margin:0 0 6px;color:#ffad52">AI MUSIC VIDEO · OWNER COSTS</h3>
   <p class="mini-note" style="margin:0 0 12px">HeyGen Video 1 · Reference-to-Video · 480p · estimated provider cost</p>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-    <div style="padding:10px;border:1px solid #60401e;border-radius:8px"><strong>5 seconds</strong><div style="margin-top:4px">17.5¢ · 22 LANE credits</div></div>
-    <div style="padding:10px;border:1px solid #60401e;border-radius:8px"><strong>10 seconds</strong><div style="margin-top:4px">35¢ · 45 LANE credits</div></div>
-    <div style="padding:10px;border:1px solid #60401e;border-radius:8px"><strong>15 seconds</strong><div style="margin-top:4px">52.5¢ · 67 LANE credits</div></div>
-    <div style="padding:10px;border:1px solid #60401e;border-radius:8px"><strong>30 seconds</strong><div style="margin-top:4px">105¢ · 135 LANE credits</div></div>
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;min-width:320px;text-align:left">
+      <thead><tr style="color:#ffcf91"><th style="padding:9px;border-bottom:1px solid #60401e">Продължителност</th><th style="padding:9px;border-bottom:1px solid #60401e">Цена в EUR</th><th style="padding:9px;border-bottom:1px solid #60401e">LANE кредити</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">5 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">€0.16</td><td style="padding:9px;border-bottom:1px solid #392918">22</td></tr>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">10 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">€0.32</td><td style="padding:9px;border-bottom:1px solid #392918">45</td></tr>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">15 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">€0.48</td><td style="padding:9px;border-bottom:1px solid #392918">67</td></tr>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">30 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">€0.96</td><td style="padding:9px;border-bottom:1px solid #392918">135</td></tr>
+      </tbody>
+    </table>
   </div>
-  <p class="mini-note" style="margin:10px 0 0">Estimated at 3.5¢ per second. LANE credits are the internal-cost equivalent only; this does not deduct credits or change customer pricing.</p>
+  <p class="mini-note" style="margin:10px 0 0">Ориентировъчна себестойност за твоя профил: $0.035/сек., показана в евро по курса на ЕЦБ за 27.11.2026 г. (1 EUR = 1.0957 USD). Само за собственика; клиентските цени и кредити не се променят.</p>
 </div>
 </div>
 </div>
@@ -4794,17 +4799,22 @@ function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
  const owner=isLaneOwnerAccount(),rate=owner ? 0.035 : 0.03,rows=laneBuildPriceRows([5,10,15,30],rate,null,"round");
+ const selected=rows.find(r=>r.seconds===d);
  if(owner){
-  const cents=usd=>{const n=Number((usd*100).toFixed(1));return (Number.isInteger(n)?n.toFixed(0):n.toFixed(1))+"¢";};
-  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · 480p · ТВОЯ СЕБЕСТОЙНОСТ</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px">'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #5a3b18;padding:5px 0"><span>'+laneDurationLabel(r.seconds)+'</span><strong style="text-align:right">'+cents(r.usd)+' · '+r.ownerCredits.toLocaleString()+' кредита</strong></div>').join('')+'</div><div class="mini-note" style="margin-top:7px">Ориентировъчна цена на HeyGen: 3.5¢/секунда · LANE кредити са еквивалентът по вътрешния курс.</div>';
+  const euro=usd=>new Intl.NumberFormat("bg-BG",{style:"currency",currency:"EUR"}).format(Number(usd)/1.0957);
+  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · 480p · ТВОЯТА СЕБЕСТОЙНОСТ</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Продължителност</th><th style="padding:8px;border-bottom:1px solid #5a3b18">Цена в EUR</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE кредити</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+r.seconds+' сек.</td><td style="padding:8px;border-bottom:1px solid #392918">'+euro(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div style="margin-top:9px;padding:9px;border:1px solid #795325;border-radius:7px;color:#ffd18d">Избран вариант: '+d+' сек. · '+euro(selected.usd)+' · '+selected.ownerCredits+' LANE кредита</div><div class="mini-note" style="margin-top:7px">Оценка по $0.035/сек. и курса на ЕЦБ 27.11.2026 г. (1 EUR = 1.0957 USD). Само за собственика.</div>';
  }else{
   lanePriceBreakdown(el,rows,false,"AI MUSIC VIDEO · HEYGEN VIDEO 1 · 480p");
  }
- const selected=rows.find(r=>r.seconds===d);
- if(selected)el.dataset.selectedPrice=owner?(selected.usd*100).toFixed(1)+" cents / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
+ if(selected)el.dataset.selectedPrice=owner?euro(selected.usd)+" / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
 }
 function moneySafe(value){return laneFormatUsd(value);}
-document.getElementById("danceMvDuration")?.addEventListener("change",()=>{updateDanceMvPrice();const d=Number(document.getElementById("danceMvDuration").value),usd=d*(isLaneOwnerAccount() ? 0.035 : 0.03);laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");});
+document.getElementById("danceMvDuration")?.addEventListener("change",()=>{
+ updateDanceMvPrice();
+ if(isLaneOwnerAccount())return;
+ const d=Number(document.getElementById("danceMvDuration").value),usd=d*0.03;
+ laneShowSelectedPrice(d,usd,"AI MUSIC VIDEO STUDIO","round");
+});
 updateDanceMvPrice();
 function updateImagePrice(){
  const el=document.getElementById("imageCostPreview");if(!el)return;
