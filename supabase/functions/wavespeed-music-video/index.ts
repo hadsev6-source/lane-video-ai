@@ -68,8 +68,8 @@ Deno.serve(async(req)=>{
    const credits=Number(job.credits_charged||0);
    {const {data:debited,error:de}=await admin.rpc("debit_video_credits",{p_job_id:id});if(de||debited!==true)return out({error:"Not enough LANE credits.",requiredCredits:credits},402);}
    await admin.from("video_generations").update({status:"SUBMITTING",updated_at:new Date().toISOString()}).eq("id",id).eq("status","QUOTED");
-   const payload:any={audio:stored.audioUrl,prompt:stored.prompt,aspect_ratio:stored.ratio,resolution:stored.resolution};if(stored.imageUrls?.length)payload.images=stored.imageUrls;
-   let response:Response;try{response=await fetch(BASE+"/wavespeed-ai/music-video-generator",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(payload)});}
+   const payload:any=stored.promptOnly?{prompt:stored.prompt,aspect_ratio:stored.ratio,resolution:stored.resolution,duration:Number(job.duration),enable_prompt_expansion:false,generate_audio:false}:{audio:stored.audioUrl,prompt:stored.prompt,aspect_ratio:stored.ratio,resolution:stored.resolution};if(!stored.promptOnly&&stored.imageUrls?.length)payload.images=stored.imageUrls;
+   let response:Response;try{response=await fetch(BASE+(stored.promptOnly?"/alibaba/wan-3.0/text-to-video":"/wavespeed-ai/music-video-generator"),{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(payload)});}
    catch(e){await admin.from("video_generations").update({status:"SUBMISSION_UNKNOWN",error_message:"WaveSpeed submission outcome unknown. Check provider history before retrying."}).eq("id",id);return out({error:"WaveSpeed connection outcome is unknown. Do not submit again; contact support with generation ID "+id,generationId:id},502);}
    const raw=await response.text();let env:any={};try{env=JSON.parse(raw)}catch{env={message:raw}}const task=env.data||env,pid=task.id;
    if(!response.ok||!pid){const msg=String(task.error||env.message||env.error||"WaveSpeed rejected the request.").slice(0,1200);let refunded=false;{const {data}=await admin.rpc("refund_video_credits",{p_job_id:id});refunded=data===true;}
