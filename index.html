@@ -1853,11 +1853,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
         <tr><td style="padding:9px;border-bottom:1px solid #392918">5 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,18$</td><td style="padding:9px;border-bottom:1px solid #392918">22</td></tr>
         <tr><td style="padding:9px;border-bottom:1px solid #392918">10 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,35$</td><td style="padding:9px;border-bottom:1px solid #392918">45</td></tr>
         <tr><td style="padding:9px;border-bottom:1px solid #392918">15 сек.</td><td style="padding:9px;border-bottom:1px solid #392918">0,53$</td><td style="padding:9px;border-bottom:1px solid #392918">67</td></tr>
-        <tr><td style="padding:9px;border-bottom:1px solid #392918">30 сек. · ориентир</td><td style="padding:9px;border-bottom:1px solid #392918">1,05$</td><td style="padding:9px;border-bottom:1px solid #392918">135</td></tr>
+        <tr><td style="padding:9px;border-bottom:1px solid #392918">30 сек. · 768p</td><td style="padding:9px;border-bottom:1px solid #392918">1,50$</td><td style="padding:9px;border-bottom:1px solid #392918">193</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="mini-note" style="margin:10px 0 0">Ориентировъчна себестойност за твоя профил: 0,035 USD/сек., Цените са в USD и са закръглени до цент. Само за собственика; клиентските цени и кредити не се променят.</p>
+  <p class="mini-note" style="margin:10px 0 0">Себестойност: 0,035 USD/сек. при 480p; 0,05 USD/сек. при 768p за 30 сек. Цените са в USD и са закръглени до цент. Само за собственика; клиентските цени и кредити не се променят.</p>
 </div>
 </div>
 </div>
@@ -2228,7 +2228,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
           <label class="video-builder-label" for="videoDuration">DURATION</label>
           <select id="videoDuration">
             <option value="5">5 seconds</option><option value="10">10 seconds</option>
-            <option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30" disabled>30 seconds · unavailable in HeyGen reference mode</option>
+            <option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds · 768p</option>
           </select>
         </div>
         <div class="video-builder-field">
@@ -4798,11 +4798,11 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",o
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
- const owner=isLaneOwnerAccount(),rate=owner ? 0.035 : 0.03,rows=laneBuildPriceRows([5,10,15,30],rate,null,"round");
+ const owner=isLaneOwnerAccount(),rate=owner ? 0.035 : 0.03,rows=laneBuildPriceRows([5,10,15],rate,null,"round");rows.push(...laneBuildPriceRows([30],owner?0.05:0.03,null,"round"));
  const selected=rows.find(r=>r.seconds===d);
  const usdLabel=usd=>new Intl.NumberFormat("bg-BG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(usd))+"$";
  if(owner){
-  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · 480p · ТВОЯТА СЕБЕСТОЙНОСТ</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Продължителност</th><th style="padding:8px;border-bottom:1px solid #5a3b18">Цена в USD</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE кредити</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+(r.seconds===30?'30 сек. · ориентир':r.seconds+' сек.')+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+usdLabel(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div style="margin-top:9px;padding:9px;border:1px solid #795325;border-radius:7px;color:#ffd18d">Избран вариант: '+d+' сек. · '+usdLabel(selected.usd)+' · '+selected.ownerCredits+' LANE кредита</div><div class="mini-note" style="margin-top:7px">Ориентировъчна ставка на HeyGen: 0,035 USD/сек. Цените са в USD. 30 сек. е ориентировъчна стойност за сравнение, но HeyGen Reference-to-Video не поддържа единичен 30-секунден клип. Само за собственика.</div>';
+  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · 480p / 768p · ТВОЯТА СЕБЕСТОЙНОСТ</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Продължителност</th><th style="padding:8px;border-bottom:1px solid #5a3b18">Цена в USD</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE кредити</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+(r.seconds===30?'30 сек. · 768p':r.seconds+' сек. · 480p')+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+usdLabel(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div style="margin-top:9px;padding:9px;border:1px solid #795325;border-radius:7px;color:#ffd18d">Избран вариант: '+d+' сек. · '+usdLabel(selected.usd)+' · '+selected.ownerCredits+' LANE кредита</div><div class="mini-note" style="margin-top:7px">HeyGen Reference-to-Video: 0,035 USD/сек. при 480p; 0,05 USD/сек. при 768p за 30 сек. Цените са в USD. 30-секундният клип се генерира в една заявка. Само за собственика.</div>';
  }else{
   lanePriceBreakdown(el,rows,false,"AI MUSIC VIDEO · HEYGEN VIDEO 1 · 480p");
  }
@@ -5311,7 +5311,7 @@ async function startDanceMusicVideoGeneration(){
  if(missing.length){status.textContent="Before generating, please complete: "+missing.join(", ")+". No price quote or generation has been started.";return;}
  if(!danceMvDecodedAudio||!selection){status.textContent="Please wait until the uploaded MP3 waveform has finished loading.";return;}
  if(danceMvDecodedAudio.duration<duration){status.textContent="The uploaded MP3 is shorter than the selected video duration.";return;}
- if(![5,10,15].includes(duration)){status.textContent="HeyGen Video 1 Reference-to-Video supports 5, 10 or 15 seconds per generation. A 30-second single clip is not supported in this mode.";return;}
+ if(![5,10,15,30].includes(duration)){status.textContent="Choose 5, 10, 15 or 30 seconds.";return;}
  if(imageFile&&(imageFile.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(imageFile.type))){status.textContent="Performer photo must be JPG, PNG or WEBP and under 10 MB.";return;}
  const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
  button.disabled=true;button.textContent="PREPARING SELECTED AUDIO...";result.replaceChildren();
