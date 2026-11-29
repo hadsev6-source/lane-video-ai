@@ -102,3 +102,12 @@ This file is the durable project handoff note for continuing work in a new assis
 - Updated `index.html` function `updateDanceMvPrice()`: owner rows now explicitly show 5/10/15/30 seconds, cents at $0.035/sec, and owner credits using existing owner conversion. Non-owner display continues to use the unchanged customer calculation ($0.03/sec base and existing 1.5 markup).
 - Owner values: 5 sec = 17.5¢ / 22 credits; 10 sec = 35¢ / 45 credits; 15 sec = 52.5¢ / 67 credits; 30 sec = 105¢ / 135 credits.
 - Commit `ab5e73c3051bd5d7947df1f020cc3bb87dbf7012`. Vercel production deployment `dpl_EhHZFAwety1xxyRTbMPQQokLww7Y` was still BUILDING at last check; verify READY before closing.
+
+
+## AI Music Video owner EUR display — 2026-11-29
+- Updated the owner-only AI Music Video pricing table in `index.html` to show duration, HeyGen estimated cost in EUR, and LANE credit equivalent for 5/10/15/30 seconds.
+- EUR conversion uses the ECB reference rate published 2026-11-27: EUR 1 = USD 1.0957. Displayed rounded estimates: 5 sec €0.16 / 22 credits; 10 sec €0.32 / 45 credits; 15 sec €0.48 / 67 credits; 30 sec €0.96 / 135 credits.
+- Fixed both duration-change handlers that previously obscured/overwrote the pricing display: the owner now gets an inline selected-duration highlight and no modal; customer behavior and customer credit pricing remain unchanged.
+- Visibility remains gated by the existing Supabase-authenticated owner user ID check (`isLaneOwnerAccount`); no customer pricing, balances, or database records were changed.
+- Git commits: `75bd405c6cd9f7ec3aebfa5e7bdd14ae4fa2866f` (owner profile table) and `f9f8833572dda603327c8be275c0859bd8ef731b` (persistent EUR table and modal/overwrite fix).
+- Production deployment for `f9f8833572dda603327c8be275c0859bd8ef731b` was BUILDING at the last check; verify READY before calling the change live.
