@@ -2620,11 +2620,11 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   <audio id="danceMvAudioPreview" preload="metadata"></audio>
  </div>
  <div class="dance-mode-fields">
-  <div><label for="danceMvDuration">VIDEO DURATION</label><select id="danceMvDuration"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds · MAX</option></select></div>
-  <div><label for="danceMvResolution">VIDEO RESOLUTION</label><select id="danceMvResolution"><option value="480p">480p · lower cost</option><option value="768p" selected>768p · higher detail</option></select></div>
+  <div><label for="danceMvDuration">VIDEO DURATION</label><select id="danceMvDuration"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option></select></div>
+  <input type="hidden" id="danceMvResolution" value="480p">
   <div><label for="danceMvRatio">VIDEO FORMAT</label><select id="danceMvRatio"><option value="portrait">9:16 Portrait</option><option value="landscape">16:9 Landscape</option></select></div>
  </div>
- <p class="dance-preview-help">HeyGen Video 1 supports 5, 8, 10 or 15 seconds per generation. 30-second single clips are not supported by this model.</p>
+ <p class="dance-preview-help">Automatic quality: 5, 8, 10 and 15 seconds use 480p; 30 seconds uses 768p.</p>
  <div class="field full" style="margin-top:12px">
   <label for="danceMvLipSync">PERFORMER MOUTH MOVEMENT</label>
   <select id="danceMvLipSync">
@@ -4801,16 +4801,23 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",o
 }
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function updateDanceMvPrice(){
- const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
- const owner=isLaneOwnerAccount(),resolution=document.getElementById("danceMvResolution")?.value||"768p",lipSync=document.getElementById("danceMvLipSync")?.value==="on",baseRate=resolution==="768p"?0.05:0.035,lipSyncRate=0.029,rate=owner?baseRate+(lipSync?lipSyncRate:0):0.03,rows=laneBuildPriceRows([5,8,10,15],rate,null,"round");
- const selected=rows.find(r=>r.seconds===d);
+ const el=document.getElementById("danceMvPrice"),durationEl=document.getElementById("danceMvDuration"),d=Number(durationEl?.value||15);if(!el)return;
+ const owner=isLaneOwnerAccount(),resolution=d===30?"768p":"480p",resolutionEl=document.getElementById("danceMvResolution"),lipSyncRate=0.029;
+ if(resolutionEl)resolutionEl.value=resolution;
+ const option30=durationEl?.querySelector('option[value="30"]');if(option30)option30.hidden=!owner;
+ if(!owner&&d===30&&durationEl)durationEl.value="15";
+ const durations=owner?[5,8,10,15,30]:[5,8,10,15];
  const usdLabel=usd=>new Intl.NumberFormat("bg-BG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(usd))+"$";
  if(owner){
-  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · '+resolution+' · ACTUAL OWNER API COST</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Duration</th><th style="padding:8px;border-bottom:1px solid #5a3b18">USD</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE credits</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+r.seconds+' sec · '+resolution+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+usdLabel(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div class="mini-note" style="margin-top:7px">Owner profile only · HeyGen API Reference-to-Video: $0.035/sec at 480p or $0.05/sec at 768p. Condition: when Precision Lip-sync is ON, HeyGen adds $1.74/min ($0.029/sec) to the video cost. When OFF, this additional charge does not apply. Amounts are provider API rates, before any LANE markup.</div>';
+  const rows=durations.map(seconds=>{const baseRate=seconds===30?0.05:0.035,normalUsd=seconds*baseRate,lipUsd=normalUsd+seconds*lipSyncRate;return {seconds,normalUsd,lipUsd,normalCredits:laneOwnerCredits(normalUsd),lipCredits:laneOwnerCredits(lipUsd)};});
+  const selected=rows.find(r=>r.seconds===d);
+  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · OWNER API COST</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:360px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Duration</th><th style="padding:8px;border-bottom:1px solid #5a3b18">Normal video</th><th style="padding:8px;border-bottom:1px solid #5a3b18">With Precision Lip-sync</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+r.seconds+' sec</td><td style="padding:8px;border-bottom:1px solid #392918">'+usdLabel(r.normalUsd)+' · '+r.normalCredits+' credits</td><td style="padding:8px;border-bottom:1px solid #392918">'+usdLabel(r.lipUsd)+' · '+r.lipCredits+' credits</td></tr>').join('')+'</tbody></table></div><div class="mini-note" style="margin-top:7px">Owner profile only. Automatic quality: 5, 8, 10 and 15 sec use 480p ($0.035/sec); 30 sec uses 768p ($0.05/sec). If Precision Lip-sync is enabled, add $1.74/min ($0.029/sec). Prices shown are HeyGen API cost estimates, with no LANE markup.</div>';
+  if(selected)el.dataset.selectedPrice=usdLabel(document.getElementById("danceMvLipSync")?.value==="on"?selected.lipUsd:selected.normalUsd)+" / "+(document.getElementById("danceMvLipSync")?.value==="on"?selected.lipCredits:selected.normalCredits)+" credits";
  }else{
+  const rows=laneBuildPriceRows([5,8,10,15],0.03,null,"round");
   lanePriceBreakdown(el,rows,false,"AI MUSIC VIDEO · HEYGEN VIDEO 1");
+  const selected=rows.find(r=>r.seconds===d);if(selected)el.dataset.selectedPrice=selected.customerCredits+" credits";
  }
- if(selected)el.dataset.selectedPrice=owner?usdLabel(selected.usd)+" / "+selected.ownerCredits+" credits":selected.customerCredits+" credits";
 }
 function moneySafe(value){return laneFormatUsd(value);}
 document.getElementById("danceMvDuration")?.addEventListener("change",()=>{
@@ -5318,7 +5325,7 @@ async function startDanceMusicVideoGeneration(){
  if(missing.length){status.textContent="Before generating, please complete: "+missing.join(", ")+". No price quote or generation has been started.";return;}
  if(!danceMvDecodedAudio||!selection){status.textContent="Please wait until the uploaded MP3 waveform has finished loading.";return;}
  if(danceMvDecodedAudio.duration<duration){status.textContent="The uploaded MP3 is shorter than the selected video duration.";return;}
- if(![5,8,10,15].includes(duration)){status.textContent="Choose 5, 8, 10 or 15 seconds.";return;}
+ if(![5,8,10,15,30].includes(duration)||(!isLaneOwnerAccount()&&duration===30)){status.textContent="Choose an available video duration.";return;}
  if(imageFiles.length>9){status.textContent="HeyGen accepts up to 9 reference photos per video. Please select 9 or fewer.";return;}
  if(imageFiles.some(f=>f.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(f.type))){status.textContent="Each reference photo must be JPG, PNG or WEBP and under 10 MB.";return;}
  const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
@@ -5329,7 +5336,7 @@ async function startDanceMusicVideoGeneration(){
   const exactClip=await trimDanceAudioRange(file,start,end);if(!exactClip.size)throw new Error("Could not prepare the selected audio segment.");
   const prompt="Video title: "+title+(lyrics?". Lyrics / spoken text: "+lyrics:"")+". Visual direction: "+visual+". Create a cinematic music video guided by the supplied song. Match the visual rhythm, camera movement, scene changes and performance energy to the audio. Do not add subtitles, lyrics, logos or watermarks.";
   if(prompt.length<10||prompt.length>3000)throw new Error("The combined title, lyrics and visual description must be 10–3,000 characters. Current length: "+prompt.length+". Please shorten the text.");
-  const ratio=document.getElementById("danceMvRatio")?.value||"portrait",resolution=document.getElementById("danceMvResolution")?.value||"768p",lipSync=document.getElementById("danceMvLipSync")?.value==="on";
+  const ratio=document.getElementById("danceMvRatio")?.value||"portrait",resolution=duration===30?"768p":"480p",lipSync=document.getElementById("danceMvLipSync")?.value==="on";
   uploadedPath=currentUser.id+"/.lane_mv_clip_"+crypto.randomUUID()+".mp3";
   const {error:audioUploadError}=await supabaseClient.storage.from("user-songs").upload(uploadedPath,exactClip,{contentType:"audio/mpeg",upsert:false});
   if(audioUploadError)throw new Error("Could not prepare the selected MP3: "+audioUploadError.message);
