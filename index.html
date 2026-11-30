@@ -3921,27 +3921,23 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
   async function saveVideoToPhone(video) {
     if (!currentUser) {
-      alert("Please sign in first.");
+      showFileMessage("Please sign in first.", true);
       return;
     }
-    showFileMessage("Preparing video for your phone...");
+    const fileName = "lane-video-" + String(video.id || Date.now()).slice(0, 12) + ".mp4";
+    showFileMessage("Preparing direct download to your phone...");
     try {
       const url = await getVideoDownloadUrl(video);
-      const response = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
-      if (!response.ok) throw new Error("Could not retrieve video (HTTP " + response.status + ").");
-      const blob = await response.blob();
-      if (!blob.size) throw new Error("The video file is empty.");
-      const file = new File([blob], "lane-video-" + String(video.id || Date.now()).slice(0, 12) + ".mp4", { type: blob.type || "video/mp4" });
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "LANE AI video" });
-        showFileMessage("Phone share menu opened. Choose Save Video or Save to Files.");
-        return;
-      }
-      await downloadUrlToDevice(url, file.name, "video/mp4", "Video download started. Check your phone's Downloads or Files.");
+      // SAVE TO PHONE must download the file directly; never open the share sheet.
+      await downloadUrlToDevice(
+        url,
+        fileName,
+        "video/mp4",
+        "Download started. The video is being saved to your phone. Check Chrome Downloads / your Downloads folder."
+      );
     } catch (error) {
-      if (error && error.name === "AbortError") return;
-      console.error("Could not save video to phone:", error);
-      showFileMessage("Could not save video: " + (error?.message || String(error)), true);
+      console.error("Could not download video to phone:", error);
+      showFileMessage("Could not save video to your phone: " + (error?.message || String(error)), true);
     }
   }
 
