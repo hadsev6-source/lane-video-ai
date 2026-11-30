@@ -2838,42 +2838,9 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     if(!currentUser || laneActivityBusy) return;
     laneActivityBusy = true;
     try{
-      const uid=currentUser.id;
-      const [videos,music]=await Promise.all([
-        supabaseClient.from("video_generations").select("id,status,model,created_at").eq("user_id",uid).in("status",["SUBMITTING","PENDING","QUEUED","CREATED","PROCESSING","RUNNING","IN_PROGRESS","LIP_SYNC"]).order("created_at",{ascending:false}).limit(12),
-        supabaseClient.from("music_generation_jobs").select("id,status,title,created_at").eq("user_id",uid).in("status",["queued","processing"]).order("created_at",{ascending:false}).limit(12)
-      ]);
-      if(videos.error) throw videos.error;
-      if(music.error) throw music.error;
-      const active=[...(videos.data||[]).map(x=>({...x,kind:"video"})),...(music.data||[]).map(x=>({...x,kind:"music"}))];
-      let bar=document.getElementById("laneGenerationActivity");
-      if(active.length){
-        if(!bar){bar=document.createElement("button");bar.id="laneGenerationActivity";bar.type="button";bar.style.cssText="position:fixed;right:14px;bottom:14px;z-index:2500;max-width:min(420px,calc(100vw - 28px));padding:12px 16px;border:1px solid #ff9d19;border-radius:12px;background:#17100a;color:#fff;box-shadow:0 8px 28px #0009;text-align:left;cursor:pointer";bar.onclick=()=>openMyFilesModal();document.body.appendChild(bar);}
-        bar.textContent=active.length+" generation task(s) still processing · Open My Files";
-      }else if(bar){bar.remove();}
-      const recentlyCompletedMusic=await supabaseClient.from("music_generation_jobs").select("id,title,updated_at").eq("user_id",uid).eq("status","completed").gte("updated_at",new Date(Date.now()-24*60*60*1000).toISOString()).order("updated_at",{ascending:false}).limit(5);
-      if(!recentlyCompletedMusic.error){
-        for(const job of (recentlyCompletedMusic.data||[]).reverse()){
-          const key="lane_music_ready_"+uid+"_"+job.id;
-          try{
-            if(!localStorage.getItem(key)){
-              localStorage.setItem(key,"1");
-              if(typeof showLaneReadyToast==="function")showLaneReadyToast("Your music is ready",(job.title||"Your generated music")+" has been saved in My Files → Music.");
-            }
-          }catch(_){}
-        }
-      }
-      const notifications=await supabaseClient.from("video_notifications").select("id,event,message,created_at").eq("user_id",uid).is("read_at",null).order("created_at",{ascending:false}).limit(5);
-      if(!notifications.error){
-        for(const n of (notifications.data||[]).reverse()){
-          if(laneActivitySeen.has(n.id)) continue;
-          laneActivitySeen.add(n.id);
-          if(typeof showLaneReadyToast==="function") showLaneReadyToast(n.event==="SUCCEEDED"?"Your video is ready":"Video generation update",n.message||"Open My Files to view the result.");
-          await supabaseClient.from("video_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id).eq("user_id",uid);
-        }
-      }
+      // Keep My Files fresh without floating task-count or completion cards.
       if(document.getElementById("myFilesModal")?.classList.contains("open")) await loadMyFiles();
-    }catch(error){console.warn("Could not refresh generation activity:",error?.message||error);}
+    }catch(error){console.warn("Could not refresh the file library:",error?.message||error);}
     finally{laneActivityBusy=false;}
   }
   function startLaneGenerationActivity(){
@@ -4536,23 +4503,33 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       phoneButton.className = "primary-btn";
       phoneButton.textContent = "SAVE TO PHONE";
       phoneButton.onclick = async () => {
-        const { data: signed, error: signedError } = await supabaseClient.storage
-          .from("user-songs")
-          .createSignedUrl(audioPath, 3600, { download: file.name });
-        if (signedError || !signed?.signedUrl) {
-          showFileMessage("Could not prepare audio file: " + (signedError?.message || "No download link."), true);
-          return;
+        if (phoneButton.disabled) return;
+        phoneButton.disabled = true;
+        phoneButton.textContent = "PREPARING...";
+        try {
+          const { data: signed, error: signedError } = await supabaseClient.storage
+            .from("user-songs")
+            .createSignedUrl(audioPath, 3600, { download: file.name });
+          if (signedError || !signed?.signedUrl) throw new Error(signedError?.message || "No download link was returned.");
+          // Android Chrome handles this attachment and shows its native download status.
+          const link = document.createElement("a");
+          link.href = signed.signedUrl;
+          link.rel = "noopener";
+          link.target = "_blank";
+          link.style.display = "none";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          phoneButton.textContent = "DOWNLOADING...";
+          window.setTimeout(() => {
+            phoneButton.disabled = false;
+            phoneButton.textContent = "SAVE TO PHONE";
+          }, 1800);
+        } catch (error) {
+          showFileMessage("Could not save song: " + (error?.message || String(error)), true);
+          phoneButton.disabled = false;
+          phoneButton.textContent = "SAVE TO PHONE";
         }
-        // Use the same validated phone-save flow as images and videos.
-        const link = document.createElement("a");
-        link.href = signed.signedUrl;
-        link.rel = "noopener";
-        link.target = "_blank";
-        link.style.display = "none";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        showFileMessage("Song download started. Check the Downloads notification or your Downloads folder.");
       };
 
       const deleteButton = document.createElement("button");
@@ -4689,7 +4666,9 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       currentFiles = currentFiles.filter(file => file.name !== fileName);
       if (currentAudioUrl) stopSongPreview();
       updateLibraryCounts();
-      showFileMessage("Song permanently deleted from LANE storage.");
+      const row = Array.from(document.querySelectorAll("#myFilesList .file-row"))
+        .find(item => item.querySelector(".file-name")?.textContent === fileName);
+      if (row) row.remove();
       await loadMyFiles();
     } catch (error) {
       showFileMessage("Could not delete song: " + (error?.message || String(error)), true);
