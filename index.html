@@ -3747,13 +3747,23 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   // FILE MESSAGES
 
   function showFileMessage(message, isError = false) {
-    const element = document.getElementById("fileMessage");
-    if (element) {
-      element.textContent = message;
-      element.style.color = isError ? "#ff7777" : "#20c878";
-    } else if (isError) {
-      console.error(message);
+    let element = document.getElementById("laneFileToast");
+    if (!element) {
+      element = document.createElement("div");
+      element.id = "laneFileToast";
+      element.setAttribute("role", "status");
+      element.setAttribute("aria-live", "polite");
+      element.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:10050;width:min(92vw,560px);padding:14px 18px;border:1px solid #ffad27;border-radius:12px;background:#17120c;color:#fff;box-shadow:0 8px 32px #000b;font:600 15px/1.45 Arial,sans-serif;text-align:center;display:none";
+      document.body.appendChild(element);
     }
+    element.textContent = message;
+    element.style.borderColor = isError ? "#ff7777" : "#ffad27";
+    element.style.display = "block";
+    if (window.laneFileToastTimer) clearTimeout(window.laneFileToastTimer);
+    window.laneFileToastTimer = window.setTimeout(() => {
+      if (element) element.style.display = "none";
+    }, isError ? 9000 : 6500);
+    if (isError) console.error(message);
   }
 
   // MY FILES LIBRARY FILTERS AND DOWNLOADS
@@ -3767,14 +3777,18 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     document.querySelectorAll(".my-files-folder").forEach(item => item.classList.toggle("active", item === button));
     const librarySection = document.getElementById("myfiles");
     if (librarySection) librarySection.classList.add("folder-selected");
-    filterMyFiles(kind);
+    // Rebuild only the selected category. This prevents a stale/asynchronous
+    // render from leaving videos inside Music or images inside Videos.
+    const list = document.getElementById("myFilesList");
+    if (list) list.replaceChildren();
+    loadMyFiles();
     const title = { audio: "Music", image: "Photos", video: "Videos" }[kind];
     const heading = document.querySelector("#myFilesModal .library-section-heading h3");
     if (heading) heading.textContent = title;
     const desc = document.getElementById("libraryFilterDescription");
     if (desc) desc.textContent = "Your " + title.toLowerCase() + " files.";
-    const list = document.getElementById("myFilesList");
-    if (list) list.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const folderList = document.getElementById("myFilesList");
+    if (folderList) folderList.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function filterMyFiles(kind, button) {
@@ -3801,7 +3815,8 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     document.querySelectorAll("#myFilesList .file-row").forEach(row => {
       const matches = kind === "all" || row.dataset.fileKind === kind;
       row.hidden = !matches;
-      row.style.display = matches ? "" : "none";
+      if (matches) row.style.removeProperty("display");
+      else row.style.setProperty("display", "none", "important");
       row.classList.toggle("hidden", !matches);
     });
 
@@ -3910,17 +3925,15 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   }
 
   async function getVideoDownloadUrl(video) {
-    // HeyGen music videos are owned by their own Edge Function; asking
-    // generate-video for their status returns no file URL.
     const functionName = video?.model === "heygen-reference-music-video"
       ? "generate-heygen-music-video"
       : "generate-video";
     const { data, error } = await supabaseClient.functions.invoke(
       functionName,
-      { body: { action: "status", generationId: video.id } }
+      { body: { action: "download", generationId: video.id } }
     );
     if (error) throw error;
-    const videoUrl = data?.videoUrl || data?.output || data?.url;
+    const videoUrl = data?.downloadUrl || data?.videoUrl || data?.output || data?.url;
     if (!data?.success || !videoUrl) {
       throw new Error(data?.error || "The secure video download link could not be created.");
     }
@@ -3948,13 +3961,17 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     showFileMessage("Preparing direct download to your phone...");
     try {
       const url = await getVideoDownloadUrl(video);
-      // SAVE TO PHONE must download the file directly; never open the share sheet.
-      await downloadUrlToDevice(
-        url,
-        fileName,
-        "video/mp4",
-        "Download started. The video is being saved to your phone. Check Chrome Downloads / your Downloads folder."
-      );
+      // The signed URL carries Content-Disposition: attachment, so Android
+      // Chrome handles the download natively (without a CORS/blob round-trip).
+      const link = document.createElement("a");
+      link.href = url;
+      link.rel = "noopener";
+      link.target = "_blank";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showFileMessage("Video download started. Check the Downloads notification or your Downloads folder.");
     } catch (error) {
       console.error("Could not download video to phone:", error);
       showFileMessage("Could not save video to your phone: " + (error?.message || String(error)), true);
@@ -4155,7 +4172,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
     list.replaceChildren();
 
-    currentImageFiles.forEach(file => {
+    if (activeLibraryFilter === "all" || activeLibraryFilter === "image") currentImageFiles.forEach(file => {
       const row = document.createElement("div");
       row.className = "file-row";
       row.dataset.fileKind = "image";
@@ -4228,13 +4245,28 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       const phoneButton = document.createElement("button");
       phoneButton.className = "primary-btn";
       phoneButton.textContent = "SAVE TO PHONE";
-      phoneButton.onclick = () => saveFileToPhone(
-        file.signedUrl,
-        file.name,
-        "LANE AI image",
-        file.name.toLowerCase().endsWith(".png") ? "image/png" :
-          file.name.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg"
-      );
+      phoneButton.onclick = async () => {
+        phoneButton.disabled = true;
+        phoneButton.textContent = "PREPARING...";
+        try {
+          const { data: downloadLink, error: linkError } = await supabaseClient.storage
+            .from("user-generated-images")
+            .createSignedUrl(file.path, 3600, { download: file.name });
+          if (linkError || !downloadLink?.signedUrl) throw new Error(linkError?.message || "Could not create the image download link.");
+          await saveFileToPhone(
+            downloadLink.signedUrl,
+            file.name,
+            "LANE AI image",
+            file.name.toLowerCase().endsWith(".png") ? "image/png" :
+              file.name.toLowerCase().endsWith(".webp") ? "image/webp" : "image/jpeg"
+          );
+        } catch (error) {
+          showFileMessage("Could not save photo: " + (error?.message || String(error)), true);
+        } finally {
+          phoneButton.disabled = false;
+          phoneButton.textContent = "SAVE TO PHONE";
+        }
+      };
 
       const shareControls = createSocialShareControls(async () => ({
         url: file.signedUrl,
@@ -4250,7 +4282,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       list.appendChild(row);
     });
 
-    for (const video of currentVideoFiles) {
+    if (activeLibraryFilter === "all" || activeLibraryFilter === "video") for (const video of currentVideoFiles) {
       const row = document.createElement("div");
       row.className = "file-row";
       row.dataset.fileKind = "video";
@@ -4397,7 +4429,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       list.appendChild(row);
     }
 
-    currentFiles.forEach(file => {
+    if (activeLibraryFilter === "all" || activeLibraryFilter === "audio") currentFiles.forEach(file => {
       const row = document.createElement("div");
       row.className = "file-row";
       row.dataset.fileKind = "audio";
@@ -4455,12 +4487,15 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
           return;
         }
         // Use the same validated phone-save flow as images and videos.
-        await saveFileToPhone(
-          signed.signedUrl,
-          file.name,
-          "LANE AI audio",
-          "audio/mpeg"
-        );
+        const link = document.createElement("a");
+        link.href = signed.signedUrl;
+        link.rel = "noopener";
+        link.target = "_blank";
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showFileMessage("Song download started. Check the Downloads notification or your Downloads folder.");
       };
 
       const deleteButton = document.createElement("button");
@@ -4474,8 +4509,13 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       list.appendChild(row);
     });
 
-    if (!currentFiles.length && !currentVideoFiles.length && !currentImageFiles.length) {
-      list.innerHTML = '<div class="library-empty"><strong>Your library is empty</strong>Your completed AI videos, images and music files will appear here.</div>';
+    const visibleCount = activeLibraryFilter === "audio" ? currentFiles.length :
+      activeLibraryFilter === "image" ? currentImageFiles.length :
+      activeLibraryFilter === "video" ? currentVideoFiles.length :
+      currentFiles.length + currentImageFiles.length + currentVideoFiles.length;
+    if (!visibleCount) {
+      const emptyTitle = { audio: "No music files", image: "No photos", video: "No videos" }[activeLibraryFilter] || "Your library is empty";
+      list.innerHTML = '<div class="library-empty"><strong>' + emptyTitle + '</strong>Files in this folder will appear here.</div>';
     }
 
     updateLibraryCounts();
