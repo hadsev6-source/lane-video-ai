@@ -3762,15 +3762,19 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   let activeLibraryFilter = "all";
 
   function selectLibraryFolder(kind, button) {
+    if (!["audio", "image", "video"].includes(kind)) return;
+    activeLibraryFilter = kind;
     document.querySelectorAll(".my-files-folder").forEach(item => item.classList.toggle("active", item === button));
-    const librarySection = document.querySelector("#myFilesModal #myfiles");
+    const librarySection = document.getElementById("myfiles");
     if (librarySection) librarySection.classList.add("folder-selected");
     filterMyFiles(kind);
-    const title = { audio: "Music", image: "Photos", video: "Videos" }[kind] || "My Files";
+    const title = { audio: "Music", image: "Photos", video: "Videos" }[kind];
     const heading = document.querySelector("#myFilesModal .library-section-heading h3");
     if (heading) heading.textContent = title;
     const desc = document.getElementById("libraryFilterDescription");
     if (desc) desc.textContent = "Your " + title.toLowerCase() + " files.";
+    const list = document.getElementById("myFilesList");
+    if (list) list.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function filterMyFiles(kind, button) {
@@ -3789,8 +3793,8 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       text: "Showing saved prompts, captions and project text."
     };
 
-    document.getElementById("libraryFilterDescription").textContent =
-      descriptions[kind] || descriptions.all;
+    const description = document.getElementById("libraryFilterDescription");
+    if (description) description.textContent = descriptions[kind] || descriptions.all;
 
     document.querySelectorAll("#myFilesList .file-row").forEach(row => {
       row.classList.toggle(
@@ -4277,8 +4281,11 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       // Ask the authenticated Edge Function to create the signed URL with
       // its service-role client. Browser-side createSignedUrl can fail when
       // Storage SELECT policies do not permit the user's session to sign URLs.
+      const videoStatusFunction = video.model === "heygen-reference-music-video"
+        ? "generate-heygen-music-video"
+        : "generate-video";
       const { data: videoLinkData, error: videoLinkError } = await supabaseClient.functions.invoke(
-        "generate-video",
+        videoStatusFunction,
         { body: { action: "status", generationId: video.id } }
       );
       if (!videoLinkError && videoLinkData?.success && videoLinkData?.videoUrl) {
@@ -4368,7 +4375,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         };
       });
 
-      actions.append(openButton, downloadButton, phoneButton, deleteButton);
+      actions.append(openButton, phoneButton, deleteButton);
       actions.appendChild(shareControls);
       details.appendChild(actions);
       row.append(preview, details);
