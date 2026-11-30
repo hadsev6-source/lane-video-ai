@@ -2594,10 +2594,10 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   <div class="checkbox-row" style="align-items:center;margin-top:8px">
    <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="radio" name="danceMvImageMode" value="upload" style="width:auto"> WITH PHOTO — upload the performer image</label>
   </div>
-  <div id="danceMvImageUploadWrap" class="hidden" style="margin-top:10px">
-   <label for="danceMvImageFile">UPLOAD REFERENCE PHOTOS · JPG / PNG / WEBP · MAX 9 IMAGES</label>
+  <div id="danceMvImageUploadWrap" style="margin-top:10px;padding:14px;border:1px dashed #ff9d19;border-radius:9px;background:#17100a">
+   <label for="danceMvImageFile">ADD REFERENCE PHOTOS · JPG / PNG / WEBP · UP TO 9 IMAGES</label>
    <input id="danceMvImageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-   <p class="dance-preview-help">Upload up to 9 reference photos: character portraits, full-body looks, locations or important objects. Each image must be under 10 MB. HeyGen Video 1 accepts up to 9 reference images. With the selected song as one audio reference, this stays within its 12-reference total.</p>
+   <p class="dance-preview-help">Choose up to 9 reference photos for the performer, appearance, clothing, locations or visual details. Each image must be under 10 MB. Selecting photos automatically switches the mode to WITH PHOTO.</p>
    <div id="danceMvImagePreview" class="dance-preview-help" aria-live="polite">No reference photos selected.</div>
   </div>
  </div>
@@ -5311,8 +5311,8 @@ function setupDanceMvAudioEditor(){
  audio?.addEventListener("timeupdate",()=>{const p=document.getElementById("danceMvWavePlayhead");if(p&&danceMvDecodedAudio?.duration)p.style.left=(audio.currentTime/danceMvDecodedAudio.duration*100)+"%";});
  window.addEventListener("resize",drawDanceMvWaveform);
 }
-document.getElementById("danceMvImageFile")?.addEventListener("change",e=>{const files=Array.from(e.target.files||[]),preview=document.getElementById("danceMvImagePreview");if(preview)preview.textContent=files.length?files.length+" reference photo(s) selected · "+files.map(f=>f.name).join(", "):"No reference photos selected.";if(files.length>9&&preview)preview.textContent="Too many photos. Select up to 9.";});
-document.querySelectorAll('input[name="danceMvImageMode"]').forEach(el=>el.addEventListener("change",()=>{const wrap=document.getElementById("danceMvImageUploadWrap");if(wrap)wrap.classList.toggle("hidden",document.querySelector('input[name="danceMvImageMode"]:checked')?.value!=="upload");}));
+document.getElementById("danceMvImageFile")?.addEventListener("change",e=>{const files=Array.from(e.target.files||[]),preview=document.getElementById("danceMvImagePreview");if(files.length){const uploadMode=document.querySelector('input[name="danceMvImageMode"][value="upload"]');if(uploadMode)uploadMode.checked=true;}if(preview)preview.textContent=files.length?files.length+" reference photo(s) selected · "+files.map(f=>f.name).join(", "):"No reference photos selected.";if(files.length>9&&preview)preview.textContent="Too many photos. Select up to 9.";});
+document.querySelectorAll('input[name="danceMvImageMode"]').forEach(el=>el.addEventListener("change",()=>{}));
 setupDanceMvAudioEditor();
 async function startFullLengthMusicVideoGeneration(){return startDanceMusicVideoGeneration();}
 async function startDanceMusicVideoGeneration(){
