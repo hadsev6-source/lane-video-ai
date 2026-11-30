@@ -3881,7 +3881,12 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   // or opening the native share sheet.
   async function downloadUrlToDevice(url, fileName, fallbackType, successMessage) {
     if (!url) throw new Error("The file is not ready to download.");
-    const response = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+    let response;
+    try {
+      response = await fetch(url, { method: "GET", mode: "cors", cache: "no-store" });
+    } catch (networkError) {
+      throw new Error("Your browser blocked the secure file transfer. Please allow downloads for lane-video-ai.com and try again.");
+    }
     if (!response.ok) throw new Error("File download failed (HTTP " + response.status + ").");
     const blob = await response.blob();
     if (!blob.size) throw new Error("The downloaded file is empty.");
@@ -5315,64 +5320,6 @@ function setupDanceMvAudioEditor(){
 document.getElementById("danceMvImageFile")?.addEventListener("change",e=>{const files=Array.from(e.target.files||[]),preview=document.getElementById("danceMvImagePreview");if(files.length){const uploadMode=document.querySelector('input[name="danceMvImageMode"][value="upload"]');if(uploadMode)uploadMode.checked=true;}if(preview)preview.textContent=files.length?files.length+" reference photo(s) selected · "+files.map(f=>f.name).join(", "):"No reference photos selected.";if(files.length>9&&preview)preview.textContent="Too many photos. Select up to 9.";});
 document.querySelectorAll('input[name="danceMvImageMode"]').forEach(el=>el.addEventListener("change",()=>{}));
 setupDanceMvAudioEditor();
-
-/* Persistent generation dashboard. Jobs are reloaded from Supabase after every navigation/login. */
-let laneActivityTimer=null,laneActivityBusy=false;
-const laneActivityStates=new Map();
-function laneActivityKind(model){return model==="heygen-reference-music-video"?"AI music video": "AI video";}
-function laneActivityFinal(status){return ["SUCCEEDED","COMPLETED","FAILED","CANCELED","CANCELLED"].includes(String(status||"").toUpperCase());}
-async function refreshLaneGenerationActivity(){
- if(!currentUser||laneActivityBusy)return;
- laneActivityBusy=true;
- try{
-  const [vr,mr]=await Promise.all([
-   supabaseClient.from("video_generations").select("id,model,status,created_at,duration,storage_path,error_message").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20),
-   supabaseClient.from("music_generation_jobs").select("id,title,status,created_at,error_message").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20)
-  ]);
-  if(vr.error||mr.error)throw vr.error||mr.error;
-  const videos=vr.data||[],music=mr.data||[];
-  // Reconcile provider tasks even when the user has left the generator screen.
-  for(const job of videos.filter(x=>!laneActivityFinal(x.status)).slice(0,6)){
-   const fn=job.model==="heygen-reference-music-video"?"generate-heygen-music-video":"generate-video";
-   const {data,error}=await supabaseClient.functions.invoke(fn,{body:{action:"status",generationId:job.id}});
-   if(!error&&data?.status)job.status=data.status;
-   if(!error&&data?.error)job.error_message=data.error;
-  }
-  for(const job of music.filter(x=>!laneActivityFinal(x.status)).slice(0,6)){
-   const {data,error}=await supabaseClient.functions.invoke("generate-music-songgpt",{body:{action:"status",jobId:job.id}});
-   if(!error&&data?.status)job.status=data.status;
-  }
-  const jobs=[
-   ...videos.map(x=>({...x,kind:laneActivityKind(x.model),status:String(x.status||"PROCESSING").toUpperCase()})),
-   ...music.map(x=>({...x,kind:"AI music",status:String(x.status||"processing").toUpperCase()}))
-  ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-  for(const job of jobs){
-   const key=currentUser.id+":"+job.id,previous=laneActivityStates.get(key);
-   if(previous&&!laneActivityFinal(previous)&&laneActivityFinal(job.status)&&["SUCCEEDED","COMPLETED"].includes(job.status)){
-    if(typeof showLaneReadyToast==="function")showLaneReadyToast(job.kind+" ready","Your generation is ready. Open My Files to view it.");
-    if(typeof loadMyFiles==="function")loadMyFiles().catch(()=>{});
-   }
-   laneActivityStates.set(key,job.status);
-  }
-  let panel=document.getElementById("laneGenerationActivity");
-  if(!panel){panel=document.createElement("aside");panel.id="laneGenerationActivity";panel.setAttribute("aria-live","polite");panel.style.cssText="position:fixed;right:14px;bottom:14px;z-index:9998;width:min(350px,calc(100vw - 28px));max-height:42vh;overflow:auto;background:#18120d;color:#fff;border:1px solid #a87a36;border-radius:12px;padding:12px;box-shadow:0 6px 25px #0008;font:13px system-ui";document.body.appendChild(panel);}
-  panel.replaceChildren();
-  const active=jobs.filter(x=>!laneActivityFinal(x.status));
-  const head=document.createElement("strong");head.textContent="GENERATION ACTIVITY · "+active.length+" active";panel.appendChild(head);
-  const recent=jobs.filter(x=>!["FAILED","CANCELED","CANCELLED"].includes(x.status)).slice(0,5);
-  if(!recent.length){const p=document.createElement("p");p.textContent="No recent generations.";panel.appendChild(p);}
-  for(const job of recent){const p=document.createElement("p");p.style.cssText="margin:8px 0;line-height:1.4";const title=job.title?" · "+job.title:"";p.textContent=(laneActivityFinal(job.status)?"✓ ":"⏳ ")+job.kind+" · "+job.status+title;panel.appendChild(p);}
-  const refresh=document.createElement("button");refresh.type="button";refresh.textContent="REFRESH";refresh.style.cssText="padding:6px 10px;background:#a87a36;color:#111;border:0;border-radius:5px";refresh.onclick=()=>refreshLaneGenerationActivity();panel.appendChild(refresh);
- }catch(e){console.warn("Could not refresh generation activity",e);}
- finally{laneActivityBusy=false;}
-}
-function startLaneGenerationActivity(){
- if(laneActivityTimer)clearInterval(laneActivityTimer);
- refreshLaneGenerationActivity();
- laneActivityTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshLaneGenerationActivity();},20000);
-}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshLaneGenerationActivity();});
-window.addEventListener("pageshow",()=>{if(currentUser)startLaneGenerationActivity();});
 
 async function startFullLengthMusicVideoGeneration(){return startDanceMusicVideoGeneration();}
 async function startDanceMusicVideoGeneration(){
