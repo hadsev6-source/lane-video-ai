@@ -4428,11 +4428,6 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       actions.className = "file-actions";
       actions.style.marginTop = "10px";
 
-      const downloadButton = document.createElement("button");
-      downloadButton.className = "secondary-btn";
-      downloadButton.textContent = "DOWNLOAD";
-      downloadButton.onclick = () => downloadSong(file.name);
-
       const phoneButton = document.createElement("button");
       phoneButton.className = "primary-btn";
       phoneButton.textContent = "SAVE TO PHONE";
@@ -4444,17 +4439,13 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
           showFileMessage("Could not prepare audio file: " + (signedError?.message || "No download link."), true);
           return;
         }
-        // Only MP3 files are listed and downloadable in the LANE music library.
-        // Audio should download directly to the device, not open Android's share sheet.
-        const downloadLink = document.createElement("a");
-        downloadLink.href = signed.signedUrl;
-        downloadLink.download = file.name;
-        downloadLink.rel = "noopener";
-        downloadLink.style.display = "none";
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        downloadLink.remove();
-        showFileMessage("Audio download started. Check your phone's Downloads folder.");
+        // Use the same validated phone-save flow as images and videos.
+        await saveFileToPhone(
+          signed.signedUrl,
+          file.name,
+          "LANE AI audio",
+          "audio/mpeg"
+        );
       };
 
       const deleteButton = document.createElement("button");
@@ -4462,7 +4453,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       deleteButton.textContent = "DELETE";
       deleteButton.onclick = () => deleteSong(file.name);
 
-      actions.append(downloadButton, phoneButton, deleteButton);
+      actions.append(phoneButton, deleteButton);
       details.append(player, actions);
       row.appendChild(details);
       list.appendChild(row);
