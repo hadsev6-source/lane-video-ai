@@ -3899,15 +3899,21 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   }
 
   async function getVideoDownloadUrl(video) {
+    // HeyGen music videos are owned by their own Edge Function; asking
+    // generate-video for their status returns no file URL.
+    const functionName = video?.model === "heygen-reference-music-video"
+      ? "generate-heygen-music-video"
+      : "generate-video";
     const { data, error } = await supabaseClient.functions.invoke(
-      "generate-video",
+      functionName,
       { body: { action: "status", generationId: video.id } }
     );
     if (error) throw error;
-    if (!data?.success || !data?.videoUrl) {
+    const videoUrl = data?.videoUrl || data?.output || data?.url;
+    if (!data?.success || !videoUrl) {
       throw new Error(data?.error || "The secure video download link could not be created.");
     }
-    return data.videoUrl;
+    return videoUrl;
   }
 
   async function openVideoForPhoneSave(video) {
@@ -4214,7 +4220,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         title: "LANE AI image"
       }));
 
-      actions.append(openButton, downloadButton, phoneButton, deleteButton);
+      actions.append(openButton, phoneButton, deleteButton);
       actions.appendChild(shareControls);
       row.append(preview, info, actions);
       list.appendChild(row);
@@ -4302,11 +4308,6 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       openButton.className = "secondary-btn";
       openButton.textContent = "OPEN VIDEO";
       openButton.onclick = () => openVideoForPhoneSave(video);
-
-      const downloadButton = document.createElement("button");
-      downloadButton.className = "secondary-btn";
-      downloadButton.textContent = "DOWNLOAD";
-      downloadButton.onclick = () => downloadGeneratedVideo(video, false);
 
       const phoneButton = document.createElement("button");
       phoneButton.className = "primary-btn";
