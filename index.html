@@ -2327,9 +2327,9 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
     Videos, images, audio, thumbnails and project text will be kept together here.
   </p>
 <div class="my-files-folders" aria-label="My Files folders">
-<button type="button" class="my-files-folder" onclick="selectLibraryFolder('audio',this)"><span class="folder-symbol">♫</span><strong>Music</strong><small><b id="folderAudioCount">0</b> files</small></button>
-<button type="button" class="my-files-folder" onclick="selectLibraryFolder('image',this)"><span class="folder-symbol">▧</span><strong>Photos</strong><small><b id="folderImageCount">0</b> files</small></button>
-<button type="button" class="my-files-folder" onclick="selectLibraryFolder('video',this)"><span class="folder-symbol">▶</span><strong>Videos</strong><small><b id="folderVideoCount">0</b> files</small></button>
+<button type="button" class="my-files-folder" onclick="selectLibraryFolder('audio',this)"><span class="folder-symbol">♫</span><strong>MY MUSIC</strong><small><b id="folderAudioCount">0</b> files</small></button>
+<button type="button" class="my-files-folder" onclick="selectLibraryFolder('image',this)"><span class="folder-symbol">▧</span><strong>MY PHOTO</strong><small><b id="folderImageCount">0</b> files</small></button>
+<button type="button" class="my-files-folder" onclick="selectLibraryFolder('video',this)"><span class="folder-symbol">▶</span><strong>MY VIDEO</strong><small><b id="folderVideoCount">0</b> files</small></button>
 </div>
 <div class="library-summary">
 <div class="library-stat"><strong id="videoFileCount">0</strong><span>My Videos</span></div>
@@ -2835,13 +2835,14 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   let laneActivityBusy = false;
   let laneActivitySeen = new Set();
   async function refreshLaneGenerationActivity(){
+    // Do not rebuild My Files on a timer: replacing media elements while
+    // a video is playing interrupts playback on mobile browsers.
     if(!currentUser || laneActivityBusy) return;
     laneActivityBusy = true;
-    try{
-      // Keep My Files fresh without floating task-count or completion cards.
-      if(document.getElementById("myFilesModal")?.classList.contains("open")) await loadMyFiles();
-    }catch(error){console.warn("Could not refresh the file library:",error?.message||error);}
-    finally{laneActivityBusy=false;}
+    try {
+      // Library data is refreshed only on open, explicit Refresh, or after
+      // a successful delete/generation action.
+    } finally { laneActivityBusy=false; }
   }
   function startLaneGenerationActivity(){
     if(laneActivityTimer) clearInterval(laneActivityTimer);
@@ -4313,8 +4314,9 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       preview.playsInline = true;
       preview.setAttribute("playsinline", "");
       preview.setAttribute("webkit-playsinline", "");
-      preview.preload = "metadata";
+      preview.preload = "auto";
       preview.controlsList = "nodownload";
+      preview.disableRemotePlayback = false;
       preview.disablePictureInPicture = false;
       preview.style.display = "block";
       preview.style.width = "100%";
