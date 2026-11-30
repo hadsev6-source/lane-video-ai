@@ -5345,7 +5345,7 @@ async function startDanceMusicVideoGeneration(){
    const check=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{action:"status",generationId:data.generationId}});
    const d=check.data;
    if(check.error||!d||d.error){status.textContent="HeyGen accepted the task. Rechecking its status...";continue;}
-   if(d.stage==="LIP_SYNC"){status.textContent="Video created. HeyGen is now synchronizing the performer’s lips to the song...";button.textContent="SYNCHRONIZING LIPS...";continue;}
+   if(d.stage==="LIP_SYNC"){status.textContent="Video created. HeyGen is now synchronizing the performer’s lips to the song...";button.textContent="SYNCHRONIZING LIPS...";continue;}\n   if(d.stage==="VIDEO_FALLBACK"){status.textContent="Lip-sync was unavailable. HeyGen is finishing the original video without lip-sync...";button.textContent="FINISHING VIDEO...";continue;}
    if(d.status==="SUCCEEDED"&&(d.output||d.videoUrl)){
     const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output||d.videoUrl;video.style.width="100%";video.style.marginTop="12px";
     const link=document.createElement("a");link.href=video.src;link.target="_blank";link.rel="noopener";link.download="lane-ai-heygen-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
