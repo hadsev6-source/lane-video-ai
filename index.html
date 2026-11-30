@@ -2356,6 +2356,11 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
 <button class="primary-btn" id="downloadAllButton" onclick="downloadAllAvailableFiles()">DOWNLOAD ALL</button>
 </div>
 </div>
+<div id="bulkFileToolbar" class="file-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;padding:12px;border:1px solid #76552e;border-radius:10px">
+<label style="display:flex;align-items:center;gap:8px;color:#fff"><input id="selectAllLibraryFiles" type="checkbox" onchange="toggleSelectAllLibraryFiles(this.checked)" style="width:20px;height:20px;accent-color:#ff9d19"> SELECT ALL</label>
+<span id="selectedLibraryCount" class="hint">0 selected</span>
+<button type="button" class="danger-btn" id="deleteSelectedLibraryFiles" onclick="deleteSelectedLibraryFiles()" disabled>DELETE SELECTED</button>
+</div>
 <div id="myFilesList">
 <p class="hint">Sign in to see your personal files.</p>
 </div>
@@ -4104,6 +4109,95 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     return wrap;
   }
 
+
+  function createLibrarySelectCheckbox(row, kind, key) {
+    row.dataset.bulkKind = kind;
+    row.dataset.bulkKey = key;
+    const label = document.createElement("label");
+    label.className = "lane-bulk-select";
+    label.style.cssText = "display:flex;align-items:center;gap:7px;margin:8px 0;color:#ffbd69;font-weight:600";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "lane-file-select";
+    checkbox.setAttribute("aria-label", "Select file for bulk deletion");
+    checkbox.style.cssText = "width:22px;height:22px;accent-color:#ff9d19";
+    checkbox.addEventListener("change", updateLibraryBulkSelection);
+    label.append(checkbox, document.createTextNode("SELECT"));
+    row.insertBefore(label, row.firstChild);
+  }
+
+  function updateLibraryBulkSelection() {
+    const rows = Array.from(document.querySelectorAll("#myFilesList .file-row"));
+    const selected = rows.filter(row => row.querySelector(".lane-file-select")?.checked);
+    const count = document.getElementById("selectedLibraryCount");
+    const button = document.getElementById("deleteSelectedLibraryFiles");
+    const all = document.getElementById("selectAllLibraryFiles");
+    if (count) count.textContent = selected.length + " selected";
+    if (button) button.disabled = selected.length === 0;
+    if (all) {
+      const visible = rows.filter(row => !row.hidden && row.style.display !== "none");
+      all.checked = visible.length > 0 && visible.every(row => row.querySelector(".lane-file-select")?.checked);
+      all.indeterminate = visible.some(row => row.querySelector(".lane-file-select")?.checked) && !all.checked;
+    }
+  }
+
+  function toggleSelectAllLibraryFiles(checked) {
+    document.querySelectorAll("#myFilesList .file-row").forEach(row => {
+      if (!row.hidden && row.style.display !== "none") {
+        const checkbox = row.querySelector(".lane-file-select");
+        if (checkbox) checkbox.checked = checked;
+      }
+    });
+    updateLibraryBulkSelection();
+  }
+
+  async function deleteSelectedLibraryFiles() {
+    if (!currentUser || deletingFile) return;
+    const selectedRows = Array.from(document.querySelectorAll("#myFilesList .file-row"))
+      .filter(row => row.querySelector(".lane-file-select")?.checked);
+    if (!selectedRows.length) return;
+    const counts = selectedRows.reduce((acc,row) => {
+      const kind=row.dataset.bulkKind; acc[kind]=(acc[kind]||0)+1; return acc;
+    }, {});
+    const summary = Object.entries(counts).map(([kind,count]) => count+" "+({audio:"song(s)",image:"photo(s)",video:"video(s)"}[kind]||"file(s)")).join(", ");
+    if (!confirm("Permanently delete the selected "+selectedRows.length+" file(s) from your LANE library and Supabase storage?\n"+summary+"\nThis cannot be undone.")) return;
+    deletingFile = true;
+    const button=document.getElementById("deleteSelectedLibraryFiles");
+    if(button){button.disabled=true;button.textContent="DELETING...";}
+    showFileMessage("Deleting "+selectedRows.length+" selected file(s)...");
+    let deleted=0, failed=[];
+    try {
+      const audioPaths=selectedRows.filter(r=>r.dataset.bulkKind==="audio").map(r=>currentUser.id+"/"+r.dataset.bulkKey);
+      const imagePaths=selectedRows.filter(r=>r.dataset.bulkKind==="image").map(r=>r.dataset.bulkKey);
+      if(audioPaths.length){
+        const {error}=await supabaseClient.storage.from("user-songs").remove(audioPaths);
+        if(error) failed.push("Music: "+error.message); else deleted+=audioPaths.length;
+      }
+      if(imagePaths.length){
+        const {error}=await supabaseClient.storage.from("user-generated-images").remove(imagePaths);
+        if(error) failed.push("Photos: "+error.message); else deleted+=imagePaths.length;
+      }
+      const videos=selectedRows.filter(r=>r.dataset.bulkKind==="video");
+      for(const row of videos){
+        try {
+          const {data,error}=await supabaseClient.functions.invoke("delete-video",{body:{videoId:row.dataset.bulkKey}});
+          if(error) throw error;
+          if(!data?.success) throw new Error(data?.error||"Deletion was not confirmed.");
+          deleted++;
+        } catch(e){failed.push("Video "+row.dataset.bulkKey+": "+(e?.message||String(e)));}
+      }
+      if(currentAudioUrl && audioPaths.length) stopSongPreview();
+      await loadMyFiles();
+      const all=document.getElementById("selectAllLibraryFiles");if(all){all.checked=false;all.indeterminate=false;}
+      if(failed.length) showFileMessage(deleted+" file(s) deleted. "+failed.length+" could not be deleted: "+failed.join(" · "),true);
+      else showFileMessage(deleted+" file(s) permanently deleted from your LANE library and storage.");
+    } finally {
+      deletingFile=false;
+      if(button){button.disabled=false;button.textContent="DELETE SELECTED";}
+      updateLibraryBulkSelection();
+    }
+  }
+
   // LOAD MY FILES
 
   async function loadMyFiles() {
@@ -4296,6 +4390,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         title: "LANE AI image"
       }));
 
+      createLibrarySelectCheckbox(row, "image", file.path);
       actions.append(openButton, phoneButton, deleteButton);
       actions.appendChild(shareControls);
       row.append(preview, info, actions);
@@ -4448,6 +4543,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         };
       });
 
+      createLibrarySelectCheckbox(row, "video", video.id);
       actions.append(openButton, phoneButton, deleteButton);
       actions.appendChild(shareControls);
       details.appendChild(actions);
@@ -4539,6 +4635,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       deleteButton.textContent = "DELETE";
       deleteButton.onclick = () => deleteSong(file.name);
 
+      createLibrarySelectCheckbox(row, "audio", file.name);
       actions.append(phoneButton, deleteButton);
       details.append(player, actions);
       row.appendChild(details);
