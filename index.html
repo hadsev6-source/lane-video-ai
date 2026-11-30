@@ -3713,7 +3713,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       if (event === "INITIAL_SESSION" && !session?.user) return;
 
       // Defer Supabase queries until after its auth callback/lock has completed.
-      setTimeout(() => refreshAuthState(session), 0);
+      setTimeout(() => { refreshAuthState(session); if(session?.user) startLaneGenerationActivity(); else { if(laneActivityTimer)clearInterval(laneActivityTimer); laneActivityTimer=null; document.getElementById("laneGenerationActivity")?.remove(); } }, 0);
     }
   });
 
@@ -5314,6 +5314,65 @@ function setupDanceMvAudioEditor(){
 document.getElementById("danceMvImageFile")?.addEventListener("change",e=>{const files=Array.from(e.target.files||[]),preview=document.getElementById("danceMvImagePreview");if(files.length){const uploadMode=document.querySelector('input[name="danceMvImageMode"][value="upload"]');if(uploadMode)uploadMode.checked=true;}if(preview)preview.textContent=files.length?files.length+" reference photo(s) selected · "+files.map(f=>f.name).join(", "):"No reference photos selected.";if(files.length>9&&preview)preview.textContent="Too many photos. Select up to 9.";});
 document.querySelectorAll('input[name="danceMvImageMode"]').forEach(el=>el.addEventListener("change",()=>{}));
 setupDanceMvAudioEditor();
+
+/* Persistent generation dashboard. Jobs are reloaded from Supabase after every navigation/login. */
+let laneActivityTimer=null,laneActivityBusy=false;
+const laneActivityStates=new Map();
+function laneActivityKind(model){return model==="heygen-reference-music-video"?"AI music video": "AI video";}
+function laneActivityFinal(status){return ["SUCCEEDED","COMPLETED","FAILED","CANCELED","CANCELLED"].includes(String(status||"").toUpperCase());}
+async function refreshLaneGenerationActivity(){
+ if(!currentUser||laneActivityBusy)return;
+ laneActivityBusy=true;
+ try{
+  const [vr,mr]=await Promise.all([
+   supabaseClient.from("video_generations").select("id,model,status,created_at,duration,storage_path,error_message").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20),
+   supabaseClient.from("music_generation_jobs").select("id,title,status,created_at,error_message").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20)
+  ]);
+  if(vr.error||mr.error)throw vr.error||mr.error;
+  const videos=vr.data||[],music=mr.data||[];
+  // Reconcile provider tasks even when the user has left the generator screen.
+  for(const job of videos.filter(x=>!laneActivityFinal(x.status)).slice(0,6)){
+   const fn=job.model==="heygen-reference-music-video"?"generate-heygen-music-video":"generate-video";
+   const {data,error}=await supabaseClient.functions.invoke(fn,{body:{action:"status",generationId:job.id}});
+   if(!error&&data?.status)job.status=data.status;
+   if(!error&&data?.error)job.error_message=data.error;
+  }
+  for(const job of music.filter(x=>!laneActivityFinal(x.status)).slice(0,6)){
+   const {data,error}=await supabaseClient.functions.invoke("generate-music-songgpt",{body:{action:"status",jobId:job.id}});
+   if(!error&&data?.status)job.status=data.status;
+  }
+  const jobs=[
+   ...videos.map(x=>({...x,kind:laneActivityKind(x.model),status:String(x.status||"PROCESSING").toUpperCase()})),
+   ...music.map(x=>({...x,kind:"AI music",status:String(x.status||"processing").toUpperCase()}))
+  ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  for(const job of jobs){
+   const key=currentUser.id+":"+job.id,previous=laneActivityStates.get(key);
+   if(previous&&!laneActivityFinal(previous)&&laneActivityFinal(job.status)&&["SUCCEEDED","COMPLETED"].includes(job.status)){
+    if(typeof showLaneReadyToast==="function")showLaneReadyToast(job.kind+" ready","Your generation is ready. Open My Files to view it.");
+    if(typeof loadMyFiles==="function")loadMyFiles().catch(()=>{});
+   }
+   laneActivityStates.set(key,job.status);
+  }
+  let panel=document.getElementById("laneGenerationActivity");
+  if(!panel){panel=document.createElement("aside");panel.id="laneGenerationActivity";panel.setAttribute("aria-live","polite");panel.style.cssText="position:fixed;right:14px;bottom:14px;z-index:9998;width:min(350px,calc(100vw - 28px));max-height:42vh;overflow:auto;background:#18120d;color:#fff;border:1px solid #a87a36;border-radius:12px;padding:12px;box-shadow:0 6px 25px #0008;font:13px system-ui";document.body.appendChild(panel);}
+  panel.replaceChildren();
+  const active=jobs.filter(x=>!laneActivityFinal(x.status));
+  const head=document.createElement("strong");head.textContent="GENERATION ACTIVITY · "+active.length+" active";panel.appendChild(head);
+  const recent=jobs.filter(x=>!["FAILED","CANCELED","CANCELLED"].includes(x.status)).slice(0,5);
+  if(!recent.length){const p=document.createElement("p");p.textContent="No recent generations.";panel.appendChild(p);}
+  for(const job of recent){const p=document.createElement("p");p.style.cssText="margin:8px 0;line-height:1.4";const title=job.title?" · "+job.title:"";p.textContent=(laneActivityFinal(job.status)?"✓ ":"⏳ ")+job.kind+" · "+job.status+title;panel.appendChild(p);}
+  const refresh=document.createElement("button");refresh.type="button";refresh.textContent="REFRESH";refresh.style.cssText="padding:6px 10px;background:#a87a36;color:#111;border:0;border-radius:5px";refresh.onclick=()=>refreshLaneGenerationActivity();panel.appendChild(refresh);
+ }catch(e){console.warn("Could not refresh generation activity",e);}
+ finally{laneActivityBusy=false;}
+}
+function startLaneGenerationActivity(){
+ if(laneActivityTimer)clearInterval(laneActivityTimer);
+ refreshLaneGenerationActivity();
+ laneActivityTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshLaneGenerationActivity();},20000);
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshLaneGenerationActivity();});
+window.addEventListener("pageshow",()=>{if(currentUser)startLaneGenerationActivity();});
+
 async function startFullLengthMusicVideoGeneration(){return startDanceMusicVideoGeneration();}
 async function startDanceMusicVideoGeneration(){
  const status=document.getElementById("danceMvStatus"),button=document.getElementById("danceMvGenerateButton"),result=document.getElementById("danceMvResult");
@@ -5348,9 +5407,9 @@ async function startDanceMusicVideoGeneration(){
    uploadedImagePath=uploadedImagePaths[0]||"";
   }
   status.textContent="Submitting the selected audio"+(uploadedImagePaths.length?" and "+uploadedImagePaths.length+" reference photo(s)":"")+" to HeyGen Video 1...";
-  const {data,error}=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{promptText:prompt,duration,songPath:uploadedPath,imagePath:uploadedImagePath,imagePaths:uploadedImagePaths,ratio,resolution,lipSync}});
+  const {data,error}=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{title,visualPrompt:visual,promptText:prompt,duration,songPath:uploadedPath,imagePath:uploadedImagePath,imagePaths:uploadedImagePaths,ratio,resolution,lipSync}});
   if(error||!data?.success||!data?.taskId)throw new Error(data?.error||error?.message||"HeyGen could not start the music video generation.");
-  serverOwnsUploads=true;generationPending=true;status.textContent=lipSync?"HeyGen is generating the video before lip synchronization...":"HeyGen is generating your no-lip-sync music video...";button.textContent="GENERATING WITH HEYGEN...";
+  serverOwnsUploads=true;generationPending=true;refreshLaneGenerationActivity();status.textContent=lipSync?"HeyGen is generating the video before lip synchronization...":"HeyGen is generating your no-lip-sync music video...";button.textContent="GENERATING WITH HEYGEN...";
   let finished=false;
   for(let i=0;i<180;i++){
    await new Promise(resolve=>setTimeout(resolve,10000));
@@ -5362,7 +5421,7 @@ async function startDanceMusicVideoGeneration(){
    if(d.status==="SUCCEEDED"&&(d.output||d.videoUrl)){
     const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output||d.videoUrl;video.style.width="100%";video.style.marginTop="12px";
     const link=document.createElement("a");link.href=video.src;link.target="_blank";link.rel="noopener";link.download="lane-ai-heygen-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
-    result.replaceChildren(video,link);status.textContent=d.lipSyncWarning?"Video ready, but lip-sync could not be completed: "+d.lipSyncWarning:"Your HeyGen music video is ready.";finished=true;generationPending=false;if(typeof loadMyFiles==="function")await loadMyFiles();break;
+    result.replaceChildren(video,link);status.textContent=d.lipSyncWarning?"Video ready, but lip-sync could not be completed: "+d.lipSyncWarning:"Your HeyGen music video is ready.";finished=true;generationPending=false;if(typeof loadMyFiles==="function")await loadMyFiles();refreshLaneGenerationActivity();break;
    }
    if(d.status==="FAILED"){generationPending=false;throw new Error((d.error||"HeyGen generation failed.")+(d.refunded?" Credits were refunded.":""));}
    status.textContent="HeyGen is still processing your video...";
