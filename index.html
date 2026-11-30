@@ -3813,53 +3813,63 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
   async function downloadSong(fileName) {
     if (!currentUser) {
-      alert("Please sign in first.");
-      return;
+      showFileMessage("Please sign in first.", true);
+      return false;
     }
-
-    const filePath = currentUser.id + "/" + fileName;
-    const { data, error } = await supabaseClient.storage
-      .from("user-songs")
-      .createSignedUrl(filePath, 300);
-
-    if (error) {
-      showFileMessage("Could not prepare download: " + error.message, true);
-      return;
+    try {
+      const filePath = currentUser.id + "/" + fileName;
+      const { data, error } = await supabaseClient.storage
+        .from("user-songs")
+        .createSignedUrl(filePath, 300, { download: fileName });
+      if (error || !data?.signedUrl) throw new Error(error?.message || "No download link was returned.");
+      await downloadUrlToDevice(data.signedUrl, fileName, "audio/mpeg", "Audio download started. Check your Downloads folder.");
+      return true;
+    } catch (error) {
+      showFileMessage("Could not download audio: " + (error?.message || String(error)), true);
+      return false;
     }
-
-    const link = document.createElement("a");
-    link.href = data.signedUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
   }
 
   async function downloadAllAvailableFiles() {
     if (!currentUser) {
-      alert("Please sign in to download your files.");
+      showFileMessage("Please sign in to download your files.", true);
       return;
     }
-
-    const audioFiles = currentFiles.filter(file => file.name);
-    if (!audioFiles.length) {
+    const audioFiles = (currentFiles || []).filter(file => file.name);
+    const imageFiles = (currentImageFiles || []).filter(file => file.name && file.signedUrl);
+    const videoFiles = (currentVideoFiles || []).filter(file => file.id);
+    const total = audioFiles.length + imageFiles.length + videoFiles.length;
+    if (!total) {
       showFileMessage("There are no available files to download yet.", true);
       return;
     }
-
     const button = document.getElementById("downloadAllButton");
-    button.disabled = true;
-    button.textContent = "PREPARING...";
-
+    if (button) { button.disabled = true; button.textContent = "PREPARING..."; }
+    let completed = 0, failed = 0;
     try {
-      for (const file of audioFiles) {
-        await downloadSong(file.name);
-        await new Promise(resolve => setTimeout(resolve, 350));
+      showFileMessage("Preparing " + total + " file(s) for download...");
+      for (const video of videoFiles) {
+        try {
+          const url = await getVideoDownloadUrl(video);
+          await downloadUrlToDevice(url, "lane-video-" + String(video.id).slice(0,12) + ".mp4", "video/mp4", "Video download started.");
+          completed++;
+        } catch (error) { failed++; console.error("Bulk video download failed:", error); }
+        await new Promise(resolve => setTimeout(resolve, 900));
       }
-      showFileMessage("Download requests sent for " + audioFiles.length + " audio file(s).");
+      for (const file of imageFiles) {
+        try {
+          await downloadUrlToDevice(file.signedUrl, file.name, /\.png$/i.test(file.name) ? "image/png" : (/\.webp$/i.test(file.name) ? "image/webp" : "image/jpeg"), "Image download started.");
+          completed++;
+        } catch (error) { failed++; console.error("Bulk image download failed:", error); }
+        await new Promise(resolve => setTimeout(resolve, 900));
+      }
+      for (const file of audioFiles) {
+        if (await downloadSong(file.name)) completed++; else failed++;
+        await new Promise(resolve => setTimeout(resolve, 900));
+      }
+      showFileMessage("Download requests completed: " + completed + " of " + total + " file(s)." + (failed ? " " + failed + " could not be downloaded." : " Check your device Downloads folder."));
     } finally {
-      button.disabled = false;
-      button.textContent = "DOWNLOAD ALL";
+      if (button) { button.disabled = false; button.textContent = "DOWNLOAD ALL"; }
     }
   }
 
