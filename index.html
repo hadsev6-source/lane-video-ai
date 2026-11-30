@@ -1859,14 +1859,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   </div>
   <p class="mini-note" style="margin:10px 0 0">Себестойност: 0,035 USD/сек. при 480p; 0,05 USD/сек. при 768p за 30 сек. Цените са в USD и са закръглени до цент. Само за собственика; клиентските цени и кредити не се променят.</p>
 </div>
-<div id="laneCustomerProfilePricing" style="display:none;margin-top:18px;padding:16px;border:1px solid #356b55;border-radius:12px;background:#0d1914">
- <h3 style="margin:0 0 6px;color:#8ee0b4">AI MUSIC VIDEO · CLIENT CREDIT PRICES</h3>
- <p class="mini-note" style="margin:0 0 12px">HeyGen Video 1 · 480p · стандартна цена и цена с Precision Lip-Sync</p>
- <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:340px;text-align:left">
- <thead><tr style="color:#a8e8c7"><th style="padding:9px;border-bottom:1px solid #356b55">Продължителност</th><th style="padding:9px;border-bottom:1px solid #356b55">Стандартно видео</th><th style="padding:9px;border-bottom:1px solid #356b55">С Lip-Sync</th></tr></thead>
- <tbody id="laneCustomerProfilePricingRows"></tbody></table></div>
- <p class="mini-note" style="margin:10px 0 0">Клиентските цени са изчислени с 50% марж: 2× закръглената себестойност в LANE кредити. Lip-Sync включва допълнителната HeyGen цена от $0.029/сек.</p>
-</div>
 </div>
 </div>
 </section>
@@ -4947,11 +4939,8 @@ function updateLanePricingMode(){
  const owner=isLaneOwnerAccount();
  const ownerVideoPricing=document.getElementById("videoOwnerPricing");
  const ownerProfilePricing=document.getElementById("laneOwnerProfilePricing");
- const customerProfilePricing=document.getElementById("laneCustomerProfilePricing");
  if(ownerVideoPricing)ownerVideoPricing.style.display=owner?"block":"none";
  if(ownerProfilePricing)ownerProfilePricing.style.display=owner?"block":"none";
- if(customerProfilePricing)customerProfilePricing.style.display=currentUser&&!owner?"block":"none";
- updateLaneCustomerProfilePricing();
  if(!panel)return;
  if(!currentUser){panel.style.display="none";panel.textContent="";return;}
  panel.style.display="block";
@@ -5008,14 +4997,6 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",o
 }
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function laneCustomerMusicVideoCredits(providerUsd){return laneOwnerCredits(providerUsd)*2;}
-function updateLaneCustomerProfilePricing(){
- const body=document.getElementById("laneCustomerProfilePricingRows");if(!body)return;
- const durations=[5,8,10,15],baseRate=0.035,lipSyncRate=0.029;
- body.innerHTML=durations.map(seconds=>{
-  const normalUsd=seconds*baseRate,lipUsd=seconds*(baseRate+lipSyncRate);
-  return '<tr><td style="padding:9px;border-bottom:1px solid #244737">'+seconds+' сек.</td><td style="padding:9px;border-bottom:1px solid #244737">'+laneCustomerMusicVideoCredits(normalUsd)+' кредита</td><td style="padding:9px;border-bottom:1px solid #244737;font-weight:700;color:#a8e8c7">'+laneCustomerMusicVideoCredits(lipUsd)+' кредита</td></tr>';
- }).join("");
-}
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),durationEl=document.getElementById("danceMvDuration"),d=Number(durationEl?.value||15);if(!el)return;
  const owner=isLaneOwnerAccount(),resolution="480p",resolutionEl=document.getElementById("danceMvResolution"),lipSyncRate=0.029;
