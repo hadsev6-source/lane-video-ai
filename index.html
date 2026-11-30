@@ -3796,11 +3796,13 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     const description = document.getElementById("libraryFilterDescription");
     if (description) description.textContent = descriptions[kind] || descriptions.all;
 
+    // Filter the actual rows, not just a CSS class. This keeps the three
+    // folder views isolated even if another stylesheet overrides .hidden.
     document.querySelectorAll("#myFilesList .file-row").forEach(row => {
-      row.classList.toggle(
-        "hidden",
-        kind !== "all" && row.dataset.fileKind !== kind
-      );
+      const matches = kind === "all" || row.dataset.fileKind === kind;
+      row.hidden = !matches;
+      row.style.display = matches ? "" : "none";
+      row.classList.toggle("hidden", !matches);
     });
 
     const emptyCounts = {
@@ -4198,16 +4200,29 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       deleteButton.className = "danger-btn";
       deleteButton.textContent = "DELETE";
       deleteButton.onclick = async () => {
-        if (!confirm('Permanently delete "' + file.name + '"?')) return;
-        const { error: removeError } = await supabaseClient.storage
-          .from("user-generated-images")
-          .remove([file.path]);
-        if (removeError) {
-          showFileMessage("Could not delete image: " + removeError.message, true);
-          return;
+        if (!currentUser || deletingFile) return;
+        if (!confirm('Permanently delete "' + file.name + '" from your LANE library and storage? This cannot be undone.')) return;
+        deletingFile = true;
+        deleteButton.disabled = true;
+        deleteButton.textContent = "DELETING...";
+        showFileMessage("Deleting image from your LANE library...");
+        try {
+          const { error: removeError } = await supabaseClient.storage
+            .from("user-generated-images")
+            .remove([file.path]);
+          if (removeError) throw removeError;
+          currentImageFiles = currentImageFiles.filter(item => item.path !== file.path);
+          row.remove();
+          updateLibraryCounts();
+          showFileMessage("Image permanently deleted from LANE storage.");
+          await loadMyFiles();
+        } catch (removeError) {
+          showFileMessage("Could not delete image: " + (removeError?.message || String(removeError)), true);
+        } finally {
+          deletingFile = false;
+          deleteButton.disabled = false;
+          deleteButton.textContent = "DELETE";
         }
-        showFileMessage("Image deleted.");
-        await loadMyFiles();
       };
 
       const phoneButton = document.createElement("button");
@@ -4568,24 +4583,22 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
     const filePath = currentUser.id + "/" + fileName;
 
-    const { error } = await supabaseClient.storage
-      .from("user-songs")
-      .remove([filePath]);
+    try {
+      const { error } = await supabaseClient.storage
+        .from("user-songs")
+        .remove([filePath]);
+      if (error) throw error;
 
-    deletingFile = false;
-
-    if (error) {
-      showFileMessage("Could not delete file: " + error.message, true);
-      return;
+      currentFiles = currentFiles.filter(file => file.name !== fileName);
+      if (currentAudioUrl) stopSongPreview();
+      updateLibraryCounts();
+      showFileMessage("Song permanently deleted from LANE storage.");
+      await loadMyFiles();
+    } catch (error) {
+      showFileMessage("Could not delete song: " + (error?.message || String(error)), true);
+    } finally {
+      deletingFile = false;
     }
-
-    if (currentAudioUrl) {
-      stopSongPreview();
-    }
-
-    showFileMessage("Song deleted successfully.");
-
-    await loadMyFiles();
   }
 
   // BASIC HTML ESCAPING
