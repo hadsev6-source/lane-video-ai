@@ -2851,6 +2851,18 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         if(!bar){bar=document.createElement("button");bar.id="laneGenerationActivity";bar.type="button";bar.style.cssText="position:fixed;right:14px;bottom:14px;z-index:2500;max-width:min(420px,calc(100vw - 28px));padding:12px 16px;border:1px solid #ff9d19;border-radius:12px;background:#17100a;color:#fff;box-shadow:0 8px 28px #0009;text-align:left;cursor:pointer";bar.onclick=()=>openMyFilesModal();document.body.appendChild(bar);}
         bar.textContent=active.length+" generation task(s) still processing · Open My Files";
       }else if(bar){bar.remove();}
+      const recentlyCompletedMusic=await supabaseClient.from("music_generation_jobs").select("id,title,updated_at").eq("user_id",uid).eq("status","completed").gte("updated_at",new Date(Date.now()-24*60*60*1000).toISOString()).order("updated_at",{ascending:false}).limit(5);
+      if(!recentlyCompletedMusic.error){
+        for(const job of (recentlyCompletedMusic.data||[]).reverse()){
+          const key="lane_music_ready_"+uid+"_"+job.id;
+          try{
+            if(!localStorage.getItem(key)){
+              localStorage.setItem(key,"1");
+              if(typeof showLaneReadyToast==="function")showLaneReadyToast("Your music is ready",(job.title||"Your generated music")+" has been saved in My Files → Music.");
+            }
+          }catch(_){}
+        }
+      }
       const notifications=await supabaseClient.from("video_notifications").select("id,event,message,created_at").eq("user_id",uid).is("read_at",null).order("created_at",{ascending:false}).limit(5);
       if(!notifications.error){
         for(const n of (notifications.data||[]).reverse()){
