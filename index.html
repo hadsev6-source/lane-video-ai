@@ -4802,11 +4802,11 @@ function laneShowSelectedPrice(duration,providerUsd,title,ownerRounding="ceil",o
 function laneCustomerCredits(usd){return Math.max(1,Math.ceil(Number(usd)*0.9168*140*1.50));}
 function updateDanceMvPrice(){
  const el=document.getElementById("danceMvPrice"),d=Number(document.getElementById("danceMvDuration")?.value||15);if(!el)return;
- const owner=isLaneOwnerAccount(),resolution=document.getElementById("danceMvResolution")?.value||"768p",lipSync=document.getElementById("danceMvLipSync")?.value==="on",rate=owner?(resolution==="768p"?0.05:0.035)+(lipSync?0.029:0):0.03,rows=laneBuildPriceRows([5,8,10,15],rate,null,"round");
+ const owner=isLaneOwnerAccount(),resolution=document.getElementById("danceMvResolution")?.value||"768p",lipSync=document.getElementById("danceMvLipSync")?.value==="on",rate=owner?(resolution==="768p"?0.06:0.04)+(lipSync?0.029:0):0.03,rows=laneBuildPriceRows([5,8,10,15],rate,null,"round");
  const selected=rows.find(r=>r.seconds===d);
  const usdLabel=usd=>new Intl.NumberFormat("bg-BG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(usd))+"$";
  if(owner){
-  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · '+resolution+' · OWNER COST ESTIMATE</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Duration</th><th style="padding:8px;border-bottom:1px solid #5a3b18">USD</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE credits</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+r.seconds+' sec · '+resolution+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+usdLabel(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div class="mini-note" style="margin-top:7px">Reference-to-Video estimate: $0.035/sec at 480p or $0.05/sec at 768p. Precision Lip-sync adds an estimated $0.029/sec. Owner-only estimate.</div>';
+  el.innerHTML='<div style="font-weight:700;margin-bottom:7px">HEYGEN VIDEO 1 · '+resolution+' · OWNER COST ESTIMATE</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:310px;text-align:left"><thead><tr style="color:#ffcf91"><th style="padding:8px;border-bottom:1px solid #5a3b18">Duration</th><th style="padding:8px;border-bottom:1px solid #5a3b18">USD</th><th style="padding:8px;border-bottom:1px solid #5a3b18">LANE credits</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.seconds===d?' style="background:#33230f;color:#ffd18d;font-weight:700"':'')+'><td style="padding:8px;border-bottom:1px solid #392918">'+r.seconds+' sec · '+resolution+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+usdLabel(r.usd)+'</td><td style="padding:8px;border-bottom:1px solid #392918">'+r.ownerCredits+'</td></tr>').join('')+'</tbody></table></div><div class="mini-note" style="margin-top:7px">Reference-to-Video estimate: $0.04/sec at 480p or $0.06/sec at 768p, matching HeyGen provider rates. Precision Lip-sync adds an estimated $0.029/sec. Owner-only estimate.</div>';
  }else{
   lanePriceBreakdown(el,rows,false,"AI MUSIC VIDEO · HEYGEN VIDEO 1");
  }
@@ -5318,8 +5318,9 @@ async function startDanceMusicVideoGeneration(){
  if(missing.length){status.textContent="Before generating, please complete: "+missing.join(", ")+". No price quote or generation has been started.";return;}
  if(!danceMvDecodedAudio||!selection){status.textContent="Please wait until the uploaded MP3 waveform has finished loading.";return;}
  if(danceMvDecodedAudio.duration<duration){status.textContent="The uploaded MP3 is shorter than the selected video duration.";return;}
- if(![5,10,15,30].includes(duration)){status.textContent="Choose 5, 10, 15 or 30 seconds.";return;}
- if(imageFiles.length>9){status.textContent="HeyGen accepts up to 9 reference photos per video. Please select 9 or fewer.";return;}\n if(imageFiles.some(f=>f.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(f.type))){status.textContent="Each reference photo must be JPG, PNG or WEBP and under 10 MB.";return;}
+ if(![5,8,10,15].includes(duration)){status.textContent="Choose 5, 8, 10 or 15 seconds.";return;}
+ if(imageFiles.length>9){status.textContent="HeyGen accepts up to 9 reference photos per video. Please select 9 or fewer.";return;}
+ if(imageFiles.some(f=>f.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(f.type))){status.textContent="Each reference photo must be JPG, PNG or WEBP and under 10 MB.";return;}
  const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
  button.disabled=true;button.textContent="PREPARING SELECTED AUDIO...";result.replaceChildren();
  let uploadedPath="",uploadedImagePath="",uploadedImagePaths=[],serverOwnsUploads=false,generationPending=false;
@@ -5335,7 +5336,7 @@ async function startDanceMusicVideoGeneration(){
   if(imageMode==="upload"){
    for(const imageFile of imageFiles){
     const path=currentUser.id+"/.lane_mv_image_"+crypto.randomUUID()+"."+(imageFile.type==="image/jpeg"?"jpg":imageFile.type==="image/png"?"png":"webp");
-    const {error:imageUploadError}=await supabaseClient.storage.from("user-songs").upload(path,imageFile,{contentType:imageFile.type,upsert:false});
+    const {error:imageUploadError}=await supabaseClient.storage.from("dance-studio-references").upload(path,imageFile,{contentType:imageFile.type,upsert:false});
     if(imageUploadError)throw new Error("Could not upload reference photo: "+imageUploadError.message);
     uploadedImagePaths.push(path);
    }
@@ -5351,7 +5352,8 @@ async function startDanceMusicVideoGeneration(){
    const check=await supabaseClient.functions.invoke("generate-heygen-music-video",{body:{action:"status",generationId:data.generationId}});
    const d=check.data;
    if(check.error||!d||d.error){status.textContent="HeyGen accepted the task. Rechecking its status...";continue;}
-   if(d.stage==="LIP_SYNC"){status.textContent="Video created. HeyGen is now synchronizing the performer’s lips to the song...";button.textContent="SYNCHRONIZING LIPS...";continue;}\n   if(d.stage==="VIDEO_FALLBACK"){status.textContent="Lip-sync was unavailable. HeyGen is finishing the original video without lip-sync...";button.textContent="FINISHING VIDEO...";continue;}
+   if(d.stage==="LIP_SYNC"){status.textContent="Video created. HeyGen is now synchronizing the performer’s lips to the song...";button.textContent="SYNCHRONIZING LIPS...";continue;}
+   if(d.stage==="VIDEO_FALLBACK"){status.textContent="Lip-sync was unavailable. HeyGen is finishing the original video without lip-sync...";button.textContent="FINISHING VIDEO...";continue;}
    if(d.status==="SUCCEEDED"&&(d.output||d.videoUrl)){
     const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=d.output||d.videoUrl;video.style.width="100%";video.style.marginTop="12px";
     const link=document.createElement("a");link.href=video.src;link.target="_blank";link.rel="noopener";link.download="lane-ai-heygen-music-video.mp4";link.className="primary-btn";link.textContent="DOWNLOAD MUSIC VIDEO";link.style.display="inline-flex";link.style.marginTop="10px";
@@ -5363,7 +5365,7 @@ async function startDanceMusicVideoGeneration(){
   if(!finished){generationPending=true;status.textContent="The video is still processing. The Generate button remains locked to prevent duplicate paid jobs. Check My Files before starting another request. Task: "+data.taskId;button.textContent="GENERATION STILL PROCESSING";}
  }catch(error){generationPending=false;status.textContent=error.message||"HeyGen music video generation failed.";}
  finally{
-  if(!serverOwnsUploads){if(uploadedPath)supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});if(uploadedImagePaths.length)supabaseClient.storage.from("user-songs").remove(uploadedImagePaths).catch(()=>{});else if(uploadedImagePath)supabaseClient.storage.from("user-songs").remove([uploadedImagePath]).catch(()=>{});}
+  if(!serverOwnsUploads){if(uploadedPath)supabaseClient.storage.from("user-songs").remove([uploadedPath]).catch(()=>{});if(uploadedImagePaths.length)supabaseClient.storage.from("dance-studio-references").remove(uploadedImagePaths).catch(()=>{});else if(uploadedImagePath)supabaseClient.storage.from("dance-studio-references").remove([uploadedImagePath]).catch(()=>{});}
   if(!generationPending){button.disabled=false;button.textContent="GENERATE MUSIC VIDEO";}
  }
 }
