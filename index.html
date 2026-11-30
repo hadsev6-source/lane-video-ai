@@ -2831,6 +2831,46 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   let currentAudioUrl = null;
   let deletingFile = false;
 
+  let laneActivityTimer = null;
+  let laneActivityBusy = false;
+  let laneActivitySeen = new Set();
+  async function refreshLaneGenerationActivity(){
+    if(!currentUser || laneActivityBusy) return;
+    laneActivityBusy = true;
+    try{
+      const uid=currentUser.id;
+      const [videos,music]=await Promise.all([
+        supabaseClient.from("video_generations").select("id,status,model,created_at").eq("user_id",uid).in("status",["SUBMITTING","PENDING","QUEUED","CREATED","PROCESSING","RUNNING","IN_PROGRESS","LIP_SYNC"]).order("created_at",{ascending:false}).limit(12),
+        supabaseClient.from("music_generation_jobs").select("id,status,title,created_at").eq("user_id",uid).in("status",["queued","processing"]).order("created_at",{ascending:false}).limit(12)
+      ]);
+      if(videos.error) throw videos.error;
+      if(music.error) throw music.error;
+      const active=[...(videos.data||[]).map(x=>({...x,kind:"video"})),...(music.data||[]).map(x=>({...x,kind:"music"}))];
+      let bar=document.getElementById("laneGenerationActivity");
+      if(active.length){
+        if(!bar){bar=document.createElement("button");bar.id="laneGenerationActivity";bar.type="button";bar.style.cssText="position:fixed;right:14px;bottom:14px;z-index:2500;max-width:min(420px,calc(100vw - 28px));padding:12px 16px;border:1px solid #ff9d19;border-radius:12px;background:#17100a;color:#fff;box-shadow:0 8px 28px #0009;text-align:left;cursor:pointer";bar.onclick=()=>openMyFilesModal();document.body.appendChild(bar);}
+        bar.textContent=active.length+" generation task(s) still processing · Open My Files";
+      }else if(bar){bar.remove();}
+      const notifications=await supabaseClient.from("video_notifications").select("id,event,message,created_at").eq("user_id",uid).is("read_at",null).order("created_at",{ascending:false}).limit(5);
+      if(!notifications.error){
+        for(const n of (notifications.data||[]).reverse()){
+          if(laneActivitySeen.has(n.id)) continue;
+          laneActivitySeen.add(n.id);
+          if(typeof showLaneReadyToast==="function") showLaneReadyToast(n.event==="SUCCEEDED"?"Your video is ready":"Video generation update",n.message||"Open My Files to view the result.");
+          await supabaseClient.from("video_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id).eq("user_id",uid);
+        }
+      }
+      if(document.getElementById("myFilesModal")?.classList.contains("open")) await loadMyFiles();
+    }catch(error){console.warn("Could not refresh generation activity:",error?.message||error);}
+    finally{laneActivityBusy=false;}
+  }
+  function startLaneGenerationActivity(){
+    if(laneActivityTimer) clearInterval(laneActivityTimer);
+    refreshLaneGenerationActivity();
+    laneActivityTimer=setInterval(refreshLaneGenerationActivity,20000);
+  }
+
+
 
 
   function setLaneGenerationProgress(container,label,complete=false){
@@ -5385,6 +5425,8 @@ async function startDanceMusicVideoGeneration(){
  if(imageFiles.length>9){status.textContent="HeyGen accepts up to 9 reference photos per video. Please select 9 or fewer.";return;}
  if(imageFiles.some(f=>f.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(f.type))){status.textContent="Each reference photo must be JPG, PNG or WEBP and under 10 MB.";return;}
  const start=Number(selection.start)||0,end=start+duration;if(end>danceMvDecodedAudio.duration+.02){status.textContent="The selected audio segment is not long enough. Please choose another start position or a shorter duration.";return;}
+ const priceText=document.getElementById("danceMvPrice")?.innerText?.trim()||"The displayed generation price";
+ if(!window.confirm("Please confirm your music video request.\\n\\nTitle: "+title+"\\nDuration: "+duration+" seconds\\nLip-sync: "+(document.getElementById("danceMvLipSync")?.value==="on"?"ON":"OFF")+"\\n"+priceText+"\\n\\nCredits will be charged only after you confirm and the generation request is accepted. Continue?"))return;
  button.disabled=true;button.textContent="PREPARING SELECTED AUDIO...";result.replaceChildren();
  let uploadedPath="",uploadedImagePath="",uploadedImagePaths=[],serverOwnsUploads=false,generationPending=false;
  try{
