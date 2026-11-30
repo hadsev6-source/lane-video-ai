@@ -4380,9 +4380,14 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       // Ask the authenticated Edge Function to create the signed URL with
       // its service-role client. Browser-side createSignedUrl can fail when
       // Storage SELECT policies do not permit the user's session to sign URLs.
-      const videoStatusFunction = video.model === "heygen-reference-music-video"
-        ? "generate-heygen-music-video"
-        : "generate-video";
+      const videoStatusFunction = ({
+        "heygen-reference-music-video": "generate-heygen-music-video",
+        "wavespeed-infinitetalk-music-video": "generate-infinitetalk-music-video",
+        "wavespeed_music_video": "wavespeed-music-video",
+        "wavespeed-music-video-short": "generate-music-video",
+        "seedance-2.5-flash-dance": "generate-music-video",
+        "omn_music_video": "omn-music-video"
+      })[video.model] || "generate-video";
       const { data: videoLinkData, error: videoLinkError } = await supabaseClient.functions.invoke(
         videoStatusFunction,
         { body: { action: "status", generationId: video.id } }
@@ -4397,8 +4402,8 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       } else {
         console.error("Could not prepare video preview URL:", videoLinkError, videoLinkData);
         const detail = videoLinkData?.error || videoLinkError?.message || "Signed video link unavailable.";
-        playerStatus.textContent = "Could not prepare video: " + detail;
-        showFileMessage("Could not prepare video: " + detail, true);
+        console.warn("Video preview link is temporarily unavailable:", video.model, detail);
+        playerStatus.textContent = "Preview link temporarily unavailable. Use OPEN VIDEO or press REFRESH.";
       }
 
       const details = document.createElement("div");
@@ -4817,8 +4822,12 @@ async function continueToPayment() {
 
 function openMyFilesModal(event){if(event)event.preventDefault();const m=document.getElementById("myFilesModal"),sec=document.getElementById("myfiles"),host=document.getElementById("myFilesModalContent");if(sec&&host&&sec.parentElement!==host)host.appendChild(sec);m.classList.add("open");document.body.classList.add("my-files-open");const menu=document.querySelector(".main-menu");if(menu)menu.open=false;if(currentUser&&typeof loadMyFiles==="function")loadMyFiles();}
 function closeMyFilesModal(){document.getElementById("myFilesModal").classList.remove("open");document.body.classList.remove("my-files-open");}
-function showLaneReadyToast(title,message,url){document.getElementById("laneReadyTitle").textContent=title;document.getElementById("laneReadyMessage").textContent=message;const b=document.getElementById("laneReadyOpen");b.style.display=url?"":"none";if(url)b.onclick=()=>window.open(url,"_blank","noopener,noreferrer");document.getElementById("laneReadyToast").classList.add("show");}
-function dismissReadyToast(){document.getElementById("laneReadyToast").classList.remove("show");}
+function showLaneReadyToast(title,message,url){
+  if(typeof showFileMessage==="function") showFileMessage((title||"Ready")+" · "+(message||"Your file is available in My Files."));
+  const panel=document.getElementById("laneReadyToast");
+  if(panel) panel.classList.remove("show");
+}
+function dismissReadyToast(){const panel=document.getElementById("laneReadyToast");if(panel)panel.classList.remove("show");}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMyFilesModal();});document.addEventListener("click",e=>{if(e.target===document.getElementById("myFilesModal"))closeMyFilesModal();});
 function openStudioSection(sectionId) {
   const modal = document.getElementById("studioWorkspaceModal");
