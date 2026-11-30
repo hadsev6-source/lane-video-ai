@@ -5521,7 +5521,7 @@ function setupDanceMvAudioEditor(){
   const len=getDanceMvDuration(),d=danceMvDecodedAudio?.duration||0;
   if(d&&d<len){document.getElementById("danceMvStatus").textContent="The uploaded track is shorter than "+len+" seconds. Upload a longer MP3.";return;}
   if(d){const start=Math.min(window.danceMvAudioSelection?.start||0,d-len);window.danceMvAudioSelection={start,end:start+len};updateDanceMvWaveSelection();}
-  if(isLaneOwnerAccount()){updateDanceMvPrice();}else{const label=document.getElementById("danceMvPrice");if(label)label.textContent="Selected video length: "+(len>=60?(len/60)+" minute(s)":len+" seconds")+". The same-length audio segment will be used.";}
+  updateDanceMvPrice();
  });
  document.getElementById("danceMvClipStart")?.addEventListener("input",e=>{const d=danceMvDecodedAudio?.duration||0,len=getDanceMvDuration(),start=Math.max(0,Math.min(Number(e.target.value)||0,d-len));window.danceMvAudioSelection={start,end:start+len};updateDanceMvWaveSelection();});
  document.getElementById("danceMvPreviewSelection")?.addEventListener("click",playDanceMvSelection);
