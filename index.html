@@ -6556,7 +6556,17 @@ function closeDanceStudioPreview(){
   {id:"cartoon",name:"Cartoon",cat:"Transform",filter:"saturate(1.8) contrast(1.5)",overlay:"cartoon"},
   {id:"magic",name:"Magic Particles",cat:"Magic",filter:"saturate(1.3) contrast(1.08) brightness(1.06)",overlay:"magic"},
   {id:"ice",name:"Ice Blue",cat:"Magic",filter:"hue-rotate(165deg) saturate(1.18) contrast(1.08)",overlay:"ice"},
-  {id:"fire",name:"Fire Glow",cat:"Magic",filter:"sepia(.35) saturate(1.7) contrast(1.1)",overlay:"fire"}
+  {id:"fire",name:"Fire Glow",cat:"Magic",filter:"sepia(.35) saturate(1.7) contrast(1.1)",overlay:"fire"},
+  {id:"halfneon",name:"Half Neon",cat:"Artistic",filter:"saturate(1.45) contrast(1.18)",overlay:"halfneon"},
+  {id:"double",name:"Double Exposure",cat:"Artistic",filter:"contrast(1.12) saturate(1.18)",overlay:"double"},
+  {id:"splitlight",name:"Dramatic Split Light",cat:"Cinematic",filter:"contrast(1.35) saturate(1.12)",overlay:"splitlight"},
+  {id:"glitch",name:"Glitch Art",cat:"Transform",filter:"contrast(1.2) saturate(1.35)",overlay:"glitch"},
+  {id:"mirror",name:"Mirror Effect",cat:"Transform",filter:"saturate(1.12) contrast(1.08)",overlay:"mirror"},
+  {id:"prism",name:"Prism",cat:"Magic",filter:"saturate(1.5) contrast(1.08)",overlay:"prism"},
+  {id:"anaglyph",name:"3D Anaglyph",cat:"Transform",filter:"contrast(1.12) saturate(1.15)",overlay:"anaglyph"},
+  {id:"splash",name:"Color Splash",cat:"Artistic",filter:"contrast(1.12)",overlay:"splash"},
+  {id:"edges",name:"Glowing Edges",cat:"Artistic",filter:"grayscale(1) contrast(1.8)",overlay:"edges"},
+  {id:"cyberpunk",name:"Cyberpunk",cat:"Transform",filter:"hue-rotate(300deg) saturate(1.65) contrast(1.2)",overlay:"cyberpunk"}
  ];
  const filterMap={
   neon:"saturate(1.45) contrast(1.12) brightness(1.05)",gold:"sepia(.28) saturate(1.35) brightness(1.08)",
@@ -6568,7 +6578,12 @@ function closeDanceStudioPreview(){
   beauty:"brightness(1.12) saturate(1.12) contrast(.94)",portrait:"sepia(.14) saturate(1.18) brightness(1.06)",
   anime:"saturate(1.55) contrast(1.35) brightness(1.05)",cartoon:"saturate(1.8) contrast(1.5)",
   magic:"saturate(1.3) contrast(1.08) brightness(1.06)",ice:"hue-rotate(165deg) saturate(1.18) contrast(1.08)",
-  fire:"sepia(.35) saturate(1.7) contrast(1.1)"
+  fire:"sepia(.35) saturate(1.7) contrast(1.1)",
+  halfneon:"saturate(1.45) contrast(1.18)",double:"contrast(1.12) saturate(1.18)",
+  splitlight:"contrast(1.35) saturate(1.12)",glitch:"contrast(1.2) saturate(1.35)",
+  mirror:"saturate(1.12) contrast(1.08)",prism:"saturate(1.5) contrast(1.08)",
+  anaglyph:"contrast(1.12) saturate(1.15)",splash:"contrast(1.12)",
+  edges:"grayscale(1) contrast(1.8)",cyberpunk:"hue-rotate(300deg) saturate(1.65) contrast(1.2)"
  };
  function activeEffect(){return effects.find(e=>e.id===selected)||effects[0];}
  function drawCover(ctx,source,w,h){
@@ -6603,6 +6618,49 @@ function closeDanceStudioPreview(){
   }
   ctx.restore();
  }
+ function applyCreativeTransform(ctx,w,h,type,amount){
+  if(!type||amount<=0)return;
+  ctx.save();
+  if(type==="halfneon"){
+   ctx.beginPath();ctx.rect(w*.5,0,w*.5,h);ctx.clip();
+   const g=ctx.createLinearGradient(w*.5,0,w,h);g.addColorStop(0,"rgba(0,220,255,.12)");g.addColorStop(.5,"rgba(150,0,255,.28)");g.addColorStop(1,"rgba(255,0,130,.38)");
+   ctx.globalAlpha=amount;ctx.fillStyle=g;ctx.fillRect(w*.5,0,w*.5,h);
+   ctx.globalAlpha=amount*.75;ctx.strokeStyle="#65eaff";ctx.lineWidth=Math.max(2,w/500);ctx.beginPath();ctx.moveTo(w*.5,0);ctx.lineTo(w*.5,h);ctx.stroke();
+  }else if(type==="double"){
+   const copy=document.createElement("canvas");copy.width=w;copy.height=h;const c=copy.getContext("2d");
+   c.translate(w,0);c.scale(-1,1);c.globalAlpha=.42;c.drawImage(ctx.canvas,0,0);
+   ctx.globalAlpha=amount*.45;ctx.globalCompositeOperation="screen";ctx.drawImage(copy,w*.035,h*.015,w*.93,h*.93);
+  }else if(type==="splitlight"){
+   const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,"rgba(255,35,15,.42)");g.addColorStop(.48,"rgba(255,35,15,.02)");g.addColorStop(.52,"rgba(0,0,0,.02)");g.addColorStop(1,"rgba(0,90,255,.42)");
+   ctx.globalAlpha=amount;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  }else if(type==="glitch"){
+   const strip=document.createElement("canvas");strip.width=w;strip.height=h;const c=strip.getContext("2d");
+   c.drawImage(ctx.canvas,0,0);ctx.globalAlpha=amount*.8;
+   for(let i=0;i<9;i++){const y=((i*137+31)%997)/997*h,hh=Math.max(2,h*.012);ctx.drawImage(strip,0,y,w,hh,(i%2?1:-1)*w*.018,y,w,hh);}
+   ctx.globalAlpha=amount*.45;ctx.fillStyle="#00eaff";ctx.fillRect(w*.08,h*.22,w*.18,Math.max(2,h*.006));ctx.fillStyle="#ff176b";ctx.fillRect(w*.68,h*.71,w*.22,Math.max(2,h*.008));
+  }else if(type==="mirror"){
+   const copy=document.createElement("canvas");copy.width=w;copy.height=h;const c=copy.getContext("2d");c.drawImage(ctx.canvas,0,0);
+   ctx.globalAlpha=amount;ctx.save();ctx.beginPath();ctx.rect(w/2,0,w/2,h);ctx.clip();ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(copy,0,0);ctx.restore();
+  }else if(type==="prism"||type==="cyberpunk"){
+   const g=ctx.createLinearGradient(0,0,w,h);
+   if(type==="prism"){g.addColorStop(0,"rgba(255,0,120,.25)");g.addColorStop(.35,"rgba(0,220,255,.18)");g.addColorStop(.7,"rgba(160,70,255,.25)");g.addColorStop(1,"rgba(255,210,0,.2)");}
+   else{g.addColorStop(0,"rgba(0,245,255,.28)");g.addColorStop(.5,"rgba(100,0,180,.08)");g.addColorStop(1,"rgba(255,0,90,.32)");}
+   ctx.globalAlpha=amount;ctx.globalCompositeOperation="screen";ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  }else if(type==="anaglyph"){
+   const img=ctx.getImageData(0,0,w,h),d=img.data,copy=new Uint8ClampedArray(d);
+   const shift=Math.max(2,Math.round(w*.006));
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,ri=(y*w+Math.max(0,x-shift))*4,bi=(y*w+Math.min(w-1,x+shift))*4;d[i]=copy[ri];d[i+1]=copy[i+1];d[i+2]=copy[bi+2];}
+   ctx.globalAlpha=amount;ctx.putImageData(img,0,0);
+  }else if(type==="splash"){
+   const img=ctx.getImageData(0,0,w,h),d=img.data;
+   for(let i=0;i<d.length;i+=4){const max=Math.max(d[i],d[i+1],d[i+2]),min=Math.min(d[i],d[i+1],d[i+2]),sat=max?((max-min)/max):0;
+    if(!(d[i]>d[i+1]*1.18&&d[i]>d[i+2]*1.12&&sat>.22)){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=d[i]* (1-amount)+y*amount;d[i+1]=d[i+1]*(1-amount)+y*amount;d[i+2]=d[i+2]*(1-amount)+y*amount;}
+   }ctx.putImageData(img,0,0);
+  }else if(type==="edges"){
+   ctx.globalAlpha=amount*.75;ctx.globalCompositeOperation="screen";ctx.filter="invert(1) grayscale(1) contrast(3)";ctx.drawImage(ctx.canvas,0,0);ctx.filter="none";
+  }
+  ctx.restore();
+ }
  function render(){
   if(!photo)return;
   const w=originalCanvas.width,h=originalCanvas.height;
@@ -6619,6 +6677,7 @@ function closeDanceStudioPreview(){
    t.clearRect(0,0,w,h);t.imageSmoothingEnabled=true;t.imageSmoothingQuality="high";t.drawImage(small,0,0,w,h);
   }
   const alpha=Number(intensity.value)/100;
+  applyCreativeTransform(t,w,h,selected,alpha);
   resultCtx.clearRect(0,0,w,h);resultCtx.drawImage(originalCanvas,0,0);
   resultCtx.globalAlpha=alpha;resultCtx.drawImage(temp,0,0);resultCtx.globalAlpha=1;
   overlayEffect(resultCtx,w,h,activeEffect().overlay,alpha);
