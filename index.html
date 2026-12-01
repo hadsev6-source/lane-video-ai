@@ -4726,8 +4726,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       player.style.width = "100%";
       player.style.maxWidth = "100%";
       player.style.marginTop = "10px";
-      // Use the branded LANE AI player in My Files, not the browser's native audio controls.
-      attachLaneMusicVisualizer(player, file.name.replace(/\\.mp3$/i, "").replace(/[_-]+/g, " "));
+      // Attach the branded player after the audio element is mounted in its row.
       const audioPath = currentUser.id + "/" + file.name;
       supabaseClient.storage.from("user-songs")
         .createSignedUrl(audioPath, 3600)
@@ -4791,6 +4790,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       details.append(player, actions);
       row.appendChild(details);
       list.appendChild(row);
+      attachLaneMusicVisualizer(player, file.name.replace(/\.mp3$/i, "").replace(/[_-]+/g, " "));
     });
 
     const visibleCount = activeLibraryFilter === "audio" ? currentFiles.length :
