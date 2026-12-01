@@ -2074,41 +2074,42 @@ body{background:#050505!important}
 
 
 <style id="lane-generator-icon-refresh">
-/* Keep the original compact generator rows; refresh only their icon treatment */
+/* Compact premium black & amber generator shortcuts */
 .lane-create-section{padding:8px clamp(18px,4.5vw,64px) 42px!important}
-.lane-create-section>h2,.lane-create-section>.lane-create-intro{text-align:left!important}
-.lane-create-section>.lane-create-intro{margin:4px 0 18px!important}
+.lane-create-section>h2{font-family:Inter,"Segoe UI",sans-serif!important;font-weight:900!important;letter-spacing:-.045em!important}
+.lane-create-section>h2 span{color:#ff982b!important;text-shadow:0 0 18px #ff8a2433!important}
+.lane-create-section>.lane-create-intro{margin:4px 0 18px!important;color:#c9c0b5!important;font-size:14px!important;letter-spacing:.01em!important}
 .lane-create-section>.lane-generator-row{
- display:grid!important;grid-template-columns:58px minmax(0,1fr) 34px!important;
- align-items:center!important;gap:13px!important;min-height:76px!important;
- max-width:none!important;margin:9px 0!important;padding:8px 12px!important;
- border:1px solid #6f431d!important;border-radius:15px!important;
- background:linear-gradient(105deg,#17110b 0%,#0b0b0b 76%)!important;
- box-shadow:0 4px 14px #0008,inset 0 0 18px #f28a1410!important;
- transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease!important;
+ display:grid!important;grid-template-columns:58px minmax(0,1fr) 34px!important;align-items:center!important;
+ gap:13px!important;min-height:76px!important;max-width:none!important;margin:9px 0!important;padding:8px 12px!important;
+ border:1px solid #49301b!important;border-radius:14px!important;
+ background:linear-gradient(105deg,#17120e 0%,#0d0c0b 58%,#090909 100%)!important;
+ box-shadow:0 4px 14px #0009,inset 0 1px 0 #ffffff08!important;
+ transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease,background .2s ease!important;
 }
-.lane-create-section>.lane-generator-row:hover{transform:translateY(-2px)!important;border-color:#ff9d2e!important;box-shadow:0 7px 20px #0009,0 0 16px #ff941f22!important}
+.lane-create-section>.lane-generator-row:hover{transform:translateY(-2px)!important;border-color:#e88a2a!important;background:linear-gradient(105deg,#21160d,#0c0b0a 70%)!important;box-shadow:0 7px 22px #000b,0 0 18px #ff941f20!important}
 .lane-create-section .lane-generator-icon{
- width:52px!important;height:52px!important;display:grid!important;place-items:center!important;
- border:1px solid #ff9a2c!important;border-radius:13px!important;
- background:linear-gradient(145deg,#ffad3d,#d96b0b)!important;
+ position:relative!important;width:52px!important;height:52px!important;display:grid!important;place-items:center!important;
+ border:1px solid #f59a38!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#ffb64d 0%,#f28a1c 52%,#bd5b0a 100%)!important;
  color:#17100a!important;text-shadow:none!important;font-size:0!important;
- box-shadow:inset 0 1px 0 #ffffff66,0 3px 12px #ff941f30!important;
+ box-shadow:inset 0 1px 0 #ffffff77,0 3px 13px #f28a1c30!important;
 }
-.lane-generator-icon svg{width:29px!important;height:29px!important;display:block!important}
-.lane-create-section .lane-generator-music .lane-generator-icon{background:linear-gradient(145deg,#ffbd55,#e87912)!important;color:#17100a!important}
-.lane-create-section .lane-generator-image .lane-generator-icon{background:linear-gradient(145deg,#ffa83b,#d96c0b)!important;color:#17100a!important}
+.lane-create-section .lane-generator-icon:after{content:"";position:absolute;inset:4px;border:1px solid #fff3;border-radius:9px;pointer-events:none}
+.lane-generator-icon svg{width:28px!important;height:28px!important;display:block!important;filter:drop-shadow(0 1px 1px #fff3)!important}
+.lane-create-section .lane-generator-music .lane-generator-icon,.lane-create-section .lane-generator-image .lane-generator-icon{background:linear-gradient(145deg,#ffb64d 0%,#f28a1c 52%,#bd5b0a 100%)!important;color:#17100a!important}
 .lane-create-section>.lane-generator-row>span:nth-child(2){display:flex!important;flex-direction:column!important;gap:3px!important}
-.lane-create-section>.lane-generator-row strong{font-size:clamp(15px,1.8vw,19px)!important;letter-spacing:-.02em!important}
-.lane-create-section>.lane-generator-row small{font-size:12px!important;color:#c9c1b8!important}
-.lane-create-section>.lane-generator-row>b{width:30px!important;height:30px!important;font-size:20px!important;background:#f39220!important;color:#130d07!important}
+.lane-create-section>.lane-generator-row strong{font-family:Inter,"Segoe UI",sans-serif!important;font-size:clamp(15px,1.8vw,18px)!important;font-weight:800!important;letter-spacing:-.035em!important;color:#fff!important}
+.lane-create-section>.lane-generator-row small{font-family:Inter,"Segoe UI",sans-serif!important;font-size:11px!important;font-weight:500!important;letter-spacing:.01em!important;color:#bdb4aa!important}
+.lane-create-section>.lane-generator-row>b{width:29px!important;height:29px!important;border:1px solid #f7a13c!important;border-radius:50%!important;background:#17100a!important;color:#ffad43!important;font-size:19px!important;transition:background .2s,color .2s!important}
+.lane-create-section>.lane-generator-row:hover>b{background:#ff9a2c!important;color:#17100a!important}
 @media(max-width:700px){
- .lane-create-section>.lane-generator-row{grid-template-columns:50px minmax(0,1fr) 28px!important;min-height:68px!important;gap:10px!important;padding:7px 9px!important;border-radius:13px!important}
- .lane-create-section .lane-generator-icon{width:46px!important;height:46px!important;border-radius:11px!important}
- .lane-generator-icon svg{width:25px!important;height:25px!important}
- .lane-create-section>.lane-generator-row strong{font-size:15px!important}
- .lane-create-section>.lane-generator-row small{font-size:11px!important}
- .lane-create-section>.lane-generator-row>b{width:26px!important;height:26px!important;font-size:17px!important}
+ .lane-create-section>.lane-generator-row{grid-template-columns:49px minmax(0,1fr) 27px!important;min-height:66px!important;gap:10px!important;padding:7px 9px!important;border-radius:12px!important}
+ .lane-create-section .lane-generator-icon{width:45px!important;height:45px!important;border-radius:11px!important}
+ .lane-generator-icon svg{width:24px!important;height:24px!important}
+ .lane-create-section>.lane-generator-row strong{font-size:14px!important}
+ .lane-create-section>.lane-generator-row small{font-size:10px!important}
+ .lane-create-section>.lane-generator-row>b{width:25px!important;height:25px!important;font-size:16px!important}
 }
 </style>
 
