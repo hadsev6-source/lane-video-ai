@@ -1779,6 +1779,23 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 </style>
 
+
+<style id="lane-music-visualizer-styles">
+.lane-music-visualizer{margin:18px 0 12px;padding:17px 18px 14px;border:1px solid rgba(255,154,45,.35);border-radius:16px;background:radial-gradient(ellipse at 50% 120%,rgba(255,115,24,.13),transparent 65%),linear-gradient(145deg,#111 0%,#080808 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 28px rgba(0,0,0,.24);overflow:hidden}
+.lane-music-visualizer__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:#c9c9c9;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.lane-music-visualizer__status{display:inline-flex;align-items:center;gap:7px;color:#929292;letter-spacing:.12em}
+.lane-music-visualizer__dot{width:7px;height:7px;border-radius:50%;background:#666;box-shadow:0 0 0 3px rgba(255,255,255,.035)}
+.lane-music-visualizer.is-playing .lane-music-visualizer__status{color:#ffb45c}
+.lane-music-visualizer.is-playing .lane-music-visualizer__dot{background:#ff9b35;box-shadow:0 0 12px #ff8c24,0 0 0 3px rgba(255,153,45,.12)}
+.lane-music-visualizer__bars{height:66px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px}
+.lane-music-visualizer__bar{flex:1;max-width:7px;height:var(--bar-height,35%);min-height:5px;border-radius:99px;background:linear-gradient(180deg,#ffe0a6 0%,#ff9b35 48%,#ed4e54 100%);opacity:.48;transform:scaleY(.28);transform-origin:center;transition:opacity .2s ease,filter .2s ease}
+.lane-music-visualizer.is-playing .lane-music-visualizer__bar{opacity:.95;filter:drop-shadow(0 0 5px rgba(255,130,44,.3));animation:laneMusicPulse var(--bar-duration,850ms) ease-in-out infinite alternate;animation-delay:var(--bar-delay,0ms)}
+@keyframes laneMusicPulse{0%{transform:scaleY(.16)}35%{transform:scaleY(.55)}70%{transform:scaleY(1)}100%{transform:scaleY(.3)}}
+.lane-music-visualizer__footer{height:2px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.lane-music-visualizer__progress{height:100%;width:0;background:linear-gradient(90deg,#ffb347,#f45a4f);border-radius:4px;transition:width .15s linear}
+@media(prefers-reduced-motion:reduce){.lane-music-visualizer.is-playing .lane-music-visualizer__bar{animation:none;transform:scaleY(.55)}}
+@media(max-width:480px){.lane-music-visualizer{padding:14px 13px 12px}.lane-music-visualizer__bars{height:56px;gap:3px}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -3330,6 +3347,60 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     actions.append(cancel,confirm);panel.append(heading,note,list,price,actions);overlay.appendChild(panel);document.body.appendChild(overlay);cancel.focus();
   }
 
+
+  function attachLaneMusicVisualizer(audio, title) {
+    if (!audio || audio.dataset.laneVisualizerAttached === "true") return;
+    audio.dataset.laneVisualizerAttached = "true";
+    const visualizer = document.createElement("div");
+    visualizer.className = "lane-music-visualizer";
+    visualizer.setAttribute("role", "group");
+    visualizer.setAttribute("aria-label", title || "Music visualizer");
+    const top = document.createElement("div");
+    top.className = "lane-music-visualizer__top";
+    const name = document.createElement("span");
+    name.textContent = title || "LANE AUDIO";
+    const status = document.createElement("span");
+    status.className = "lane-music-visualizer__status";
+    const dot = document.createElement("i");
+    dot.className = "lane-music-visualizer__dot";
+    const statusText = document.createElement("span");
+    statusText.textContent = "READY";
+    status.append(dot, statusText);
+    top.append(name, status);
+    const bars = document.createElement("div");
+    bars.className = "lane-music-visualizer__bars";
+    const heights = [22,34,48,30,62,42,76,51,31,68,88,54,36,72,46,94,58,32,70,44,82,52,28,64,40,74,48,25,58,36,68,43];
+    heights.forEach((height, index) => {
+      const bar = document.createElement("span");
+      bar.className = "lane-music-visualizer__bar";
+      bar.style.setProperty("--bar-height", height + "%");
+      bar.style.setProperty("--bar-duration", (560 + ((index * 97) % 620)) + "ms");
+      bar.style.setProperty("--bar-delay", (-((index * 83) % 900)) + "ms");
+      bars.appendChild(bar);
+    });
+    const footer = document.createElement("div");
+    footer.className = "lane-music-visualizer__footer";
+    const progress = document.createElement("div");
+    progress.className = "lane-music-visualizer__progress";
+    footer.appendChild(progress);
+    visualizer.append(top, bars, footer);
+    audio.insertAdjacentElement("beforebegin", visualizer);
+    const syncState = () => {
+      const playing = !audio.paused && !audio.ended;
+      visualizer.classList.toggle("is-playing", playing);
+      statusText.textContent = playing ? "PLAYING" : (audio.ended ? "FINISHED" : "READY");
+    };
+    audio.addEventListener("play", syncState);
+    audio.addEventListener("pause", syncState);
+    audio.addEventListener("ended", syncState);
+    audio.addEventListener("timeupdate", () => {
+      const percent = Number.isFinite(audio.duration) && audio.duration > 0 ? (audio.currentTime / audio.duration) * 100 : 0;
+      progress.style.width = percent + "%";
+    });
+    audio.addEventListener("loadedmetadata", () => { progress.style.width = "0%"; });
+    syncState();
+  }
+
   async function generateMusicNow() {
     const output = document.getElementById("songProjectOutput");
     const player = document.getElementById("generatedSongPlayer");
@@ -3434,6 +3505,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
           }
           player.src = statusData.audioUrl;
           player.classList.remove("hidden");
+          attachLaneMusicVisualizer(player, "NOW PLAYING · VERSION 1");
           laneAnalytics.track("generation_completed", { service: "music", credits: statusData.creditsUsed ?? creditsCharged, file_name: statusData.fileName || null });
           output.textContent = "";
           setLaneGenerationProgress(output,"DONE",true);
@@ -3461,6 +3533,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
             secondPlayer.style.width = "100%";
             secondPlayer.style.marginTop = "10px";
             output.appendChild(secondPlayer);
+            attachLaneMusicVisualizer(secondPlayer, "NOW PLAYING · VERSION 2");
             if (second.downloadUrl || second.audioUrl) {
               const secondDownload = document.createElement("a");
               secondDownload.href = second.downloadUrl || second.audioUrl;
