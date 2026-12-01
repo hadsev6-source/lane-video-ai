@@ -2074,42 +2074,60 @@ body{background:#050505!important}
 
 
 <style id="lane-generator-icon-refresh">
-/* Compact premium black & amber generator shortcuts */
-.lane-create-section{padding:8px clamp(18px,4.5vw,64px) 42px!important}
-.lane-create-section>h2{font-family:Inter,"Segoe UI",sans-serif!important;font-weight:900!important;letter-spacing:-.045em!important}
-.lane-create-section>h2 span{color:#ff982b!important;text-shadow:0 0 18px #ff8a2433!important}
-.lane-create-section>.lane-create-intro{margin:4px 0 18px!important;color:#c9c0b5!important;font-size:14px!important;letter-spacing:.01em!important}
+/* Refined compact generator cards: charcoal icons, amber linework, responsive grid */
+.lane-create-section{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:12px!important;align-items:stretch!important;
+ padding:8px clamp(16px,4vw,56px) 38px!important;
+}
+.lane-create-section>h2,.lane-create-section>.lane-create-intro{grid-column:1/-1!important}
+.lane-create-section>h2{font-family:Inter,"Segoe UI",sans-serif!important;font-size:clamp(25px,3vw,36px)!important;font-weight:850!important;letter-spacing:-.045em!important}
+.lane-create-section>h2 span{color:#ff982b!important;text-shadow:0 0 16px #ff8a2422!important}
+.lane-create-section>.lane-create-intro{margin:0 0 4px!important;color:#aaa198!important;font-size:13px!important}
 .lane-create-section>.lane-generator-row{
- display:grid!important;grid-template-columns:58px minmax(0,1fr) 34px!important;align-items:center!important;
- gap:13px!important;min-height:76px!important;max-width:none!important;margin:9px 0!important;padding:8px 12px!important;
- border:1px solid #49301b!important;border-radius:14px!important;
- background:linear-gradient(105deg,#17120e 0%,#0d0c0b 58%,#090909 100%)!important;
- box-shadow:0 4px 14px #0009,inset 0 1px 0 #ffffff08!important;
- transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease,background .2s ease!important;
+ box-sizing:border-box!important;display:grid!important;grid-template-columns:44px minmax(0,1fr) 22px!important;
+ align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:78px!important;
+ margin:0!important;padding:10px 12px!important;overflow:hidden!important;
+ border:1px solid #34271c!important;border-radius:13px!important;
+ background:linear-gradient(135deg,#151311 0%,#0b0b0b 78%)!important;
+ box-shadow:0 5px 16px #0008,inset 0 1px 0 #ffffff08!important;
+ transition:border-color .2s ease,background .2s ease,transform .2s ease,box-shadow .2s ease!important;
 }
-.lane-create-section>.lane-generator-row:hover{transform:translateY(-2px)!important;border-color:#e88a2a!important;background:linear-gradient(105deg,#21160d,#0c0b0a 70%)!important;box-shadow:0 7px 22px #000b,0 0 18px #ff941f20!important}
+.lane-create-section>.lane-generator-row:hover{transform:translateY(-2px)!important;border-color:#bd702b!important;background:linear-gradient(135deg,#1d1711,#0b0b0b 80%)!important;box-shadow:0 8px 20px #0009,0 0 14px #f28a1418!important}
 .lane-create-section .lane-generator-icon{
- position:relative!important;width:52px!important;height:52px!important;display:grid!important;place-items:center!important;
- border:1px solid #f59a38!important;border-radius:13px!important;
- background:linear-gradient(145deg,#ffb64d 0%,#f28a1c 52%,#bd5b0a 100%)!important;
- color:#17100a!important;text-shadow:none!important;font-size:0!important;
- box-shadow:inset 0 1px 0 #ffffff77,0 3px 13px #f28a1c30!important;
+ box-sizing:border-box!important;display:grid!important;place-items:center!important;position:relative!important;
+ width:42px!important;height:42px!important;border-radius:12px!important;
+ border:1px solid #8e511f!important;background:linear-gradient(145deg,#292019,#17120e)!important;
+ color:#ff9b35!important;text-shadow:0 0 10px #ff8b2833!important;font-size:0!important;
+ box-shadow:inset 0 1px 0 #ffffff10,0 2px 8px #0008!important;
 }
-.lane-create-section .lane-generator-icon:after{content:"";position:absolute;inset:4px;border:1px solid #fff3;border-radius:9px;pointer-events:none}
-.lane-generator-icon svg{width:28px!important;height:28px!important;display:block!important;filter:drop-shadow(0 1px 1px #fff3)!important}
-.lane-create-section .lane-generator-music .lane-generator-icon,.lane-create-section .lane-generator-image .lane-generator-icon{background:linear-gradient(145deg,#ffb64d 0%,#f28a1c 52%,#bd5b0a 100%)!important;color:#17100a!important}
-.lane-create-section>.lane-generator-row>span:nth-child(2){display:flex!important;flex-direction:column!important;gap:3px!important}
-.lane-create-section>.lane-generator-row strong{font-family:Inter,"Segoe UI",sans-serif!important;font-size:clamp(15px,1.8vw,18px)!important;font-weight:800!important;letter-spacing:-.035em!important;color:#fff!important}
-.lane-create-section>.lane-generator-row small{font-family:Inter,"Segoe UI",sans-serif!important;font-size:11px!important;font-weight:500!important;letter-spacing:.01em!important;color:#bdb4aa!important}
-.lane-create-section>.lane-generator-row>b{width:29px!important;height:29px!important;border:1px solid #f7a13c!important;border-radius:50%!important;background:#17100a!important;color:#ffad43!important;font-size:19px!important;transition:background .2s,color .2s!important}
-.lane-create-section>.lane-generator-row:hover>b{background:#ff9a2c!important;color:#17100a!important}
+.lane-generator-icon:after{content:"";position:absolute;inset:4px;border:1px solid #ffad4430;border-radius:8px;pointer-events:none}
+.lane-generator-icon svg{display:block!important;width:24px!important;height:24px!important;filter:drop-shadow(0 0 3px #f28a1433)!important}
+.lane-create-section>.lane-generator-row>span:nth-child(2){display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}
+.lane-create-section>.lane-generator-row strong{
+ display:block!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ font-family:Inter,"Segoe UI",sans-serif!important;font-size:clamp(13px,1.35vw,16px)!important;
+ line-height:1.16!important;font-weight:750!important;letter-spacing:-.025em!important;color:#f6f3ef!important;
+}
+.lane-create-section>.lane-generator-row small{
+ display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ font-family:Inter,"Segoe UI",sans-serif!important;font-size:10px!important;line-height:1.3!important;
+ font-weight:450!important;letter-spacing:0!important;color:#a9a097!important;
+}
+.lane-create-section>.lane-generator-row>b{
+ display:grid!important;place-items:center!important;width:22px!important;height:22px!important;
+ border:1px solid #68401f!important;border-radius:50%!important;background:#17110c!important;
+ color:#f6a044!important;font-size:15px!important;line-height:1!important;transition:all .2s ease!important;
+}
+.lane-create-section>.lane-generator-row:hover>b{background:#f3942d!important;color:#17100a!important;border-color:#f3942d!important}
 @media(max-width:700px){
- .lane-create-section>.lane-generator-row{grid-template-columns:49px minmax(0,1fr) 27px!important;min-height:66px!important;gap:10px!important;padding:7px 9px!important;border-radius:12px!important}
- .lane-create-section .lane-generator-icon{width:45px!important;height:45px!important;border-radius:11px!important}
- .lane-generator-icon svg{width:24px!important;height:24px!important}
- .lane-create-section>.lane-generator-row strong{font-size:14px!important}
- .lane-create-section>.lane-generator-row small{font-size:10px!important}
- .lane-create-section>.lane-generator-row>b{width:25px!important;height:25px!important;font-size:16px!important}
+ .lane-create-section{grid-template-columns:minmax(0,1fr)!important;gap:9px!important;padding:8px 14px 28px!important}
+ .lane-create-section>h2,.lane-create-section>.lane-create-intro{grid-column:1!important}
+ .lane-create-section>.lane-generator-row{grid-template-columns:42px minmax(0,1fr) 24px!important;min-height:66px!important;padding:8px 10px!important;gap:10px!important;border-radius:12px!important}
+ .lane-create-section .lane-generator-icon{width:40px!important;height:40px!important;border-radius:11px!important}
+ .lane-generator-icon svg{width:23px!important;height:23px!important}
+ .lane-create-section>.lane-generator-row strong{font-size:15px!important;line-height:1.15!important}
+ .lane-create-section>.lane-generator-row small{font-size:11px!important}
 }
 </style>
 
