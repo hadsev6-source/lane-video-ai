@@ -2430,7 +2430,7 @@ body{background:#050505!important}
       <span class="lane-upload-symbol" aria-hidden="true">＋</span>
       <strong>Photo Effects</strong>
       <span class="lane-upload-action">＋　Upload Your Photo</span>
-      <small>JPG · PNG · WEBP</small>
+      <small>JPG · PNG · WEBP · HEIC</small>
     </button>
     <button type="button" class="lane-effect-tile lane-upload-combo lane-upload-video" onclick="document.getElementById('laneHeroVideoUpload').click()">
       <span class="lane-upload-symbol">＋</span>
@@ -6790,14 +6790,24 @@ function closeDanceStudioPreview(){
   if(photoUrl)URL.revokeObjectURL(photoUrl);
   photoUrl=URL.createObjectURL(file);photo=new Image();
   photo.onload=function(){
-   const scale=Math.min(1,1800/Math.max(photo.naturalWidth,photo.naturalHeight));
-   const w=Math.max(1,Math.round(photo.naturalWidth*scale)),h=Math.max(1,Math.round(photo.naturalHeight*scale));
-   originalCanvas.width=resultCanvas.width=w;originalCanvas.height=resultCanvas.height=h;
-   selected="neon";category="All";intensity.value="75";intensityValue.textContent="75%";applied=false;
-   document.querySelectorAll(".lane-photo-category").forEach(b=>b.classList.toggle("active",b.dataset.category==="All"));
-   renderList();render();status.textContent="Photo ready. Choose an effect to preview it.";open();
+   try{
+    const scale=Math.min(1,1800/Math.max(photo.naturalWidth,photo.naturalHeight));
+    const w=Math.max(1,Math.round(photo.naturalWidth*scale)),h=Math.max(1,Math.round(photo.naturalHeight*scale));
+    originalCanvas.width=resultCanvas.width=w;originalCanvas.height=resultCanvas.height=h;
+    selected="neon";category="All";intensity.value="75";intensityValue.textContent="75%";applied=false;
+    document.querySelectorAll(".lane-photo-category").forEach(b=>b.classList.toggle("active",b.dataset.category==="All"));
+    renderList();render();status.textContent="Photo ready. Choose an effect to preview it.";
+   }catch(error){
+    status.textContent="The photo was selected, but this browser could not prepare its preview. Try a JPG or PNG image.";
+    console.error("LANE Photo Effects preview error:",error);
+   }
   };
-  photo.onerror=function(){status.textContent="This photo could not be opened. Please try another file.";photo=null;};
+  photo.onerror=function(){
+   status.textContent="The file was selected, but this browser cannot decode its image format. Please try JPG or PNG.";
+   photo=null;
+   if(photoUrl){URL.revokeObjectURL(photoUrl);photoUrl="";}
+   fileInput.value="";
+  };
   photo.src=photoUrl;
  }
  document.querySelectorAll(".lane-photo-category").forEach(button=>button.addEventListener("click",()=>{
