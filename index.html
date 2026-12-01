@@ -2055,6 +2055,20 @@ body{background:#050505!important}
 }
 </style>
 
+
+<style>
+/* Dedicated full-screen credit packages workspace */
+.studio-workspace-dialog #pricing{display:none}
+.studio-workspace-dialog #pricing.active-workspace{display:block}
+.studio-workspace-dialog #pricing .price-grid{width:100%;max-width:980px;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow:visible}
+.studio-workspace-dialog #pricing .price-card{padding:20px 14px;min-height:180px;border-radius:13px;text-align:center}
+.studio-workspace-dialog #pricing .price-card h3{font-size:17px;margin-bottom:8px}
+.studio-workspace-dialog #pricing .price-card .price{font-size:30px;margin:10px 0}
+.studio-workspace-dialog #pricing .price-card strong{font-size:13px;line-height:1.45}
+.studio-workspace-dialog #pricing .price-card .buy-credit-btn{font-size:13px;padding:10px 16px;min-height:40px;margin-top:12px}
+@media(max-width:700px){.studio-workspace-dialog #pricing .price-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.studio-workspace-dialog #pricing .price-card{padding:16px 9px;min-height:165px}.studio-workspace-dialog #pricing .price-card strong{font-size:11px}}
+</style>
+
 </head>
 <body>
 <header class="site-header">
@@ -2066,10 +2080,10 @@ body{background:#050505!important}
 <span id="headerCreditBalanceTop">0</span>
 </div>
 
-<nav aria-label="Main navigation" class="visual-nav"><a href="#pricing">Credit</a><button id="headerGoogleSignIn" class="header-auth-btn" type="button" onclick="currentUser ? signOut() : googleSignIn()" aria-label="Sign in with Google"><svg aria-hidden="true" viewBox="0 0 48 48" width="18" height="18" style="flex:0 0 18px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.06 13.22l7.98 6.19C12.93 12.93 18.01 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.96 46.98 31.9 46.98 24.55z"/><path fill="#FBBC05" d="M10.04 28.59A14.4 14.4 0 0 1 9.27 24c0-1.59.27-3.13.77-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.46-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-5.99 0-11.07-4.22-12.96-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button></nav><details class="main-menu">
+<nav aria-label="Main navigation" class="visual-nav"><a href="#pricing" onclick="openStudioSection('pricing');return false">Credit</a><button id="headerGoogleSignIn" class="header-auth-btn" type="button" onclick="currentUser ? signOut() : googleSignIn()" aria-label="Sign in with Google"><svg aria-hidden="true" viewBox="0 0 48 48" width="18" height="18" style="flex:0 0 18px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.06 13.22l7.98 6.19C12.93 12.93 18.01 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.96 46.98 31.9 46.98 24.55z"/><path fill="#FBBC05" d="M10.04 28.59A14.4 14.4 0 0 1 9.27 24c0-1.59.27-3.13.77-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.46-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-5.99 0-11.07-4.22-12.96-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button></nav><details class="main-menu">
 <summary aria-label="Open navigation menu"><span class="menu-icon">☰</span> MENU</summary>
 <nav aria-label="Main navigation" class="main-menu-dropdown">
-<a href="#pricing" onclick="closeLaneMenu()">CREDITS</a>
+<a href="#pricing" onclick="closeLaneMenu();openStudioSection('pricing');return false">CREDITS</a>
 <a href="#myfiles" onclick="openMyFilesModal(event)">MY FILES</a>
 
 <details class="notification-menu">
@@ -2083,8 +2097,8 @@ body{background:#050505!important}
 <summary>MY ACCOUNT ▾</summary>
 <div class="account-dropdown">
 <a href="#support" onclick="openAccountSection('overview')">Account Overview</a>
-<a href="#pricing" onclick="openAccountSection('credits')">My Credits &amp; Limits</a>
-<a href="#pricing" onclick="openAccountSection('buy')">Buy More Credits</a>
+<a href="#pricing" onclick="openAccountSection('credits');return false">My Credits &amp; Limits</a>
+<a href="#pricing" onclick="openAccountSection('buy');return false">Buy More Credits</a>
 <a href="#billing" onclick="openAccountSection('billing')">Billing &amp; Payments</a>
 <a href="#usage" onclick="openAccountSection('usage')">Usage History</a>
 <a href="#myfiles" onclick="openMyFilesModal(event)">My Files</a>
@@ -2123,7 +2137,7 @@ body{background:#050505!important}
   <button type="button" class="lane-generator-row" onclick="openStudioSection('studio')"><span class="lane-generator-icon">🎬</span><span><strong>AI Video Generator</strong><small>Създаване на видео с AI.</small></span><b>→</b></button>
   <button type="button" class="lane-generator-row" onclick="openStudioSection('musicGenerator')"><span class="lane-generator-icon lane-music-icon">♫</span><span><strong>AI Music Generator</strong><small>Създаване на оригинални песни.</small></span><b>→</b></button>
   <button type="button" class="lane-generator-row" onclick="openStudioSection('imageStudio')"><span class="lane-generator-icon lane-image-icon">▧</span><span><strong>AI Image Generator</strong><small>Генериране на изображения.</small></span><b>→</b></button>
-  <a class="lane-credit-cta" href="#pricing"><span>▤</span> Виж пакетите и кредитите <b>→</b></a>
+  <button type="button" class="lane-credit-cta" onclick="openStudioSection('pricing')"><span>▤</span> Виж пакетите и кредитите <b>→</b></button>
 </section>
 <section class="section" id="support" aria-hidden="true">
 <h2 class="section-title">Your Account</h2>
@@ -2188,20 +2202,7 @@ body{background:#050505!important}
   </div>
 </section>
 
-<section class="section" id="pricing">
-<h2 class="section-title">Buy Credits</h2>
-<p class="section-description">Choose a one-time credit package. No monthly subscriptions.</p>
-<div class="notice">All packages are one-time purchases. Purchased credits are added to your account after confirmed payment.</div>
-<h3 id="credits" style="margin-top:24px">One-Time Credit Packages</h3>
-<div class="price-grid">
-<div class="price-card"><h3>Small</h3><div class="price">€1</div><strong>100 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Small', '€1', '100', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
-<div class="price-card featured"><h3>Medium</h3><div class="price">€5</div><strong>500 credits + 50 bonus = 550 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Medium', '€5', '550', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
-<div class="price-card"><h3>Large</h3><div class="price">€10</div><strong>1,000 credits + 150 bonus = 1,150 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Large', '€10', '1150', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
-<div class="price-card"><h3>Extra Large</h3><div class="price">€20</div><strong>2,000 credits + 400 bonus = 2,400 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Extra Large', '€20', '2400', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
-<div class="price-card"><h3>Premium</h3><div class="price">€50</div><strong>5,000 credits + 1,500 bonus = 6,500 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Premium', '€50', '6500', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
-<div class="price-card"><h3>Ultimate</h3><div class="price">€100</div><strong>10,000 credits + 2,000 bonus = 12,000 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Ultimate', '€100', '14000', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
-</div>
-</section>
+
 
 <!-- Secondary promotional image cards removed: the three generator shortcuts above are the only studio entry points. -->
 
@@ -2589,6 +2590,21 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
 <div id="generatedImageGallery" class="generated-image-gallery" aria-live="polite"></div>
 </div>
 </details></section>
+<section class="section" id="pricing">
+<h2 class="section-title">Buy Credits</h2>
+<p class="section-description">Choose a one-time credit package. No monthly subscriptions.</p>
+<div class="notice">All packages are one-time purchases. Purchased credits are added to your account after confirmed payment.</div>
+<h3 id="credits" style="margin-top:24px">One-Time Credit Packages</h3>
+<div class="price-grid">
+<div class="price-card"><h3>Small</h3><div class="price">€1</div><strong>100 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Small', '€1', '100', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
+<div class="price-card featured"><h3>Medium</h3><div class="price">€5</div><strong>500 credits + 50 bonus = 550 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Medium', '€5', '550', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
+<div class="price-card"><h3>Large</h3><div class="price">€10</div><strong>1,000 credits + 150 bonus = 1,150 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Large', '€10', '1150', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
+<div class="price-card"><h3>Extra Large</h3><div class="price">€20</div><strong>2,000 credits + 400 bonus = 2,400 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Extra Large', '€20', '2400', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
+<div class="price-card"><h3>Premium</h3><div class="price">€50</div><strong>5,000 credits + 1,500 bonus = 6,500 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Premium', '€50', '6500', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
+<div class="price-card"><h3>Ultimate</h3><div class="price">€100</div><strong>10,000 credits + 2,000 bonus = 12,000 credits total</strong><button class="buy-credit-btn" onclick="openPaymentModal('Ultimate', '€100', '14000', 'ONE-TIME PURCHASE')" type="button">BUY CREDITS</button></div>
+</div>
+</section>
+
 
 
 
@@ -3234,7 +3250,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     closeLaneMenu();
     if(section==="overview"){document.getElementById("support")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
     if(section==="settings"){openLaneSettings();return;}
-    if(section==="credits"||section==="buy"){document.getElementById(section==="buy"?"pricing":"credits")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+    if(section==="credits"||section==="buy"){openStudioSection("pricing");return;}
     if(section==="billing"||section==="usage"){openAccountHistory(section);return;}
   }
   async function openAccountHistory(kind){
@@ -5375,7 +5391,7 @@ function openStudioSection(sectionId) {
     const accordion = section.querySelector("details.studio-accordion");
     if (accordion) accordion.open = true;
   });
-  const titles = {studio:"VIDEO STUDIO", imageStudio:"IMAGE STUDIO", musicGenerator:"MUSIC STUDIO"};
+  const titles = {studio:"VIDEO STUDIO", imageStudio:"IMAGE STUDIO", musicGenerator:"MUSIC STUDIO", pricing:"BUY CREDITS"};
   const title = document.getElementById("studioWorkspaceTitle");
   if (title) title.textContent = titles[sectionId] || "LANE STUDIO";
   modal.classList.add("is-open");
