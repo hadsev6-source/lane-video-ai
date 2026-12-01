@@ -5222,7 +5222,7 @@ async function startMyDanceMusicGeneration(){
   if(images.length>3||images.some(x=>x.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(x.type))){alert("Upload up to 3 JPG, PNG or WEBP reference images, maximum 10 MB each.");return;}
   button.disabled=true;button.textContent="CHECKING WAVESPEED PRICE...";result.replaceChildren();
   try{const selection=window.myDanceAudioSelection;const duration=getMyDanceDuration();if(!selection||!myDanceDecodedAudio||myDanceDecodedAudio.duration<duration||Math.abs(selection.end-selection.start-duration)>.05)throw new Error("Select a full "+duration+"-second segment in the audio waveform first.");const clip=await trimDanceAudioRange(audioFile,selection.start,selection.start+duration);throw new Error("This retired dance-generation mode is no longer available.");}
-  catch(e){status.textContent=e.message||"Could not start WaveSpeed generation.";}finally{button.disabled=false;if(button.textContent.startsWith("CHECKING "))button.textContent="GENERATE VIDEO · "+getMyDanceDuration()+" SECONDS";}
+  catch(e){status.textContent=e.message||"This retired dance-generation mode is no longer available.";}finally{button.disabled=false;if(button.textContent.startsWith("CHECKING "))button.textContent="GENERATE VIDEO · "+getMyDanceDuration()+" SECONDS";}
   return;
  }
  if(!currentUser){alert("Please sign in to continue.");return;}
@@ -5297,7 +5297,7 @@ async function startDanceStudioGeneration(){
   const style=document.getElementById("danceStyleChoice")?.value||"";if(!style){alert("Please choose a dance style.");return;}
   button.disabled=true;button.textContent="CHECKING WAVESPEED PRICE...";result.replaceChildren();
   try{audio=await trimDanceAudioReference(audio,30);const brief="Create a 30-second dance choreography music video. Main dancer must be the person in the performer reference photo; preserve their identity and appearance. Dance style: "+style+". Choreography: "+prompt+". Synchronize the full-body movements precisely to the uploaded music. Use clear full-body framing and professional cinematic camera work.";throw new Error("This retired choreography mode is no longer available.");}
-  catch(e){status.textContent=e.message||"Could not start WaveSpeed choreography.";}finally{button.disabled=false;if(button.textContent==="CHECKING OMN PRICE...")button.textContent="GENERATE CHOREOGRAPHY";}
+  catch(e){status.textContent=e.message||"This retired choreography mode is no longer available.";}finally{button.disabled=false;if(button.textContent==="CHECKING PRICE...")button.textContent="GENERATE CHOREOGRAPHY";}
   return;
  }
  if(!currentUser){alert("Please sign in first.");return;}
