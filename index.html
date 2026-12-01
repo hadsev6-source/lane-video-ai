@@ -6407,6 +6407,36 @@ function closeDanceStudioPreview(){
  .lane-photo-btn{font-size:12px;padding:10px 6px;min-height:44px}
 }
 @media(max-width:360px){.lane-photo-effects{grid-template-columns:repeat(2,minmax(0,1fr))}.lane-photo-pane{min-height:125px}}
+
+/* Black buttons with refined gold outlines across Photo Effects Studio */
+#lanePhotoEffectsModal .lane-photo-category,
+#lanePhotoEffectsModal .lane-photo-btn,
+#lanePhotoEffectsModal .lane-photo-effect,
+#lanePhotoEffectsModal .lane-photo-close{
+ background:#080808!important;
+ color:#f4dfb0!important;
+ border:1.5px solid #c9a24a!important;
+ box-shadow:inset 0 0 0 1px rgba(255,215,130,.08),0 0 10px rgba(201,162,74,.10)!important;
+}
+#lanePhotoEffectsModal .lane-photo-category.active,
+#lanePhotoEffectsModal .lane-photo-effect.active{
+ background:#080808!important;
+ color:#ffd77d!important;
+ border:2px solid #f0c45c!important;
+ box-shadow:0 0 0 1px rgba(240,196,92,.22),0 0 17px rgba(240,196,92,.28)!important;
+}
+#lanePhotoEffectsModal .lane-photo-btn.primary{
+ background:#080808!important;
+ color:#ffd77d!important;
+ border:1.5px solid #e0b84f!important;
+}
+#lanePhotoEffectsModal .lane-photo-category:hover,
+#lanePhotoEffectsModal .lane-photo-btn:hover,
+#lanePhotoEffectsModal .lane-photo-effect:hover,
+#lanePhotoEffectsModal .lane-photo-close:hover{
+ background:#171208!important;
+ border-color:#f5d477!important;
+}
 </style>
 <input id="lanePhotoEffectsFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
