@@ -2331,6 +2331,42 @@ body{background:#050505!important}
 @media(prefers-reduced-motion:reduce){.lane-effects-two .lane-upload-combo:after,.lane-effects-two .lane-effect-video{animation:none!important}}
 </style>
 
+<style id="lane-hero-copy-clarity">
+.lane-home-hero-copy{position:relative!important;z-index:4!important}
+.lane-home-kicker{
+ display:inline-block!important;width:max-content!important;max-width:100%!important;
+ padding:7px 12px!important;margin:0 0 16px -12px!important;border-radius:8px!important;
+ background:rgba(5,7,12,.58)!important;color:#ffe1bd!important;
+ font-size:clamp(13px,1.35vw,17px)!important;font-weight:800!important;
+ letter-spacing:.25em!important;line-height:1.35!important;
+ text-shadow:0 2px 5px #000,0 0 14px #000!important;
+}
+.lane-home-hero h1.lane-hero-title{line-height:.91!important}
+.lane-home-hero h1.lane-hero-title>span{display:inline-block!important}
+.lane-home-hero h1.lane-hero-title b{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ vertical-align:middle!important;position:relative!important;top:-.12em!important;
+ margin-left:.08em!important;padding:.15em .42em!important;
+ font-size:.39em!important;line-height:1!important;letter-spacing:.015em!important;
+ font-weight:950!important;border-width:3px!important;
+ border-radius:999px!important;background:rgba(0,20,10,.64)!important;
+ box-shadow:0 0 18px #22ff8580,inset 0 0 10px #22ff8525!important;
+ text-shadow:0 1px 5px #001b0b!important;white-space:nowrap!important;
+}
+.lane-home-hero-copy>p{
+ display:inline-block!important;max-width:590px!important;
+ padding:9px 13px!important;margin:17px 0!important;border-radius:9px!important;
+ background:rgba(4,6,11,.62)!important;color:#fff!important;
+ font-size:clamp(19px,2.6vw,27px)!important;font-weight:850!important;
+ line-height:1.28!important;letter-spacing:-.015em!important;
+ text-shadow:0 2px 5px #000,0 0 12px #000!important;
+}
+@media(max-width:700px){
+ .lane-home-kicker{font-size:12px!important;letter-spacing:.20em!important;padding:6px 9px!important;margin-bottom:13px!important}
+ .lane-home-hero h1.lane-hero-title b{font-size:.36em!important;padding:.16em .38em!important;border-width:2px!important}
+ .lane-home-hero-copy>p{font-size:clamp(17px,4.7vw,21px)!important;padding:7px 9px!important;margin:13px 0!important;line-height:1.24!important}
+}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -2375,7 +2411,7 @@ body{background:#050505!important}
   <div class="lane-home-hero-art" aria-label="Cinematic video of a woman walking in the rain"><video class="lane-home-hero-video" autoplay muted loop playsinline preload="auto" poster=""><source src="https://raw.githubusercontent.com/hadsev6-source/lane-video-ai/main/WhatsApp%20Video%202026-12-01%20at%2020.22.53.mp4" type="video/mp4"></video></div>
   <div class="lane-home-hero-copy">
     <div class="lane-home-kicker">CREATIVE AI PLATFORM</div>
-    <h1><span>LANE</span><br>EFFECTS<br>STUDIO <b>FREE</b></h1>
+    <h1 class="lane-hero-title"><span>LANE</span> <b>FREE</b><br>EFFECTS<br>STUDIO</h1>
     <p>Effects for photos, video<br>and creative projects!</p>
   </div>
   <a class="lane-free-cta" href="#lane-effects" aria-label="Try it now">✦　Try it now　<span>›</span></a>
