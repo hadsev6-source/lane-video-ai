@@ -2232,61 +2232,58 @@ body{background:#050505!important}
  .lane-home-hero-art,.lane-home-hero-art:before,.lane-home-hero-art:after{animation:none!important}
 }
 </style>
-<style id="lane-effects-real-face-morph">
-/* Photoreal beauty transformation: crossfading portraits with a moving scan/morph edge */
+<style id="lane-effects-live-visual">
+/* Abstract, premium AI effects visual — no stock portrait */
 .lane-home-hero-art{
- inset:0 0 20% 27%!important;overflow:hidden!important;opacity:1!important;
+ inset:0 0 15% 24%!important;overflow:hidden!important;opacity:1!important;
  background:
-  linear-gradient(90deg,#050505 0%,#050505e8 12%,#05050560 48%,transparent 100%),
-  linear-gradient(0deg,#050505 0%,transparent 38%),
-  url("https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1400&q=90") center 28%/cover no-repeat!important;
- animation:laneFaceBase 12s ease-in-out infinite alternate!important;
+  radial-gradient(ellipse at 68% 48%,#261052 0%,#10152c 28%,#08090e 58%,#050505 78%)!important;
 }
 .lane-home-hero-art:before{
- content:""!important;position:absolute!important;z-index:2!important;inset:0!important;
- pointer-events:none!important;
+ content:""!important;position:absolute!important;z-index:1!important;
+ width:min(64vw,620px)!important;height:min(64vw,620px)!important;
+ min-width:310px!important;min-height:310px!important;
+ left:69%!important;top:48%!important;transform:translate(-50%,-50%)!important;
+ border-radius:50%!important;
  background:
-  linear-gradient(90deg,#050505 0%,#050505b8 9%,transparent 46%),
-  linear-gradient(0deg,#050505 0%,transparent 40%),
-  url("https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=1400&q=90") center 25%/cover no-repeat!important;
- opacity:0!important;
- -webkit-mask-image:linear-gradient(105deg,transparent 0%,#000 46%,#000 100%)!important;
- mask-image:linear-gradient(105deg,transparent 0%,#000 46%,#000 100%)!important;
- animation:laneFaceMorph 8s cubic-bezier(.65,0,.35,1) infinite!important;
+  radial-gradient(ellipse at 33% 24%,#ffffff 0%,#b5f7ff 4%,#7d80ff 12%,transparent 28%),
+  radial-gradient(ellipse at 70% 72%,#ff8b32 0%,#ff5b83 12%,transparent 31%),
+  radial-gradient(ellipse at 42% 60%,#4626a7 0%,#171c5c 32%,#090b1a 56%,transparent 70%),
+  conic-gradient(from 10deg,#65eaff,#7958ff,#ff5b9b,#ffad47,#57e6ff,#7958ff);
+ background-blend-mode:screen,screen,normal,screen!important;
+ box-shadow:inset -22px -25px 55px #03040c,inset 14px 12px 35px #ffffff38,0 0 55px #7d55ff55,0 0 110px #ff8c3233!important;
+ -webkit-mask:radial-gradient(ellipse,#000 49%,transparent 70%)!important;
+ mask:radial-gradient(ellipse,#000 49%,transparent 70%)!important;
+ animation:laneEffectMorph 8s ease-in-out infinite!important;
 }
 .lane-home-hero-art:after{
- content:""!important;position:absolute!important;z-index:3!important;inset:0!important;pointer-events:none!important;
+ content:""!important;position:absolute!important;z-index:2!important;inset:-25%!important;
+ pointer-events:none!important;
  background:
-  linear-gradient(105deg,transparent 35%,#9eeaff00 43%,#c7f7ffbb 49%,#ffb36b99 50%,#9d76ff00 57%,transparent 64%),
-  radial-gradient(ellipse at 68% 42%,#52baff35 0%,transparent 42%),
-  radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/58px 67px;
- opacity:0!important;mix-blend-mode:screen!important;
- animation:laneFaceScan 8s ease-in-out infinite!important;
+  conic-gradient(from 0deg at 69% 48%,transparent 0 7%,#66eaffaa 8%,transparent 10% 22%,#ff9b43bb 24%,transparent 26% 47%,#a36affbb 49%,transparent 52% 72%,#64eaff99 74%,transparent 77%),
+  radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/47px 53px,
+  radial-gradient(circle,#ffae54 0 1px,transparent 2px) 15px 20px/73px 81px,
+  linear-gradient(112deg,transparent 42%,#9ef4ff00 47%,#c4f8ff99 49%,#ff9b4cbb 50%,#9c6bff00 54%,transparent 60%);
+ opacity:.65!important;mix-blend-mode:screen!important;
+ animation:laneEffectOrbit 12s linear infinite!important;
 }
-@keyframes laneFaceMorph{
- 0%,12%{opacity:0;-webkit-mask-position:120% 0;mask-position:120% 0}
- 28%{opacity:.95}
- 43%{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}
- 58%{opacity:.15;-webkit-mask-position:-80% 0;mask-position:-80% 0}
- 72%,100%{opacity:0;-webkit-mask-position:-120% 0;mask-position:-120% 0}
+@keyframes laneEffectMorph{
+ 0%,100%{transform:translate(-50%,-50%) rotate(-12deg) scale(.86);filter:hue-rotate(0deg) saturate(1.2)}
+ 25%{transform:translate(-50%,-50%) rotate(18deg) scale(1.02);filter:hue-rotate(35deg) saturate(1.6)}
+ 50%{transform:translate(-50%,-50%) rotate(42deg) scale(.92,1.08);filter:hue-rotate(75deg) saturate(1.7)}
+ 75%{transform:translate(-50%,-50%) rotate(5deg) scale(1.06,.9);filter:hue-rotate(25deg) saturate(1.5)}
 }
-@keyframes laneFaceScan{
- 0%,14%{opacity:0;background-position:180% 0,center,0 0}
- 32%{opacity:.85}
- 52%{opacity:.5;background-position:-30% 0,center,30px -20px}
- 70%,100%{opacity:0;background-position:-100% 0,center,60px -40px}
-}
-@keyframes laneFaceBase{
- from{filter:saturate(1.05) contrast(1.02)}
- to{filter:saturate(1.22) contrast(1.08)}
+@keyframes laneEffectOrbit{
+ from{transform:rotate(0deg) scale(1);background-position:center,0 0,15px 20px,180% 0}
+ to{transform:rotate(360deg) scale(1.08);background-position:center,100px -90px,-60px 110px,-80% 0}
 }
 @media(max-width:700px){
- .lane-home-hero-art{inset:0 0 26% 10%!important;background-position:56% 24%!important}
- .lane-home-hero-art:before{background-position:57% 23%!important}
+ .lane-home-hero-art{inset:0 0 24% 4%!important}
+ .lane-home-hero-art:before{left:69%!important;top:43%!important;width:94vw!important;height:94vw!important;min-width:0!important;min-height:0!important}
+ .lane-home-hero-art:after{opacity:.42!important}
 }
 @media(prefers-reduced-motion:reduce){
- .lane-home-hero-art,.lane-home-hero-art:before,.lane-home-hero-art:after{animation:none!important}
- .lane-home-hero-art:before{opacity:0!important}
+ .lane-home-hero-art:before,.lane-home-hero-art:after{animation:none!important}
 }
 </style>
 </head>
