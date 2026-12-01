@@ -1779,6 +1779,48 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 </style>
 
+
+<style id="lane-music-visualizer-styles">
+.lane-music-visualizer{position:relative;margin:18px 0 14px;padding:17px 17px 15px;border:1px solid rgba(255,154,45,.4);border-radius:22px;background:radial-gradient(ellipse at 50% 45%,rgba(255,126,24,.13),transparent 46%),linear-gradient(145deg,#17110e 0%,#08090d 52%,#100b10 100%);box-shadow:inset 0 1px 0 #ffffff12,0 12px 38px #0008;overflow:hidden;isolation:isolate}
+.lane-music-visualizer:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(120deg,#ffb45c99,transparent 28%,#ff694b55 68%,#ffb45c88);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:-1}
+.lane-music-visualizer__brand{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 1px 13px;border-bottom:1px solid #ffffff12}
+.lane-music-visualizer__brandmark{display:flex;align-items:center;gap:9px;color:#fff;font:900 15px/1 system-ui,sans-serif;letter-spacing:.13em}
+.lane-music-visualizer__brandmark em{font-style:normal;color:#ffad4d;text-shadow:0 0 15px #ff8a2c88}
+.lane-music-visualizer__brandicon{width:29px;height:29px;border:1px solid #ff9a3e88;border-radius:9px;display:grid;place-items:center;color:#ffb45c;background:#ff9a3e12;box-shadow:0 0 18px #ff8a2c22;font-size:17px}
+.lane-music-visualizer__tag{padding:6px 9px;border:1px solid #ffb45c3d;border-radius:99px;color:#ffca91;background:#ff9a3e0c;font:700 8px/1 system-ui,sans-serif;letter-spacing:.16em;white-space:nowrap}
+.lane-music-visualizer__stage{position:relative;height:146px;margin:8px 0 4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lane-music-visualizer__orbit{position:absolute;width:190px;height:74px;border:1px solid #ff9b3b66;border-radius:50%;transform:rotate(-13deg);box-shadow:0 0 17px #ff8a2c22,inset 0 0 15px #ff8a2c16;animation:laneOrbit 9s linear infinite}
+.lane-music-visualizer__orbit:before,.lane-music-visualizer__orbit:after{content:"";position:absolute;inset:8px -13px;border:1px solid #ff684d55;border-radius:50%;transform:rotate(25deg)}
+.lane-music-visualizer__orbit:after{inset:-9px 18px;border-color:#ffc15b44;transform:rotate(-36deg)}
+.lane-music-visualizer__core{position:absolute;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0c8 0%,#ffb44c 13%,#ff6a30 34%,#9e2c32 58%,#160d13 75%);box-shadow:0 0 18px #ff8a36aa,0 0 48px #ff6a3155,inset 0 0 13px #fff8;animation:laneCore 2.8s ease-in-out infinite}
+.lane-music-visualizer__core:after{content:"";position:absolute;inset:-10px;border:1px solid #ffb45c77;border-radius:50%;box-shadow:0 0 18px #ff8a3644;animation:laneCoreRing 2.8s ease-out infinite}
+.lane-music-visualizer__bars{position:absolute;inset:auto 0 13px;height:72px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 2px;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.lane-music-visualizer__bar{flex:1;max-width:7px;height:var(--bar-height,35%);min-height:4px;border-radius:99px;background:linear-gradient(180deg,#ffe4a8 0%,#ffad38 44%,#ff674c 100%);opacity:.5;transform:scaleY(.28);transform-origin:center;box-shadow:0 0 9px #ff8a2c33;transition:opacity .2s ease}
+.lane-music-visualizer.is-playing .lane-music-visualizer__bar{opacity:1;filter:drop-shadow(0 0 5px #ff822c66);animation:laneMusicPulse var(--bar-duration,850ms) ease-in-out infinite alternate;animation-delay:var(--bar-delay,0ms)}
+.lane-music-visualizer__topline{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b9a99a;font:700 9px/1.2 system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase}
+.lane-music-visualizer__status{display:inline-flex;align-items:center;gap:7px;color:#999}
+.lane-music-visualizer__dot{width:7px;height:7px;border-radius:50%;background:#666;box-shadow:0 0 0 3px #ffffff08}
+.lane-music-visualizer.is-playing .lane-music-visualizer__status{color:#ffc078}
+.lane-music-visualizer.is-playing .lane-music-visualizer__dot{background:#ff9b35;box-shadow:0 0 12px #ff8c24,0 0 0 3px #ff992d1f}
+.lane-music-visualizer__timeline{margin-top:5px}
+.lane-music-visualizer__seek{width:100%;height:4px;display:block;margin:0;accent-color:#ff9b35;cursor:pointer}
+.lane-music-visualizer__times{display:flex;justify-content:space-between;margin-top:6px;color:#b7a99d;font:600 10px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.lane-music-visualizer__controls{display:flex;align-items:center;justify-content:center;gap:10px;margin:15px 0 12px}
+.lane-music-visualizer__btn{width:39px;height:39px;display:grid;place-items:center;border:1px solid #ffffff25;border-radius:13px;background:linear-gradient(145deg,#ffffff12,#ffffff04);color:#f7e9da;font:700 16px/1 system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff12;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.lane-music-visualizer__btn:active{transform:scale(.94)}
+.lane-music-visualizer__btn:hover{border-color:#ffad4d99;background:#ff9a3e16}
+.lane-music-visualizer__btn--main{width:54px;height:54px;border-radius:50%;border:1px solid #ffb45c;background:radial-gradient(circle at 35% 25%,#ffcc7b,#ff852b 58%,#b83c31);color:#190d09;font-size:20px;box-shadow:0 0 20px #ff8a2c55,inset 0 1px 0 #fff8}
+.lane-music-visualizer__volume{display:flex;align-items:center;justify-content:center;gap:12px;margin:5px auto 2px;max-width:330px;color:#f1d8bd}
+.lane-music-visualizer__volume-icon{font:20px/1 system-ui,sans-serif;opacity:.85}
+.lane-music-visualizer__volume input{flex:1;min-width:0;height:4px;accent-color:#ff9b35;cursor:pointer}
+.lane-music-visualizer__hint{text-align:center;color:#8f8278;font:600 8px/1.3 system-ui,sans-serif;letter-spacing:.18em}
+@keyframes laneMusicPulse{0%{transform:scaleY(.16)}35%{transform:scaleY(.55)}70%{transform:scaleY(1)}100%{transform:scaleY(.3)}}
+@keyframes laneOrbit{to{transform:rotate(347deg)}}
+@keyframes laneCore{0%,100%{transform:scale(.92);filter:saturate(.9)}50%{transform:scale(1.08);filter:saturate(1.25)}}
+@keyframes laneCoreRing{0%{transform:scale(.82);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lane-music-visualizer__orbit,.lane-music-visualizer__core,.lane-music-visualizer__core:after,.lane-music-visualizer.is-playing .lane-music-visualizer__bar{animation:none}.lane-music-visualizer.is-playing .lane-music-visualizer__bar{transform:scaleY(.55)}}
+@media(max-width:480px){.lane-music-visualizer{padding:14px 12px 13px;border-radius:18px}.lane-music-visualizer__stage{height:130px}.lane-music-visualizer__bars{height:62px;gap:2px}.lane-music-visualizer__btn{width:36px;height:36px}.lane-music-visualizer__btn--main{width:50px;height:50px}.lane-music-visualizer__controls{gap:9px}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -3330,6 +3372,124 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     actions.append(cancel,confirm);panel.append(heading,note,list,price,actions);overlay.appendChild(panel);document.body.appendChild(overlay);cancel.focus();
   }
 
+
+  function attachLaneMusicVisualizer(audio, title) {
+    if (!audio || audio.dataset.laneVisualizerAttached === "true") return;
+    audio.dataset.laneVisualizerAttached = "true";
+    audio.controls = false;
+    const visualizer = document.createElement("section");
+    visualizer.className = "lane-music-visualizer";
+    visualizer.setAttribute("aria-label", "LANE AI music player");
+    const brand = document.createElement("div");
+    brand.className = "lane-music-visualizer__brand";
+    const mark = document.createElement("div");
+    mark.className = "lane-music-visualizer__brandmark";
+    const brandIcon = document.createElement("span");
+    brandIcon.className = "lane-music-visualizer__brandicon";
+    brandIcon.textContent = "♫";
+    const brandName = document.createElement("span");
+    brandName.append("LANE ", Object.assign(document.createElement("em"), {textContent:"AI"}));
+    mark.append(brandIcon, brandName);
+    const tag = document.createElement("span");
+    tag.className = "lane-music-visualizer__tag";
+    tag.textContent = "MUSIC PLAYER";
+    brand.append(mark, tag);
+    const topline = document.createElement("div");
+    topline.className = "lane-music-visualizer__topline";
+    const caption = document.createElement("span");
+    caption.textContent = title || "NOW PLAYING";
+    const status = document.createElement("span");
+    status.className = "lane-music-visualizer__status";
+    const dot = document.createElement("i");
+    dot.className = "lane-music-visualizer__dot";
+    const statusText = document.createElement("span");
+    statusText.textContent = "READY TO PLAY";
+    status.append(dot, statusText);
+    topline.append(caption, status);
+    const stage = document.createElement("div");
+    stage.className = "lane-music-visualizer__stage";
+    const orbit = document.createElement("div");
+    orbit.className = "lane-music-visualizer__orbit";
+    const core = document.createElement("div");
+    core.className = "lane-music-visualizer__core";
+    const bars = document.createElement("div");
+    bars.className = "lane-music-visualizer__bars";
+    const heights = [22,34,48,30,62,42,76,51,31,68,88,54,36,72,46,94,58,32,70,44,82,52,28,64,40,74,48,25,58,36,68,43];
+    heights.forEach((height,index)=>{
+      const bar=document.createElement("span");
+      bar.className="lane-music-visualizer__bar";
+      bar.style.setProperty("--bar-height",height+"%");
+      bar.style.setProperty("--bar-duration",(560+((index*97)%620))+"ms");
+      bar.style.setProperty("--bar-delay",(-((index*83)%900))+"ms");
+      bars.appendChild(bar);
+    });
+    stage.append(orbit,core,bars);
+    const timeline=document.createElement("div");
+    timeline.className="lane-music-visualizer__timeline";
+    const seek=document.createElement("input");
+    seek.className="lane-music-visualizer__seek";
+    seek.type="range"; seek.min="0"; seek.max="1000"; seek.step="1"; seek.value="0";
+    seek.setAttribute("aria-label","Seek song");
+    const times=document.createElement("div");
+    times.className="lane-music-visualizer__times";
+    const current=document.createElement("span"); current.textContent="0:00";
+    const duration=document.createElement("span"); duration.textContent="--:--";
+    times.append(current,duration); timeline.append(seek,times);
+    const controls=document.createElement("div");
+    controls.className="lane-music-visualizer__controls";
+    const back=document.createElement("button");
+    back.type="button"; back.className="lane-music-visualizer__btn"; back.textContent="↶10";
+    back.setAttribute("aria-label","Back 10 seconds");
+    const play=document.createElement("button");
+    play.type="button"; play.className="lane-music-visualizer__btn lane-music-visualizer__btn--main";
+    play.textContent="▶"; play.setAttribute("aria-label","Play");
+    const forward=document.createElement("button");
+    forward.type="button"; forward.className="lane-music-visualizer__btn"; forward.textContent="10↷";
+    forward.setAttribute("aria-label","Forward 10 seconds");
+    const mute=document.createElement("button");
+    mute.type="button"; mute.className="lane-music-visualizer__btn"; mute.textContent="◖))";
+    mute.setAttribute("aria-label","Mute");
+    controls.append(back,play,forward,mute);
+    const volume=document.createElement("div");
+    volume.className="lane-music-visualizer__volume";
+    const volumeLow=document.createElement("span"); volumeLow.className="lane-music-visualizer__volume-icon"; volumeLow.textContent="◖";
+    const volumeRange=document.createElement("input"); volumeRange.type="range"; volumeRange.min="0"; volumeRange.max="1"; volumeRange.step="0.01"; volumeRange.value=String(audio.volume);
+    volumeRange.setAttribute("aria-label","Volume");
+    const volumeHigh=document.createElement("span"); volumeHigh.className="lane-music-visualizer__volume-icon"; volumeHigh.textContent="◖))";
+    volume.append(volumeLow,volumeRange,volumeHigh);
+    const hint=document.createElement("div");
+    hint.className="lane-music-visualizer__hint";
+    hint.textContent="POWERED BY LANE AI STUDIO";
+    visualizer.append(brand,topline,stage,timeline,controls,volume,hint);
+    audio.insertAdjacentElement("beforebegin",visualizer);
+    const fmt=(seconds)=>{
+      if(!Number.isFinite(seconds)||seconds<0)return "--:--";
+      const mins=Math.floor(seconds/60), secs=Math.floor(seconds%60);
+      return mins+":"+String(secs).padStart(2,"0");
+    };
+    const sync=()=>{
+      const playing=!audio.paused&&!audio.ended;
+      visualizer.classList.toggle("is-playing",playing);
+      statusText.textContent=playing?"NOW PLAYING":(audio.ended?"TRACK FINISHED":"READY TO PLAY");
+      play.textContent=playing?"Ⅱ":"▶";
+      play.setAttribute("aria-label",playing?"Pause":"Play");
+      mute.textContent=audio.muted?"×":"◖))";
+      mute.setAttribute("aria-label",audio.muted?"Unmute":"Mute");
+      current.textContent=fmt(audio.currentTime);
+      duration.textContent=fmt(audio.duration);
+      if(!seek.matches(":active")&&Number.isFinite(audio.duration)&&audio.duration>0)seek.value=String(Math.round(audio.currentTime/audio.duration*1000));
+      if(!volumeRange.matches(":active"))volumeRange.value=String(audio.volume);
+    };
+    play.addEventListener("click",()=>{if(audio.paused)audio.play().catch(()=>{});else audio.pause();});
+    back.addEventListener("click",()=>{audio.currentTime=Math.max(0,(audio.currentTime||0)-10);});
+    forward.addEventListener("click",()=>{audio.currentTime=Math.min(audio.duration||Infinity,(audio.currentTime||0)+10);});
+    mute.addEventListener("click",()=>{audio.muted=!audio.muted;sync();});
+    seek.addEventListener("input",()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=(Number(seek.value)/1000)*audio.duration;});
+    volumeRange.addEventListener("input",()=>{audio.volume=Number(volumeRange.value);audio.muted=audio.volume===0;sync();});
+    ["play","pause","ended","timeupdate","loadedmetadata","durationchange","volumechange","seeking","canplay"].forEach(event=>audio.addEventListener(event,sync));
+    sync();
+  }
+
   async function generateMusicNow() {
     const output = document.getElementById("songProjectOutput");
     const player = document.getElementById("generatedSongPlayer");
@@ -3434,6 +3594,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
           }
           player.src = statusData.audioUrl;
           player.classList.remove("hidden");
+          attachLaneMusicVisualizer(player, "NOW PLAYING · VERSION 1");
           laneAnalytics.track("generation_completed", { service: "music", credits: statusData.creditsUsed ?? creditsCharged, file_name: statusData.fileName || null });
           output.textContent = "";
           setLaneGenerationProgress(output,"DONE",true);
@@ -3461,15 +3622,8 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
             secondPlayer.style.width = "100%";
             secondPlayer.style.marginTop = "10px";
             output.appendChild(secondPlayer);
-            if (second.downloadUrl || second.audioUrl) {
-              const secondDownload = document.createElement("a");
-              secondDownload.href = second.downloadUrl || second.audioUrl;
-              secondDownload.textContent = "DOWNLOAD VERSION 2";
-              secondDownload.style.display = "inline-block";
-              secondDownload.style.marginTop = "12px";
-              secondDownload.style.color = "#ff6673";
-              output.appendChild(secondDownload);
-            }
+            attachLaneMusicVisualizer(secondPlayer, "NOW PLAYING · VERSION 2");
+
           }
           await refreshAuthState();
           completed = true;
