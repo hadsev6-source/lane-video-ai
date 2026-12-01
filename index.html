@@ -2289,6 +2289,14 @@ body{background:#050505!important}
  .lane-home-hero-art,.lane-home-hero-art:before,.lane-home-hero-art:after{animation:none!important}
 }
 </style>
+<style id="lane-effects-video-hero">
+.lane-home-hero-art{background:#05070d!important;overflow:hidden!important}
+.lane-home-hero-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;object-fit:cover!important;object-position:50% 38%!important;z-index:0!important;filter:contrast(1.06) saturate(.82)!important}
+.lane-home-hero-art:before{z-index:2!important;pointer-events:none!important}
+.lane-home-hero-art:after{z-index:3!important;pointer-events:none!important}
+@media(max-width:700px){.lane-home-hero-video{object-position:54% 36%!important}}
+@media(prefers-reduced-motion:reduce){.lane-home-hero-video{animation:none!important}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -2330,7 +2338,7 @@ body{background:#050505!important}
 </header>
 <!-- LANE AI home page: reference-inspired visual layout; existing app sections stay below and unchanged. -->
 <section class="lane-home-hero" aria-label="LANE AI creative platform">
-  <div class="lane-home-hero-art" role="img" aria-label="Cinematic portrait with glowing orange light"></div>
+  <div class="lane-home-hero-art" aria-label="Cinematic video of a woman walking in the rain"><video class="lane-home-hero-video" autoplay muted loop playsinline preload="auto" poster=""><source src="https://raw.githubusercontent.com/hadsev6-source/lane-video-ai/main/WhatsApp%20Video%202026-12-01%20at%2020.22.53.mp4" type="video/mp4"></video></div>
   <div class="lane-home-hero-copy">
     <div class="lane-home-kicker">CREATIVE AI PLATFORM</div>
     <h1><span>LANE</span><br>EFFECTS<br>STUDIO <b>FREE</b></h1>
