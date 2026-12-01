@@ -2011,6 +2011,50 @@ body{background:#050505!important}
 @media(max-width:380px){.site-header>.logo{font-size:17px!important}.lane-home-hero-copy{max-width:83%}.lane-home-hero h1{font-size:36px}.lane-home-benefits{gap:7px}.lane-home-benefits span{font-size:9px}.lane-effect-tile strong{font-size:10px}}
 </style>
 
+
+<style>
+/* LANE generator navigation: compact shortcuts and dedicated full-screen workspaces */
+.lane-create-section{padding:clamp(22px,4vw,48px) 5%!important}
+.lane-create-section .lane-create-intro{margin:0 auto 18px!important}
+.lane-create-section .lane-generator-row{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;
+  min-height:104px!important;padding:14px 10px!important;border:1px solid #a86a25!important;
+  border-radius:14px!important;background:linear-gradient(145deg,#21170d,#0c0b09)!important;
+  color:#fff!important;box-shadow:0 5px 18px #ff941c18!important;text-align:center!important;
+}
+.lane-create-section{display:block}
+.lane-create-section .lane-generator-row{max-width:none}
+.lane-create-section .lane-generator-row>span:nth-child(2){display:flex;flex-direction:column;align-items:center;gap:4px}
+.lane-create-section .lane-generator-row strong{font-size:clamp(13px,1.4vw,17px)!important;line-height:1.15!important}
+.lane-create-section .lane-generator-row small{display:none!important}
+.lane-create-section .lane-generator-icon{font-size:clamp(27px,3vw,36px)!important;line-height:1!important}
+.lane-create-section .lane-generator-row>b{display:none!important}
+.lane-create-section .lane-generator-row:hover{border-color:#ffb347!important;transform:translateY(-2px);box-shadow:0 8px 24px #ff941c35!important}
+.lane-create-section .lane-generator-row{flex:1}
+.lane-create-section .lane-generator-row:nth-of-type(1),
+.lane-create-section .lane-generator-row:nth-of-type(2),
+.lane-create-section .lane-generator-row:nth-of-type(3){grid-row:1}
+.lane-create-section{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px!important;row-gap:0!important;align-items:stretch}
+.lane-create-section>h2,.lane-create-section>.lane-create-intro,.lane-create-section>.lane-credit-cta{grid-column:1/-1}
+.lane-create-section>.lane-generator-row{grid-column:auto}
+.lane-create-section>.lane-credit-cta{margin-top:14px}
+.studio-workspace-modal{padding:0!important;background:#080808!important;backdrop-filter:none!important}
+.studio-workspace-dialog{width:100%!important;min-height:100vh;min-height:100dvh;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+.studio-workspace-toolbar{padding:14px clamp(14px,4vw,42px)!important}
+.studio-workspace-dialog>.section{width:min(1180px,100%);margin:0 auto!important;padding:clamp(14px,3vw,32px)!important}
+.studio-workspace-dialog>.section.active-workspace{min-height:calc(100vh - 58px);min-height:calc(100dvh - 58px)}
+@media(max-width:600px){
+ .lane-create-section{padding:24px 14px!important;column-gap:8px!important}
+ .lane-create-section .lane-generator-row{min-height:92px!important;padding:10px 5px!important;border-radius:11px!important}
+ .lane-create-section .lane-generator-row strong{font-size:12px!important}
+ .lane-create-section .lane-generator-icon{font-size:26px!important}
+ .lane-create-section .lane-create-intro{font-size:14px!important}
+ .studio-workspace-toolbar{padding:10px 12px!important}
+ .studio-workspace-dialog>.section{padding:12px!important}
+}
+</style>
+
 </head>
 <body>
 <header class="site-header">
@@ -2159,36 +2203,8 @@ body{background:#050505!important}
 </div>
 </section>
 
-<section class="lane-studio-showcase" id="laneDanceStudio" aria-label="LANE creative studios">
-  <div class="dance-home-mode-grid" aria-label="Choose what you want to create">
-    
-    
-    <button type="button" class="dance-home-mode" onclick="openDanceModeFromHome('musicVideo')"><img class="dance-home-mode-image" src="https://img-s1.onedio.com/id-632dc7e42d55eb127d78b12a/rev-0/w-1200/h-675/f-jpg/s-3495bf23f7c12092594a9340ef70a53aa6472caa.jpg" alt="Female rapper performing into a microphone in hip-hop streetwear" loading="lazy"><strong>LANE VIDEO STUDIO (CREATE EVERYTHING YOU WANT)</strong><span>Create an original song with vocals and a matching video.</span><em>CREATE MUSIC VIDEO →</em></button>
-  </div>
+<!-- Secondary promotional image cards removed: the three generator shortcuts above are the only studio entry points. -->
 
-
-  <article class="lane-showcase-card lane-showcase-image">
-    <div class="lane-showcase-icon" aria-hidden="true">▧</div>
-    <div class="lane-showcase-copy">
-      <h2>IMAGE STUDIO</h2>
-      <p>GENERATE · EDIT · ENHANCE · STYLE</p>
-      <div class="lane-showcase-features"><span>▧ <small>AI IMAGES</small></span><span>✎ <small>IMAGE EDIT</small></span><span>◇ <small>STYLE & EFFECTS</small></span><span>HD <small>HIGH QUALITY</small></span></div>
-      <button type="button" class="lane-showcase-cta" onclick="openStudioSection('imageStudio')">CREATE IMAGE <b>→</b></button>
-    </div>
-    <div class="lane-showcase-visual lane-showcase-portrait" role="img" aria-label="Artistic portrait with glowing orange flowers"></div>
-  </article>
-
-  <article class="lane-showcase-card lane-showcase-music">
-    <div class="lane-showcase-icon lane-music-headphones" aria-hidden="true">♫</div>
-    <div class="lane-showcase-copy">
-      <h2>MUSIC STUDIO</h2>
-      <p>GENERATE · REMIX · BEATS · VOCALS</p>
-      <div class="lane-showcase-features"><span>♫ <small>AI MUSIC</small></span><span>≋ <small>BEATS</small></span><span>♩ <small>VOCALS</small></span><span>☷ <small>MIX & MASTER</small></span></div>
-      <button type="button" class="lane-showcase-cta" onclick="openStudioSection('musicGenerator')">CREATE MUSIC <b>→</b></button>
-    </div>
-    <div class="lane-showcase-equalizer" aria-hidden="true"><div class="lane-eq-bars"><i style="--h:29%;--d:0s"></i><i style="--h:66%;--d:0.11s"></i><i style="--h:27%;--d:0.22s"></i><i style="--h:64%;--d:0.33s"></i><i style="--h:25%;--d:0.44s"></i><i style="--h:62%;--d:0.55s"></i><i style="--h:23%;--d:0.66s"></i><i style="--h:60%;--d:0s"></i><i style="--h:21%;--d:0.11s"></i><i style="--h:58%;--d:0.22s"></i><i style="--h:19%;--d:0.33s"></i><i style="--h:56%;--d:0.44s"></i><i style="--h:93%;--d:0.55s"></i><i style="--h:54%;--d:0.66s"></i><i style="--h:91%;--d:0s"></i><i style="--h:52%;--d:0.11s"></i><i style="--h:89%;--d:0.22s"></i><i style="--h:50%;--d:0.33s"></i><i style="--h:87%;--d:0.44s"></i><i style="--h:48%;--d:0.55s"></i><i style="--h:85%;--d:0.66s"></i><i style="--h:46%;--d:0s"></i><i style="--h:83%;--d:0.11s"></i><i style="--h:44%;--d:0.22s"></i><i style="--h:81%;--d:0.33s"></i><i style="--h:42%;--d:0.44s"></i><i style="--h:79%;--d:0.55s"></i><i style="--h:40%;--d:0.66s"></i><i style="--h:77%;--d:0s"></i><i style="--h:38%;--d:0.11s"></i><i style="--h:75%;--d:0.22s"></i><i style="--h:36%;--d:0.33s"></i><i style="--h:73%;--d:0.44s"></i><i style="--h:34%;--d:0.55s"></i></div><div class="lane-eq-wave"></div><div class="lane-eq-headphones">◖<span>♫</span>◗</div></div>
-  </article>
-</section>
 
 
 <!-- Removed duplicate promotional studio cards; the functional studio workspaces remain below. -->
