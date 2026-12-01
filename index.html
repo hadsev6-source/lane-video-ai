@@ -2233,52 +2233,60 @@ body{background:#050505!important}
 }
 </style>
 <style id="lane-effects-live-visual">
-/* Cinematic European rainy-city scene */
+/* Real woman in close-up, walking through rain; moving cinematic light passes */
 .lane-home-hero-art{
- inset:0 0 12% 24%!important;
+ inset:0 0 10% 18%!important;
  overflow:hidden!important;
  opacity:1!important;
  background-color:#080b12!important;
  background-image:
-  linear-gradient(90deg,rgba(5,7,13,.92) 0%,rgba(5,7,13,.60) 30%,rgba(5,7,13,.12) 67%,rgba(5,7,13,.18) 100%),
-  linear-gradient(0deg,rgba(5,7,13,.62) 0%,transparent 38%,rgba(5,7,13,.08) 100%),
-  url("https://images.pexels.com/photos/16166411/pexels-photo-16166411/free-photo-of-woman-walking-on-street-in-rain.jpeg?auto=compress&cs=tinysrgb&w=1800")!important;
+  linear-gradient(90deg,rgba(5,7,13,.88) 0%,rgba(5,7,13,.40) 25%,rgba(5,7,13,.02) 58%,rgba(5,7,13,.14) 100%),
+  linear-gradient(0deg,rgba(5,7,13,.46),transparent 42%,rgba(5,7,13,.08)),
+  url("https://images.unsplash.com/photo-1764973640127-29dc4a44e380?auto=format&fit=crop&w=2200&q=88")!important;
  background-size:cover!important;
- background-position:center 48%!important;
- animation:laneRainScene 22s ease-in-out infinite alternate!important;
+ background-position:center,center,30% 42%!important;
+ animation:laneRainScene 18s ease-in-out infinite alternate!important;
 }
 .lane-home-hero-art:before{
- content:""!important;position:absolute!important;inset:-35%!important;z-index:2!important;
+ content:""!important;position:absolute!important;z-index:2!important;inset:-20% -45%!important;
  pointer-events:none!important;
  background:
-  repeating-linear-gradient(105deg,transparent 0 18px,rgba(210,230,255,.16) 19px,transparent 20px 34px),
-  linear-gradient(105deg,transparent 35%,rgba(150,195,255,.10) 48%,transparent 61%);
- opacity:.48!important;
- mix-blend-mode:screen!important;
- animation:laneRainFall .62s linear infinite!important;
+  linear-gradient(108deg,transparent 0 35%,rgba(125,205,255,0) 39%,rgba(145,215,255,.52) 40%,rgba(255,255,255,.86) 40.35%,rgba(120,195,255,.28) 41%,transparent 44% 100%),
+  linear-gradient(104deg,transparent 0 56%,rgba(255,170,95,0) 59%,rgba(255,177,106,.55) 60%,rgba(255,238,205,.72) 60.3%,rgba(255,155,90,.20) 61%,transparent 64% 100%),
+  repeating-linear-gradient(105deg,transparent 0 24px,rgba(215,235,255,.14) 25px,transparent 27px 43px);
+ opacity:.7!important;mix-blend-mode:screen!important;
+ filter:blur(.4px)!important;
+ animation:laneLightSweep 5.8s ease-in-out infinite!important;
 }
 .lane-home-hero-art:after{
  content:""!important;position:absolute!important;z-index:3!important;inset:0!important;
  pointer-events:none!important;
  background:
-  radial-gradient(ellipse at 72% 54%,transparent 20%,rgba(5,7,13,.10) 57%,rgba(5,7,13,.50) 100%),
-  linear-gradient(90deg,rgba(5,7,13,.28),transparent 40%,rgba(5,7,13,.10));
- box-shadow:inset 0 0 90px rgba(0,0,0,.32)!important;
+  linear-gradient(112deg,transparent 0 44%,rgba(255,255,255,.0) 48%,rgba(255,255,255,.16) 49%,rgba(115,190,255,.34) 50%,transparent 53% 100%),
+  radial-gradient(ellipse at 68% 50%,transparent 20%,rgba(4,7,14,.12) 65%,rgba(4,7,14,.48) 100%);
+ animation:lanePassingGlow 7.5s ease-in-out infinite!important;
 }
 @keyframes laneRainScene{
- from{background-position:center 48%;filter:saturate(.88) contrast(1.02)}
- to{background-position:54% 52%;filter:saturate(1.08) contrast(1.08)}
+ from{background-position:center,center,28% 44%;filter:saturate(.92) contrast(1.02)}
+ to{background-position:center,center,34% 48%;filter:saturate(1.08) contrast(1.08)}
 }
-@keyframes laneRainFall{
- from{transform:translate3d(-1.5%, -2%,0)}
- to{transform:translate3d(1.5%, 2%,0)}
+@keyframes laneLightSweep{
+ 0%,12%{transform:translateX(-22%) skewX(-8deg);opacity:0}
+ 28%{opacity:.82}
+ 58%{transform:translateX(18%) skewX(-8deg);opacity:.7}
+ 78%,100%{transform:translateX(36%) skewX(-8deg);opacity:0}
+}
+@keyframes lanePassingGlow{
+ 0%,100%{opacity:.45}
+ 45%{opacity:.95}
+ 62%{opacity:.58}
 }
 @media(max-width:700px){
- .lane-home-hero-art{inset:0 0 23% 0!important;background-position:58% center!important}
- .lane-home-hero-art:before{opacity:.30!important}
+ .lane-home-hero-art{inset:0 0 19% 0!important;background-position:center,center,27% center!important}
+ .lane-home-hero-art:before{opacity:.48!important}
 }
 @media(prefers-reduced-motion:reduce){
- .lane-home-hero-art,.lane-home-hero-art:before{animation:none!important}
+ .lane-home-hero-art,.lane-home-hero-art:before,.lane-home-hero-art:after{animation:none!important}
 }
 </style>
 </head>
