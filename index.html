@@ -3480,7 +3480,32 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       if(!seek.matches(":active")&&Number.isFinite(audio.duration)&&audio.duration>0)seek.value=String(Math.round(audio.currentTime/audio.duration*1000));
       if(!volumeRange.matches(":active"))volumeRange.value=String(audio.volume);
     };
-    play.addEventListener("click",()=>{if(audio.paused)audio.play().catch(()=>{});else audio.pause();});
+    play.addEventListener("click",async()=>{
+      if(!audio.paused){audio.pause();return;}
+      try{
+        if(!audio.src && audio.dataset.storagePath){
+          statusText.textContent="PREPARING AUDIO…";
+          play.disabled=true;
+          const {data:signed,error}=await supabaseClient.storage.from("user-songs").createSignedUrl(audio.dataset.storagePath,3600);
+          if(error||!signed?.signedUrl)throw error||new Error("Could not create audio link.");
+          audio.src=signed.signedUrl;
+          audio.load();
+          await new Promise((resolve,reject)=>{
+            if(audio.readyState>=1){resolve();return;}
+            const onReady=()=>{cleanup();resolve();};
+            const onError=()=>{cleanup();reject(new Error("Audio could not be loaded."));};
+            const cleanup=()=>{audio.removeEventListener("loadedmetadata",onReady);audio.removeEventListener("error",onError);};
+            audio.addEventListener("loadedmetadata",onReady,{once:true});
+            audio.addEventListener("error",onError,{once:true});
+          });
+        }
+        await audio.play();
+      }catch(error){
+        console.warn("Could not start LANE music playback:",error);
+        statusText.textContent="AUDIO LOAD FAILED";
+        showFileMessage("Could not play song: "+(error?.message||String(error)),true);
+      }finally{play.disabled=false;sync();}
+    });
     back.addEventListener("click",()=>{audio.currentTime=Math.max(0,(audio.currentTime||0)-10);});
     forward.addEventListener("click",()=>{audio.currentTime=Math.min(audio.duration||Infinity,(audio.currentTime||0)+10);});
     mute.addEventListener("click",()=>{audio.muted=!audio.muted;sync();});
@@ -4721,27 +4746,16 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
       const player = document.createElement("audio");
       player.controls = false;
-      player.preload = "metadata";
+      player.preload = "none";
       player.style.display = "none";
       player.style.width = "100%";
       player.style.maxWidth = "100%";
       player.style.marginTop = "10px";
       // Attach the branded player after the audio element is mounted in its row.
       const audioPath = currentUser.id + "/" + file.name;
-      supabaseClient.storage.from("user-songs")
-        .createSignedUrl(audioPath, 3600)
-        .then(async ({ data: signed, error: signedError }) => {
-          if (signedError || !signed?.signedUrl) {
-            console.warn("Could not prepare audio preview:", signedError);
-            showFileMessage("Could not prepare audio preview: " + (signedError?.message || "No signed URL."), true);
-            return;
-          }
-          // Point the player directly at the signed Storage URL.
-          // Do not download the entire MP3 into a Blob before playback; the browser
-          // can stream it and request only the audio ranges it needs.
-          player.src = signed.signedUrl;
-          player.load();
-        });
+      // Resolve the private audio URL only when the user presses Play.
+      // This keeps the Music folder fast even when the account has many songs.
+      player.dataset.storagePath = audioPath;
 
       const actions = document.createElement("div");
       actions.className = "file-actions";
