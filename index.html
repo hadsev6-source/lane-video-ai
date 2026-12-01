@@ -6482,7 +6482,7 @@ function closeDanceStudioPreview(){
  #lanePhotoEffectsModal .lane-photo-effect{flex-basis:112px!important;width:112px!important}
 }
 </style>
-<input id="lanePhotoEffectsFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<input id="lanePhotoEffectsFile" type="file" accept="image/*" hidden>
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
  <div class="lane-photo-dialog">
   <header class="lane-photo-head">
@@ -6777,8 +6777,16 @@ function closeDanceStudioPreview(){
  }
  function loadPhoto(file){
   if(!file)return;
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Please choose a JPG, PNG or WEBP photo.";fileInput.value="";return;}
+  open();
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  const allowedTypes=["image/jpeg","image/png","image/webp","image/heic","image/heif","image/avif","image/gif","image/bmp"];
+  const allowedExtensions=["jpg","jpeg","png","webp","heic","heif","avif","gif","bmp"];
+  if(!(allowedTypes.includes((file.type||"").toLowerCase())||allowedExtensions.includes(ext))){
+   status.textContent="Unsupported image format. Please choose JPG, PNG, WEBP, HEIC or AVIF.";
+   fileInput.value="";return;
+  }
   if(file.size>20*1024*1024){status.textContent="Please choose a photo smaller than 20 MB.";fileInput.value="";return;}
+  status.textContent="Opening your photo…";
   if(photoUrl)URL.revokeObjectURL(photoUrl);
   photoUrl=URL.createObjectURL(file);photo=new Image();
   photo.onload=function(){
