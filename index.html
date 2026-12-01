@@ -2311,16 +2311,28 @@ body{background:#050505!important}
 .lane-effects-four .lane-effect-tile{min-height:180px!important;cursor:pointer!important}
 .lane-effects-four .lane-effect-art{inset:0 0 24%!important}
 .lane-effects-four .lane-effect-video{background-image:linear-gradient(0deg,#080303 0%,transparent 75%),url("https://images.unsplash.com/photo-1508700115892-45a6f3a6e3d8?auto=format&fit=crop&w=700&q=85"),linear-gradient(135deg,#141b2a,#111)!important;animation:laneCardVideoPulse 7s ease-in-out infinite alternate}
-.lane-effects-four .lane-effect-photo{background-image:linear-gradient(0deg,#080303 0%,transparent 75%),url("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85")!important;animation:laneCardPhotoGlow 6s ease-in-out infinite alternate}
+.lane-effects-four .lane-effect-photo{background-image:linear-gradient(0deg,#080303 0%,rgba(4,4,8,.08) 72%),url("https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=85")!important;animation:laneCardPhotoMove 8s ease-in-out infinite alternate;transform-origin:center}
 .lane-upload-tile{justify-content:center!important;gap:12px!important;background:linear-gradient(145deg,#211509,#090909 70%)!important;border:1px dashed #ff9a24!important}
 .lane-upload-tile:before{content:"";position:absolute;inset:-60% -30%;background:linear-gradient(110deg,transparent 42%,#ffb34722 50%,transparent 58%);transform:translateX(-35%);animation:laneUploadShimmer 5s ease-in-out infinite}
 .lane-upload-symbol{display:grid;place-items:center;width:58px;height:58px;border:1px solid #ff9c2c;border-radius:17px;color:#ffad43;font-size:42px;line-height:1;text-shadow:0 0 18px #ff941f;box-shadow:0 0 24px #ff941f30}
 .lane-upload-tile strong{font-size:clamp(13px,1.35vw,18px)!important}
 .lane-upload-tile small{z-index:1;color:#d4c2aa;font-size:11px;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes laneCardVideoPulse{0%,100%{filter:saturate(.88) brightness(.92)}50%{filter:saturate(1.18) brightness(1.08)}}
-@keyframes laneCardPhotoGlow{0%,100%{filter:saturate(.92) brightness(.95)}50%{filter:saturate(1.2) brightness(1.1)}}
+@keyframes laneCardVideoPulse{0%,100%{filter:saturate(.88) brightness(.88);background-position:center,48% center,center}50%{filter:saturate(1.22) brightness(1.12);background-position:center,54% center,center}}
+@keyframes laneCardPhotoMove{0%{filter:saturate(.92) brightness(.92);background-position:center,48% 45%}100%{filter:saturate(1.2) brightness(1.12);background-position:center,55% 55%}}
+.lane-effects-four .lane-effect-tile:not(.lane-upload-tile):after{content:"";position:absolute;inset:-45% -70%;z-index:1;pointer-events:none;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.03) 47%,rgba(255,208,139,.34) 50%,rgba(255,255,255,.05) 53%,transparent 58%);transform:translateX(-55%) rotate(5deg);animation:laneEffectLightPass 5.5s ease-in-out infinite}
+@keyframes laneEffectLightPass{0%,35%{transform:translateX(-55%) rotate(5deg);opacity:0}55%{opacity:1}100%{transform:translateX(55%) rotate(5deg);opacity:0}}
 @keyframes laneUploadShimmer{0%,55%{transform:translateX(-45%);opacity:0}75%{opacity:1}100%{transform:translateX(45%);opacity:0}}
-@media(max-width:700px){.lane-effects-four{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.lane-effects-four .lane-effect-tile{min-height:150px!important}}
+@media(max-width:700px){
+ .lane-effects-four{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:12px!important}
+ .lane-effects-four .lane-effect-tile{min-height:112px!important;padding:6px 5px 8px!important;border-radius:14px!important}
+ .lane-effects-four .lane-effect-art{inset:0 0 25%!important}
+ .lane-effects-four .lane-effect-tile strong{font-size:12px!important;line-height:1.05!important}
+ .lane-effects-four .lane-effect-tile em{right:6px!important;top:52%!important;padding:3px 5px!important;font-size:10px!important}
+ .lane-effects-four .lane-upload-tile{min-height:112px!important;gap:6px!important}
+ .lane-effects-four .lane-upload-symbol{width:38px!important;height:38px!important;border-radius:11px!important;font-size:29px!important}
+ .lane-effects-four .lane-upload-tile strong{font-size:12px!important}
+ .lane-effects-four .lane-upload-tile small{font-size:9px!important}
+}
 @media(prefers-reduced-motion:reduce){.lane-effects-four .lane-effect-tile,.lane-upload-tile:before{animation:none!important}}
 </style>
 
