@@ -2070,44 +2070,44 @@ body{background:#050505!important}
 </style>
 
 
-<style id="lane-generator-photo-cards">
-/* Photographic premium cards for the three LANE generators */
-.lane-create-section{display:block!important;padding:clamp(24px,4vw,48px) clamp(14px,4.5vw,64px) 42px!important}
-.lane-create-section>h2,.lane-create-section>.lane-create-intro{text-align:center}
-.lane-create-section>.lane-create-intro{margin:6px auto 22px!important}
+
+
+
+<style id="lane-generator-icon-refresh">
+/* Keep the original compact generator rows; refresh only their icon treatment */
+.lane-create-section{padding:8px clamp(18px,4.5vw,64px) 42px!important}
+.lane-create-section>h2,.lane-create-section>.lane-create-intro{text-align:left!important}
+.lane-create-section>.lane-create-intro{margin:4px 0 18px!important}
 .lane-create-section>.lane-generator-row{
- position:relative!important;display:grid!important;grid-template-columns:42% minmax(0,1fr) 42px!important;
- align-items:stretch!important;gap:0!important;min-height:210px!important;width:100%!important;
- max-width:1100px!important;margin:14px auto!important;padding:0!important;overflow:hidden!important;
- border:1px solid #a96a31!important;border-radius:20px!important;
- background:#0b0a09!important;text-align:left!important;box-shadow:0 10px 32px #0009,0 0 22px #ff94151c!important;
- transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important;
+ display:grid!important;grid-template-columns:58px minmax(0,1fr) 34px!important;
+ align-items:center!important;gap:13px!important;min-height:76px!important;
+ max-width:none!important;margin:9px 0!important;padding:8px 12px!important;
+ border:1px solid #6f431d!important;border-radius:15px!important;
+ background:linear-gradient(105deg,#17110b 0%,#0b0b0b 76%)!important;
+ box-shadow:0 4px 14px #0008,inset 0 0 18px #f28a1410!important;
+ transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease!important;
 }
-.lane-create-section>.lane-generator-row:hover{transform:translateY(-3px)!important;border-color:#ffc06a!important;box-shadow:0 14px 36px #000b,0 0 28px #ff941f38!important}
-.lane-generator-photo{display:block!important;min-height:210px!important;background-size:cover!important;background-position:center!important;position:relative!important}
-.lane-generator-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 58%,#0b0a09 100%),linear-gradient(0deg,#08070644,transparent 55%)}
-.lane-generator-video .lane-generator-photo{background-image:url("https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1100&q=85")!important;background-position:center 45%!important}
-.lane-generator-music .lane-generator-photo{background-image:url("https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1100&q=85")!important}
-.lane-generator-image .lane-generator-photo{background-image:url("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1100&q=85")!important;background-position:center 35%!important}
-.lane-generator-copy{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:9px!important;padding:24px clamp(14px,2.4vw,32px)!important;min-width:0!important}
-.lane-generator-copy .lane-generator-eyebrow{font-size:10px!important;letter-spacing:.2em!important;font-weight:800!important;color:#ffad43!important}
-.lane-generator-copy strong{font-size:clamp(20px,2.4vw,30px)!important;line-height:1.12!important;color:#fff!important}
-.lane-generator-copy>small:not(.lane-generator-eyebrow){font-size:clamp(13px,1.5vw,16px)!important;line-height:1.4!important;color:#d9d0c7!important}
-.lane-generator-copy em{font-style:normal!important;font-size:10px!important;font-weight:900!important;letter-spacing:.12em!important;color:#ffb34e!important;border-bottom:1px solid #ffb34e88!important;padding-bottom:4px!important;margin-top:3px!important}
-.lane-create-section>.lane-generator-row>b{align-self:center!important;justify-self:center!important;display:grid!important;place-items:center!important;width:36px!important;height:36px!important;border-radius:50%!important;background:#ff9d24!important;color:#090705!important;font-size:23px!important}
-@media(min-width:850px){
- .lane-create-section>.lane-generator-row{max-width:980px!important;min-height:190px!important}
- .lane-generator-photo{min-height:190px!important}
+.lane-create-section>.lane-generator-row:hover{transform:translateY(-2px)!important;border-color:#ff9d2e!important;box-shadow:0 7px 20px #0009,0 0 16px #ff941f22!important}
+.lane-create-section .lane-generator-icon{
+ width:52px!important;height:52px!important;display:grid!important;place-items:center!important;
+ border:1px solid #ff9a2c!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#ffad3d,#d96b0b)!important;
+ color:#17100a!important;text-shadow:none!important;font-size:0!important;
+ box-shadow:inset 0 1px 0 #ffffff66,0 3px 12px #ff941f30!important;
 }
-@media(max-width:600px){
- .lane-create-section{padding:18px 13px 30px!important}
- .lane-create-section>.lane-generator-row{grid-template-columns:36% minmax(0,1fr) 32px!important;min-height:142px!important;margin:10px auto!important;border-radius:15px!important}
- .lane-generator-photo{min-height:142px!important}
- .lane-generator-copy{gap:6px!important;padding:12px 9px!important}
- .lane-generator-copy .lane-generator-eyebrow{font-size:8px!important;letter-spacing:.12em!important}
- .lane-generator-copy strong{font-size:16px!important}
- .lane-generator-copy>small:not(.lane-generator-eyebrow){font-size:11px!important}
- .lane-generator-copy em{font-size:8px!important}
+.lane-generator-icon svg{width:29px!important;height:29px!important;display:block!important}
+.lane-create-section .lane-generator-music .lane-generator-icon{background:linear-gradient(145deg,#ffbd55,#e87912)!important;color:#17100a!important}
+.lane-create-section .lane-generator-image .lane-generator-icon{background:linear-gradient(145deg,#ffa83b,#d96c0b)!important;color:#17100a!important}
+.lane-create-section>.lane-generator-row>span:nth-child(2){display:flex!important;flex-direction:column!important;gap:3px!important}
+.lane-create-section>.lane-generator-row strong{font-size:clamp(15px,1.8vw,19px)!important;letter-spacing:-.02em!important}
+.lane-create-section>.lane-generator-row small{font-size:12px!important;color:#c9c1b8!important}
+.lane-create-section>.lane-generator-row>b{width:30px!important;height:30px!important;font-size:20px!important;background:#f39220!important;color:#130d07!important}
+@media(max-width:700px){
+ .lane-create-section>.lane-generator-row{grid-template-columns:50px minmax(0,1fr) 28px!important;min-height:68px!important;gap:10px!important;padding:7px 9px!important;border-radius:13px!important}
+ .lane-create-section .lane-generator-icon{width:46px!important;height:46px!important;border-radius:11px!important}
+ .lane-generator-icon svg{width:25px!important;height:25px!important}
+ .lane-create-section>.lane-generator-row strong{font-size:15px!important}
+ .lane-create-section>.lane-generator-row small{font-size:11px!important}
  .lane-create-section>.lane-generator-row>b{width:26px!important;height:26px!important;font-size:17px!important}
 }
 </style>
@@ -2177,9 +2177,9 @@ body{background:#050505!important}
 <section class="lane-create-section" id="lane-create" aria-label="Create with LANE AI">
   <h2>СЪЗДАЙ С <span>LANE AI</span></h2>
   <p class="lane-create-intro">Професионални AI генератори с кредити и пакети.</p>
-  <button type="button" class="lane-generator-row lane-generator-video" onclick="openStudioSection('studio')"><span class="lane-generator-photo" aria-hidden="true"></span><span class="lane-generator-copy"><small class="lane-generator-eyebrow">CREATE · DIRECT · CINEMATIC</small><strong>AI Video Generator</strong><small>Създавай впечатляващи AI видеа.</small><em>OPEN STUDIO</em></span><b aria-hidden="true">↗</b></button>
-  <button type="button" class="lane-generator-row lane-generator-music" onclick="openStudioSection('musicGenerator')"><span class="lane-generator-photo" aria-hidden="true"></span><span class="lane-generator-copy"><small class="lane-generator-eyebrow">SOUND · BEATS · VOCALS</small><strong>AI Music Generator</strong><small>Създавай оригинални песни и бийтове.</small><em>OPEN STUDIO</em></span><b aria-hidden="true">↗</b></button>
-  <button type="button" class="lane-generator-row lane-generator-image" onclick="openStudioSection('imageStudio')"><span class="lane-generator-photo" aria-hidden="true"></span><span class="lane-generator-copy"><small class="lane-generator-eyebrow">CREATE · EDIT · TRANSFORM</small><strong>AI Image Generator</strong><small>Превърни идеите си във впечатляващи кадри.</small><em>OPEN STUDIO</em></span><b aria-hidden="true">↗</b></button>
+  <button type="button" class="lane-generator-row lane-generator-video" onclick="openStudioSection('studio')"><span class="lane-generator-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="11" width="25" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M30 19l12-7v24l-12-7z" fill="currentColor"/></svg></span><span><strong>AI Video Generator</strong><small>Създаване на видео с AI.</small></span><b>→</b></button>
+  <button type="button" class="lane-generator-row lane-generator-music" onclick="openStudioSection('musicGenerator')"><span class="lane-generator-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M29 8v24.5a7 7 0 1 1-4-6.3V14l17-4v18.5a7 7 0 1 1-4-6.3V6z" fill="currentColor"/></svg></span><span><strong>AI Music Generator</strong><small>Създаване на оригинални песни.</small></span><b>→</b></button>
+  <button type="button" class="lane-generator-row lane-generator-image" onclick="openStudioSection('imageStudio')"><span class="lane-generator-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="17" cy="18" r="4" fill="currentColor"/><path d="M8 36l11-11 7 7 6-6 8 10z" fill="currentColor"/></svg></span><span><strong>AI Image Generator</strong><small>Генериране на изображения.</small></span><b>→</b></button>
   <button type="button" class="lane-credit-cta" onclick="openStudioSection('pricing')"><span>▤</span> Виж пакетите и кредитите <b>→</b></button>
 </section>
 <section class="section" id="support" aria-hidden="true">
