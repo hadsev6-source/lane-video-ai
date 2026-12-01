@@ -4377,14 +4377,21 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       );
     }
 
-    // Load generated images from the private per-user image folder.
+    // Load other media only when the user is not viewing Music.
+    // This keeps the audio library independent of image signing and video queries.
     currentImageFiles = [];
-    const { data: imageRows, error: imageError } = await supabaseClient.storage
-      .from("user-generated-images")
-      .list(currentUser.id, {
-        limit: 100,
-        sortBy: { column: "created_at", order: "desc" }
-      });
+    let imageRows = [];
+    let imageError = null;
+    if (activeLibraryFilter !== "audio") {
+      const imageResult = await supabaseClient.storage
+        .from("user-generated-images")
+        .list(currentUser.id, {
+          limit: 100,
+          sortBy: { column: "created_at", order: "desc" }
+        });
+      imageRows = imageResult.data || [];
+      imageError = imageResult.error || null;
+    }
 
     const diagnostics = document.getElementById("libraryDiagnostics");
     if (imageError) {
@@ -4420,21 +4427,22 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       }
     }
 
-    // Video records are read separately so a video-library issue never blocks other files.
+    // Skip video database work while the Music folder is open.
     currentVideoFiles = [];
-    const { data: videoRows, error: videoError } = await supabaseClient
-      .from("video_generations")
-      .select("id, prompt, model, duration, status, storage_path, created_at")
-      .eq("user_id", currentUser.id)
-      .eq("status", "SUCCEEDED")
-      .not("storage_path", "is", null)
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (videoError) {
-      console.warn("Could not load generated videos from the library:", videoError);
-    } else {
-      currentVideoFiles = videoRows || [];
+    if (activeLibraryFilter !== "audio") {
+      const { data: videoRows, error: videoError } = await supabaseClient
+        .from("video_generations")
+        .select("id, prompt, model, duration, status, storage_path, created_at")
+        .eq("user_id", currentUser.id)
+        .eq("status", "SUCCEEDED")
+        .not("storage_path", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (videoError) {
+        console.warn("Could not load generated videos from the library:", videoError);
+      } else {
+        currentVideoFiles = videoRows || [];
+      }
     }
 
     list.replaceChildren();
@@ -4729,18 +4737,11 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
             showFileMessage("Could not prepare audio preview: " + (signedError?.message || "No signed URL."), true);
             return;
           }
-          try {
-            const mediaResponse = await fetch(signed.signedUrl);
-            if (!mediaResponse.ok) throw new Error("Audio download returned HTTP " + mediaResponse.status);
-            const mediaBlob = await mediaResponse.blob();
-            if (!mediaBlob.size) throw new Error("The audio file is empty.");
-            player.dataset.objectUrl = URL.createObjectURL(mediaBlob);
-            player.src = player.dataset.objectUrl;
-            player.load();
-          } catch (mediaError) {
-            console.error("Could not load audio preview data:", mediaError);
-            showFileMessage("Could not load audio preview: " + mediaError.message, true);
-          }
+          // Point the player directly at the signed Storage URL.
+          // Do not download the entire MP3 into a Blob before playback; the browser
+          // can stream it and request only the audio ranges it needs.
+          player.src = signed.signedUrl;
+          player.load();
         });
 
       const actions = document.createElement("div");
