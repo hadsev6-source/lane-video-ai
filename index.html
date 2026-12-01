@@ -2186,7 +2186,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
       <div class="video-builder-field">
         <label class="video-builder-label" for="videoTimedLyrics">LYRICS / SPOKEN TEXT (OPTIONAL)</label>
         <textarea id="videoTimedLyrics" maxlength="1000" rows="4" placeholder="Paste the lyrics or spoken words here..."></textarea>
-        <div class="video-builder-note">Paste the exact lyrics or dialogue. The text is sent together with your video description to the existing WaveSpeed model.</div>
+        <div class="video-builder-note">Paste the exact lyrics or dialogue. The text is sent together with your video description to HeyGen Video 1.</div>
       </div>
       <div class="video-builder-fields">
         <div class="video-builder-field">
@@ -2217,7 +2217,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
           <label class="video-builder-label" for="videoDuration">DURATION</label>
           <select id="videoDuration">
             <option value="5">5 seconds</option><option value="10">10 seconds</option>
-            <option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds · 768p</option>
+            <option value="15">15 seconds</option>
           </select>
         </div>
         <div class="video-builder-field">
@@ -2252,21 +2252,19 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
       </div>
       <div class="video-builder-cost" id="videoOwnerPricing" style="display:none">
         <div style="font-weight:700;margin-bottom:8px">VIDEO STUDIO · OWNER PRICING</div>
-        <div style="font-size:13px;color:#ccc;margin-bottom:10px">WaveSpeed · Wan 3.0 · 480p · provider cost, no LANE markup</div>
+        <div style="font-size:13px;color:#ccc;margin-bottom:10px">HeyGen Video 1 · 480p · provider cost, no LANE markup</div>
         <div style="overflow-x:auto">
           <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
-            <thead><tr style="color:#aaa;border-bottom:1px solid #633039"><th style="padding:8px 6px">Duration</th><th style="padding:8px 6px">WaveSpeed USD</th><th style="padding:8px 6px">Owner credits</th></tr></thead>
+            <thead><tr style="color:#aaa;border-bottom:1px solid #633039"><th style="padding:8px 6px">Duration</th><th style="padding:8px 6px">HeyGen USD</th><th style="padding:8px 6px">Owner credits</th></tr></thead>
             <tbody>
-              <tr><td style="padding:8px 6px">5 sec</td><td style="padding:8px 6px">$0.35</td><td style="padding:8px 6px">45</td></tr>
-              <tr><td style="padding:8px 6px">10 sec</td><td style="padding:8px 6px">$0.70</td><td style="padding:8px 6px">90</td></tr>
-              <tr><td style="padding:8px 6px">15 sec</td><td style="padding:8px 6px">$1.05</td><td style="padding:8px 6px">135</td></tr>
-              <tr><td style="padding:8px 6px">20 sec</td><td style="padding:8px 6px">$1.40</td><td style="padding:8px 6px">180</td></tr>
-              <tr><td style="padding:8px 6px">30 sec</td><td style="padding:8px 6px">$2.10</td><td style="padding:8px 6px">270</td></tr>
+              <tr><td style="padding:8px 6px">5 sec</td><td style="padding:8px 6px">$0.10</td><td style="padding:8px 6px">13</td></tr>
+              <tr><td style="padding:8px 6px">10 sec</td><td style="padding:8px 6px">$0.20</td><td style="padding:8px 6px">26</td></tr>
+              <tr><td style="padding:8px 6px">15 sec</td><td style="padding:8px 6px">$0.30</td><td style="padding:8px 6px">39</td></tr>
             </tbody>
           </table>
         </div>
         <div style="margin-top:10px">Selected duration: <strong id="videoEstimatedCost">68 LANE credits</strong></div>
-        <div style="font-size:11px;color:#aaa;margin-top:5px">USD amounts are WaveSpeed published estimates. Credits are the owner-account equivalent at the current configured conversion rate. No LANE markup.</div>
+        <div style="font-size:11px;color:#aaa;margin-top:5px">USD amounts are HeyGen published estimates. Credits are the owner-account equivalent at the current configured conversion rate. No LANE markup.</div>
       </div>
       <button class="primary-btn video-builder-placeholder" id="newVideoGenerateButton" type="button" onclick="startNewVideoGeneration()">✦ &nbsp; GENERATE VIDEO</button>
       <div class="video-builder-note">Your selected duration determines the model automatically. Credits are charged by the server only when a job is created.</div>
@@ -2280,7 +2278,7 @@ header.site-header #headerGoogleSignIn svg { display:block !important; width:18p
           <div id="newVideoResult" style="margin-top:14px"></div>
         </div>
       </div>
-      <div class="video-builder-model"><b>WaveSpeed · Wan 3.0</b><span>Automatically selected for 5–30 second text-to-video generation at 480p.</span></div>
+      <div class="video-builder-model"><b>HeyGen Video 1</b><span>Used for 5, 10 and 15-second text-to-video generation at 480p.</span></div>
       <div class="video-builder-model"><b>Your LANE library stays connected</b><span>Existing account, credits, payment and My Files features remain part of the platform.</span></div>
     </aside>
   </div>
@@ -2998,7 +2996,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
   // server-side provider credentials, credit wallet and saved video library.
   let newVideoStartInProgress = false;
   let newVideoPollTimer = null;
-  const newVideoPrices = { "5": 0.35, "10": 0.70, "15": 1.05, "20": 1.40, "30": 2.10 };
+  const newVideoPrices = { "5": 0.10, "10": 0.20, "15": 0.30 };
   const newVideoDuration = document.getElementById("videoDuration");
   const newVideoCost = document.getElementById("videoEstimatedCost");
   function updateNewVideoCost() {
@@ -3013,7 +3011,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       : credits.toLocaleString() + " LANE credits";
   }
   if (newVideoDuration) {
-    newVideoDuration.addEventListener("change", () => { updateNewVideoCost(); const d=Number(newVideoDuration.value),usd=d*.07; laneShowSelectedPrice(d,usd,"VIDEO STUDIO","ceil"); });
+    newVideoDuration.addEventListener("change", () => { updateNewVideoCost(); const d=Number(newVideoDuration.value),usd=d*.02; laneShowSelectedPrice(d,usd,"VIDEO STUDIO","ceil"); });
     updateNewVideoCost();
   }
 
@@ -3149,7 +3147,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       if (error || !data?.success || !data?.generationId || !data?.taskId) {
         throw new Error(data?.error || error?.message || "The video request could not be started.");
       }
-      const modelLabel = data.model === "wavespeed-wan-3.0" ? "WaveSpeed Wan 3.0" : "WaveSpeed";
+      const modelLabel = "HeyGen Video 1";
       setNewVideoStatus("GENERATING", "Your video is being created.");
       setLaneGenerationProgress(result,"GENERATING");
       button.textContent = "VIDEO GENERATING...";
@@ -4445,14 +4443,9 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       // Ask the authenticated Edge Function to create the signed URL with
       // its service-role client. Browser-side createSignedUrl can fail when
       // Storage SELECT policies do not permit the user's session to sign URLs.
-      const videoStatusFunction = ({
-        "heygen-reference-music-video": "generate-heygen-music-video",
-        "wavespeed-infinitetalk-music-video": "generate-infinitetalk-music-video",
-        "wavespeed_music_video": "wavespeed-music-video",
-        "wavespeed-music-video-short": "generate-music-video",
-        "seedance-2.5-flash-dance": "generate-music-video",
-        "omn_music_video": "omn-music-video"
-      })[video.model] || "generate-video";
+      const videoStatusFunction = video.model === "heygen-reference-music-video"
+        ? "generate-heygen-music-video"
+        : "generate-video";
       const { data: videoLinkData, error: videoLinkError } = await supabaseClient.functions.invoke(
         videoStatusFunction,
         { body: { action: "status", generationId: video.id } }
@@ -5042,8 +5035,8 @@ function updateMusicPrice(){
 }
 function updateNewVideoCost(){
  const duration=Number(document.getElementById("videoDuration")?.value||5),el=document.getElementById("videoEstimatedCost");if(!el)return;
- const owner=isLaneOwnerAccount(),usd=duration*0.07,credits=owner?laneOwnerCredits(usd):laneCustomerCredits(usd);
- el.textContent=owner?laneOwnerProviderLabel(usd,credits,"WaveSpeed Wan 3.0 · "+duration+" sec"):credits.toLocaleString()+" LANE credits";
+ const owner=isLaneOwnerAccount(),usd=duration*0.02,credits=owner?laneOwnerCredits(usd):laneCustomerCredits(usd);
+ el.textContent=owner?laneOwnerProviderLabel(usd,credits,"HeyGen Video 1 · "+duration+" sec"):credits.toLocaleString()+" LANE credits";
 }
 function updateDancePrice(){
  const d=Number(document.getElementById("danceDuration")?.value||15),owner=isLaneOwnerAccount(),el=document.getElementById("dancePrice");
@@ -5383,81 +5376,6 @@ async function populateDanceMusicVideoSongs(){
   select.add(new Option("Select a saved song",""));
   songs.forEach(file=>select.add(new Option(file.name,file.name)));
  }catch(error){select.innerHTML='<option value="">Could not load saved songs</option>';document.getElementById("danceMvStatus").textContent=error.message||"Could not load your music library.";}
-}
-async function startWaveSpeedVideoFlow(options){
- const status=options.status,result=options.result,button=options.button;
- const {data:sessionData}=await supabaseClient.auth.getSession(),token=sessionData?.session?.access_token;
- if(!token)throw new Error("Your session has expired. Please sign in again.");
- const form=new FormData();
- for(const [k,v] of Object.entries({mode:options.mode,prompt:options.prompt,duration:String(options.duration),ratio:options.ratio||"16:9",resolution:"480p",songPath:options.songPath||""}))if(v!==""&&v!=null)form.append(k,String(v));
- if(options.audioFile)form.append("musicFile",options.audioFile);
- (options.images||[]).forEach((file,i)=>form.append(options.mode==="choreography"?"referenceImage":"referenceImage"+i,file));
- status.textContent="Calculating WaveSpeed price. No credits are charged yet...";
- const quoteResponse=await fetch(SUPABASE_URL+"/functions/v1/wavespeed-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY},body:form});
- const quoteText=await quoteResponse.text();let quote={};try{quote=JSON.parse(quoteText)}catch{quote={error:quoteText.slice(0,400)}}
- if(!quoteResponse.ok||!quote.success)throw new Error(quote.error||"Could not calculate the WaveSpeed price.");
- const priceLine=quote.owner?"OWNER API PRICE: $"+quote.providerCostUsd.toFixed(2)+" · "+quote.credits.toLocaleString()+" credits":quote.credits.toLocaleString()+" credits";
- const usdLine=quote.owner?"Provider API price: $"+quote.providerCostUsd.toFixed(2):"";
- if(!confirm("WAVESPEED MUSIC VIDEO\n\nDuration: "+quote.duration+" seconds\nResolution: 480p\n"+usdLine+"\n"+priceLine+"\n\nStart the paid video generation?")){status.textContent="Quote ready. Generation cancelled; no credits were charged.";return;}
- status.textContent="Confirmed. Submitting your video to WaveSpeed...";
- const buyResponse=await fetch(SUPABASE_URL+"/functions/v1/wavespeed-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"purchase",generationId:quote.generationId})});
- const buyText=await buyResponse.text();let purchase={};try{purchase=JSON.parse(buyText)}catch{purchase={error:buyText.slice(0,400)}}
- if(!buyResponse.ok||!purchase.success)throw new Error(purchase.error||"WaveSpeed could not start the generation.");
- status.textContent="WaveSpeed is generating your video. "+(purchase.creditsUsed?"Charged: "+purchase.creditsUsed+" credits.":"");
- button.textContent="VIDEO GENERATING...";
- let finished=false;
- for(let i=0;i<180;i++){
-  await new Promise(r=>setTimeout(r,10000));
-  const poll=await fetch(SUPABASE_URL+"/functions/v1/wavespeed-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"status",generationId:quote.generationId})});
-  const raw=await poll.text();let p={};try{p=JSON.parse(raw)}catch{p={error:raw.slice(0,400)}}
-  if(!poll.ok)throw new Error(p.error||"Could not check WaveSpeed generation status.");
-  if(p.status==="SUCCEEDED"&&p.videoUrl){
-   const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=p.videoUrl;video.style.cssText="width:100%;max-width:100%;margin-top:12px;border-radius:12px";
-   const link=document.createElement("a");link.href=p.videoUrl;link.download="LANE-AI-WaveSpeed-Music-Video.mp4";link.rel="noopener";link.textContent="⬇ DOWNLOAD VIDEO";link.style.display="block";link.style.marginTop="10px";
-   result.replaceChildren(video,link);status.textContent="Completed! Your video is saved in your LANE library.";button.textContent="GENERATE ANOTHER VIDEO";finished=true;break;
-  }
-  if(p.status==="FAILED")throw new Error(p.error||"WaveSpeed generation failed. Any confirmed refund is reflected in your LANE credits.");
-  status.textContent="WaveSpeed status: processing · "+(i+1)+"/180";
- }
- if(!finished){status.textContent="Your video is still processing. Check My Files before starting another generation. Reference: "+quote.generationId;button.textContent="CHECK AGAIN";button.disabled=false;return;}
-}
-async function startOmnVideoFlow(options){
- const status=options.status,result=options.result,button=options.button;
- const {data:sessionData}=await supabaseClient.auth.getSession(),token=sessionData?.session?.access_token;
- if(!token)throw new Error("Your session has expired. Please sign in again.");
- const form=new FormData();
- for(const [k,v] of Object.entries({mode:options.mode,prompt:options.prompt,duration:String(options.duration),ratio:options.ratio||"16:9",resolution:"480p",songPath:options.songPath||""}))if(v!==""&&v!=null)form.append(k,String(v));
- if(options.audioFile)form.append("musicFile",options.audioFile);
- (options.images||[]).forEach((file,i)=>form.append(options.mode==="choreography"?"referenceImage":"referenceImage"+i,file));
- status.textContent="Checking the exact OmnAPI price. No credits are charged at this stage...";
- const quoteResponse=await fetch(SUPABASE_URL+"/functions/v1/omn-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY},body:form});
- const quoteText=await quoteResponse.text();let quote={};try{quote=JSON.parse(quoteText);}catch{quote={error:quoteText.slice(0,400)};}
- if(!quoteResponse.ok||!quote.success)throw new Error(quote.error||"Could not calculate the generation price.");
- const priceLine=quote.owner?"Owner account · no LANE customer credits will be charged. Provider estimate: "+quote.providerCredits+" OmnAPI credits.":quote.credits.toLocaleString()+" LANE credits (includes 50% LANE markup).";
- const expiry=new Date(quote.expiresAt).toLocaleTimeString();
- if(!confirm("OMN MUSIC VIDEO PRICE\n\nDuration: "+quote.billableSeconds+" seconds\nResolution: "+quote.resolution+"\nProvider cost: "+quote.providerCredits+" OmnAPI credits\n"+priceLine+"\n\nQuote expires at "+expiry+".\n\nStart the paid generation now?")){status.textContent="Quote ready. Generation cancelled; no credits were charged.";return;}
- status.textContent="Purchase confirmed. Submitting the video to OmnAPI...";
- const buyResponse=await fetch(SUPABASE_URL+"/functions/v1/omn-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"purchase",generationId:quote.generationId})});
- const buyText=await buyResponse.text();let purchase={};try{purchase=JSON.parse(buyText);}catch{purchase={error:buyText.slice(0,400)};}
- if(!buyResponse.ok||!purchase.success)throw new Error(purchase.error||"OmnAPI could not start the generation.");
- status.textContent="OmnAPI is generating your video. "+(purchase.creditsUsed?("Charged: "+purchase.creditsUsed+" LANE credits. "):"");
- button.textContent="VIDEO GENERATING...";
- let finished=false;
- for(let i=0;i<180;i++){
-  await new Promise(r=>setTimeout(r,15000));
-  const poll=await fetch(SUPABASE_URL+"/functions/v1/omn-music-video",{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"status",generationId:quote.generationId})});
-  const pollText=await poll.text();let p={};try{p=JSON.parse(pollText);}catch{p={error:pollText.slice(0,400)};}
-  if(!poll.ok)throw new Error(p.error||"Could not check OmnAPI generation status.");
-  if(p.status==="SUCCEEDED"&&p.videoUrl){
-   const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=p.videoUrl;video.style.cssText="width:100%;max-width:100%;margin-top:12px;border-radius:12px";
-   const link=document.createElement("a");link.href=p.videoUrl;link.download="LANE-AI-Omn-Music-Video.mp4";link.rel="noopener";link.textContent="⬇ DOWNLOAD VIDEO";link.style.display="block";link.style.marginTop="10px";
-   result.replaceChildren(video,link);status.textContent="Completed! Your Omn music video is saved in your LANE library.";button.textContent="GENERATE ANOTHER VIDEO";finished=true;break;
-  }
-  if(p.status==="FAILED")throw new Error(p.error||"OmnAPI generation failed. Any confirmed provider refund will be reflected in your LANE credits.");
-  status.textContent="OmnAPI status: "+(p.stage||"processing")+" · "+(p.progress||0)+"%";
- }
- if(!finished){status.textContent="Your video is still processing on OmnAPI. You can safely check again later; do not submit a duplicate generation.";button.textContent="CHECK AGAIN";button.disabled=false;return;}
- button.disabled=false;
 }
 let danceMvDecodedAudio=null,danceMvAudioUrl=null,danceMvPreviewStopHandler=null;
 window.danceMvAudioSelection={start:0,end:15};
