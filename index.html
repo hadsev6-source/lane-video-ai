@@ -6704,7 +6704,6 @@ function closeDanceStudioPreview(){
    }ctx.putImageData(img,0,0);
   }else if(type==="edges"){
    ctx.globalAlpha=amount*.75;ctx.globalCompositeOperation="screen";ctx.filter="invert(1) grayscale(1) contrast(3)";ctx.drawImage(ctx.canvas,0,0);ctx.filter="none";
-  }
   }else if(["kaleido","liquid","pixel","mosaic","geometric","splitface","mirrorworld","chromatic","infrared","thermal","negative","posterize","halftone","scanlines","hologram","glitchportrait","duotone","triptych","reflection","vhs","hollywood","tealorange","kodak","fuji","bleach","noir","thriller","romance","cold","western","horror","goldenhour","bluehour","spotlight","studio","volumetric","anamorphic","filmgrain","vignette","softfocus","epic"].includes(type)){
    const cinematic=["hollywood","tealorange","kodak","fuji","bleach","noir","thriller","romance","cold","western","horror","goldenhour","bluehour","spotlight","studio","volumetric","anamorphic","filmgrain","vignette","softfocus","epic"].includes(type);
    ctx.globalAlpha=amount;
