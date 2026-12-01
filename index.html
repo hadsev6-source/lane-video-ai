@@ -2614,6 +2614,63 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 }
 /* Retired creation modes: keep only the active HeyGen AI Music Video option visible. */
 #danceToMyMusicWorkspace,.choreo-only-grid{display:none!important}
+
+/* Compact LANE music player: no storage filename, minimal footprint. */
+.lane-music-visualizer{
+  display:grid!important;
+  grid-template-columns:42px minmax(0,1fr)!important;
+  grid-template-areas:"play title" "play stage" "play timeline"!important;
+  align-items:center!important;
+  column-gap:12px!important;
+  row-gap:4px!important;
+  min-height:76px!important;
+  margin:10px 0!important;
+  padding:10px 13px!important;
+  border-radius:14px!important;
+  background:linear-gradient(110deg,#17110d,#09090b 75%)!important;
+  box-shadow:0 5px 16px #0007!important;
+}
+.lane-music-visualizer__brand,
+.lane-music-visualizer__hint,
+.lane-music-visualizer__volume{display:none!important}
+.lane-music-visualizer__topline{grid-area:title!important;align-self:end!important;min-width:0!important}
+.lane-music-visualizer__topline>span:first-child{font-size:10px!important;letter-spacing:.2em!important;color:#ffbd76!important}
+.lane-music-visualizer__status{font-size:8px!important;letter-spacing:.08em!important}
+.lane-music-visualizer__stage{
+  grid-area:stage!important;height:23px!important;min-height:23px!important;
+  margin:0!important;justify-content:flex-start!important;overflow:hidden!important
+}
+.lane-music-visualizer__orbit,.lane-music-visualizer__core{display:none!important}
+.lane-music-visualizer__bars{inset:0!important;height:23px!important;justify-content:flex-start!important;gap:3px!important;padding:0!important}
+.lane-music-visualizer__bar{max-width:4px!important;min-width:2px!important;opacity:.62!important}
+.lane-music-visualizer__timeline{
+  grid-area:timeline!important;display:flex!important;align-items:center!important;
+  gap:8px!important;margin:0!important;min-width:0!important
+}
+.lane-music-visualizer__seek{height:3px!important;min-width:0!important}
+.lane-music-visualizer__times{flex:0 0 auto!important;gap:7px!important;margin:0!important;font-size:8px!important}
+.lane-music-visualizer__controls{
+  grid-area:play!important;align-self:center!important;justify-self:center!important;
+  margin:0!important;gap:0!important
+}
+.lane-music-visualizer__btn:not(.lane-music-visualizer__btn--main){display:none!important}
+.lane-music-visualizer__btn--main{
+  width:38px!important;height:38px!important;min-width:38px!important;
+  border-radius:50%!important;font-size:0!important;
+  position:relative!important;box-shadow:0 0 13px #ff8a2c44!important
+}
+.lane-music-visualizer__btn--main[aria-label="Play"]::before{
+  content:"";display:block;margin-left:3px;
+  width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;
+  border-left:11px solid #190d09
+}
+.lane-music-visualizer__btn--main[aria-label="Pause"]{font-size:17px!important}
+@media(max-width:600px){
+ .lane-music-visualizer{grid-template-columns:38px minmax(0,1fr)!important;min-height:70px!important;padding:9px 10px!important;column-gap:9px!important}
+ .lane-music-visualizer__btn--main{width:34px!important;height:34px!important;min-width:34px!important}
+ .lane-music-visualizer__topline>span:first-child{font-size:9px!important}
+}
+
 </style>
 <div class="dance-mode-picker" aria-label="Choose a Dance Studio creation mode">
  
@@ -3397,7 +3454,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     const topline = document.createElement("div");
     topline.className = "lane-music-visualizer__topline";
     const caption = document.createElement("span");
-    caption.textContent = title || "NOW PLAYING";
+    caption.textContent = "LANE SONG";
     const status = document.createElement("span");
     status.className = "lane-music-visualizer__status";
     const dot = document.createElement("i");
