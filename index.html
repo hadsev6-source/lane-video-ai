@@ -3611,10 +3611,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
             secondPlayer.style.marginTop = "10px";
             output.appendChild(secondPlayer);
             attachLaneMusicVisualizer(secondPlayer, "NOW PLAYING · VERSION 2");
-            const secondBadge = document.createElement("div");
-            secondBadge.textContent = "✦  ALTERNATIVE TAKE";
-            secondBadge.style.cssText = "display:inline-flex;align-items:center;margin-top:14px;padding:8px 13px;border:1px solid rgba(255,173,77,.38);border-radius:999px;background:rgba(255,153,45,.08);color:#ffc078;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.14em";
-            output.appendChild(secondBadge);
+
           }
           await refreshAuthState();
           completed = true;
