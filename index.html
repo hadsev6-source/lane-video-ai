@@ -6437,6 +6437,45 @@ function closeDanceStudioPreview(){
  background:#171208!important;
  border-color:#f5d477!important;
 }
+
+/* Swipeable effect strip: horizontal on touch and desktop */
+#lanePhotoEffectsModal .lane-photo-effects{
+ display:flex!important;
+ flex-wrap:nowrap!important;
+ gap:12px!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:8px 2px 14px!important;
+ scroll-snap-type:x mandatory;
+ scroll-padding-inline:8px;
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior-x:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#c9a24a #17130b;
+ touch-action:pan-x;
+}
+#lanePhotoEffectsModal .lane-photo-effect{
+ flex:0 0 124px!important;
+ width:124px!important;
+ scroll-snap-align:start;
+ cursor:pointer;
+}
+#lanePhotoEffectsModal .lane-photo-effect img{
+ width:100%;
+ aspect-ratio:1/1;
+ object-fit:cover;
+}
+#lanePhotoEffectsModal .lane-photo-effect:focus-visible{
+ outline:2px solid #f0c45c;
+ outline-offset:3px;
+}
+@media(min-width:681px){
+ #lanePhotoEffectsModal .lane-photo-effect{flex-basis:148px!important;width:148px!important}
+}
+@media(max-width:680px){
+ #lanePhotoEffectsModal .lane-photo-effects{gap:9px!important;padding-bottom:12px!important}
+ #lanePhotoEffectsModal .lane-photo-effect{flex-basis:112px!important;width:112px!important}
+}
 </style>
 <input id="lanePhotoEffectsFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
