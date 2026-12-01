@@ -2292,10 +2292,18 @@ body{background:#050505!important}
 <style id="lane-effects-video-hero">
 .lane-home-hero-art{background:#05070d!important;overflow:hidden!important}
 .lane-home-hero-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;object-fit:cover!important;object-position:50% 38%!important;z-index:0!important;filter:contrast(1.06) saturate(.82)!important}
-/* Remove only the artificial light streak overlays; keep the uploaded video intact */
-.lane-home-hero-art:before{content:none!important;display:none!important;background:none!important;animation:none!important}
-.lane-home-hero-art:after{z-index:3!important;pointer-events:none!important;background:radial-gradient(ellipse at 68% 50%,transparent 20%,rgba(4,7,14,.12) 65%,rgba(4,7,14,.32) 100%)!important;animation:none!important}
-@media(max-width:700px){.lane-home-hero-video{object-position:54% 36%!important}}
+/* Desktop framing matches the mobile close-up; remove every decorative overlay */
+.lane-home-hero-art{inset:0!important;background:#05070d!important}
+.lane-home-hero-art:before,.lane-home-hero-art:after{content:none!important;display:none!important;background:none!important;animation:none!important;opacity:0!important}
+.lane-home-hero-video{object-position:54% 36%!important;object-fit:cover!important;filter:none!important}
+@media(min-width:701px){
+ .lane-home-hero-art{inset:0 0 6% 18%!important}
+ .lane-home-hero-video{object-position:54% 36%!important}
+}
+@media(max-width:700px){
+ .lane-home-hero-art{inset:0 0 19% 0!important}
+ .lane-home-hero-video{object-position:54% 36%!important}
+}
 @media(prefers-reduced-motion:reduce){.lane-home-hero-video{animation:none!important}}
 </style>
 </head>
