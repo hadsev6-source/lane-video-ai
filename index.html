@@ -2233,57 +2233,52 @@ body{background:#050505!important}
 }
 </style>
 <style id="lane-effects-live-visual">
-/* Abstract, premium AI effects visual — no stock portrait */
+/* Cinematic European rainy-city scene */
 .lane-home-hero-art{
- inset:0 0 15% 24%!important;overflow:hidden!important;opacity:1!important;
- background:
-  radial-gradient(ellipse at 68% 48%,#261052 0%,#10152c 28%,#08090e 58%,#050505 78%)!important;
+ inset:0 0 12% 24%!important;
+ overflow:hidden!important;
+ opacity:1!important;
+ background-color:#080b12!important;
+ background-image:
+  linear-gradient(90deg,rgba(5,7,13,.92) 0%,rgba(5,7,13,.60) 30%,rgba(5,7,13,.12) 67%,rgba(5,7,13,.18) 100%),
+  linear-gradient(0deg,rgba(5,7,13,.62) 0%,transparent 38%,rgba(5,7,13,.08) 100%),
+  url("https://images.pexels.com/photos/16166411/pexels-photo-16166411/free-photo-of-woman-walking-on-street-in-rain.jpeg?auto=compress&cs=tinysrgb&w=1800")!important;
+ background-size:cover!important;
+ background-position:center 48%!important;
+ animation:laneRainScene 22s ease-in-out infinite alternate!important;
 }
 .lane-home-hero-art:before{
- content:""!important;position:absolute!important;z-index:1!important;
- width:min(64vw,620px)!important;height:min(64vw,620px)!important;
- min-width:310px!important;min-height:310px!important;
- left:69%!important;top:48%!important;transform:translate(-50%,-50%)!important;
- border-radius:50%!important;
- background:
-  radial-gradient(ellipse at 33% 24%,#ffffff 0%,#b5f7ff 4%,#7d80ff 12%,transparent 28%),
-  radial-gradient(ellipse at 70% 72%,#ff8b32 0%,#ff5b83 12%,transparent 31%),
-  radial-gradient(ellipse at 42% 60%,#4626a7 0%,#171c5c 32%,#090b1a 56%,transparent 70%),
-  conic-gradient(from 10deg,#65eaff,#7958ff,#ff5b9b,#ffad47,#57e6ff,#7958ff);
- background-blend-mode:screen,screen,normal,screen!important;
- box-shadow:inset -22px -25px 55px #03040c,inset 14px 12px 35px #ffffff38,0 0 55px #7d55ff55,0 0 110px #ff8c3233!important;
- -webkit-mask:radial-gradient(ellipse,#000 49%,transparent 70%)!important;
- mask:radial-gradient(ellipse,#000 49%,transparent 70%)!important;
- animation:laneEffectMorph 8s ease-in-out infinite!important;
-}
-.lane-home-hero-art:after{
- content:""!important;position:absolute!important;z-index:2!important;inset:-25%!important;
+ content:""!important;position:absolute!important;inset:-35%!important;z-index:2!important;
  pointer-events:none!important;
  background:
-  conic-gradient(from 0deg at 69% 48%,transparent 0 7%,#66eaffaa 8%,transparent 10% 22%,#ff9b43bb 24%,transparent 26% 47%,#a36affbb 49%,transparent 52% 72%,#64eaff99 74%,transparent 77%),
-  radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/47px 53px,
-  radial-gradient(circle,#ffae54 0 1px,transparent 2px) 15px 20px/73px 81px,
-  linear-gradient(112deg,transparent 42%,#9ef4ff00 47%,#c4f8ff99 49%,#ff9b4cbb 50%,#9c6bff00 54%,transparent 60%);
- opacity:.65!important;mix-blend-mode:screen!important;
- animation:laneEffectOrbit 12s linear infinite!important;
+  repeating-linear-gradient( જ 105deg,transparent 0 18px,rgba(210,230,255,.16) 19px,transparent 20px 34px),
+  linear-gradient(105deg,transparent 35%,rgba(150,195,255,.10) 48%,transparent 61%);
+ opacity:.48!important;
+ mix-blend-mode:screen!important;
+ animation:laneRainFall .62s linear infinite!important;
 }
-@keyframes laneEffectMorph{
- 0%,100%{transform:translate(-50%,-50%) rotate(-12deg) scale(.86);filter:hue-rotate(0deg) saturate(1.2)}
- 25%{transform:translate(-50%,-50%) rotate(18deg) scale(1.02);filter:hue-rotate(35deg) saturate(1.6)}
- 50%{transform:translate(-50%,-50%) rotate(42deg) scale(.92,1.08);filter:hue-rotate(75deg) saturate(1.7)}
- 75%{transform:translate(-50%,-50%) rotate(5deg) scale(1.06,.9);filter:hue-rotate(25deg) saturate(1.5)}
+.lane-home-hero-art:after{
+ content:""!important;position:absolute!important;z-index:3!important;inset:0!important;
+ pointer-events:none!important;
+ background:
+  radial-gradient(ellipse at 72% 54%,transparent 20%,rgba(5,7,13,.10) 57%,rgba(5,7,13,.50) 100%),
+  linear-gradient(90deg,rgba(5,7,13,.28),transparent 40%,rgba(5,7,13,.10));
+ box-shadow:inset 0 0 90px rgba(0,0,0,.32)!important;
 }
-@keyframes laneEffectOrbit{
- from{transform:rotate(0deg) scale(1);background-position:center,0 0,15px 20px,180% 0}
- to{transform:rotate(360deg) scale(1.08);background-position:center,100px -90px,-60px 110px,-80% 0}
+@keyframes laneRainScene{
+ from{background-position:center 48%;filter:saturate(.88) contrast(1.02)}
+ to{background-position:54% 52%;filter:saturate(1.08) contrast(1.08)}
+}
+@keyframes laneRainFall{
+ from{transform:translate3d(-1.5%, -2%,0)}
+ to{transform:translate3d(1.5%, 2%,0)}
 }
 @media(max-width:700px){
- .lane-home-hero-art{inset:0 0 24% 4%!important}
- .lane-home-hero-art:before{left:69%!important;top:43%!important;width:94vw!important;height:94vw!important;min-width:0!important;min-height:0!important}
- .lane-home-hero-art:after{opacity:.42!important}
+ .lane-home-hero-art{inset:0 0 23% 0!important;background-position:58% center!important}
+ .lane-home-hero-art:before{opacity:.30!important}
 }
 @media(prefers-reduced-motion:reduce){
- .lane-home-hero-art:before,.lane-home-hero-art:after{animation:none!important}
+ .lane-home-hero-art,.lane-home-hero-art:before{animation:none!important}
 }
 </style>
 </head>
