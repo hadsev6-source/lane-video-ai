@@ -2425,7 +2425,7 @@ body{background:#050505!important}
     <button type="button" class="lane-my-files-trigger" onclick="openMyFilesModal(event)" aria-label="Open My Files">📁 <span>My Files</span> <b aria-hidden="true">⌄</b></button>
   </div>
   <div class="lane-effects-grid lane-effects-two" id="lane-effects" aria-label="Upload photo or video">
-    <button type="button" class="lane-effect-tile lane-upload-combo lane-upload-photo" onclick="document.getElementById('imageReference').click()">
+    <button type="button" class="lane-effect-tile lane-upload-combo lane-upload-photo" onclick="document.getElementById('lanePhotoEffectsFile').click()">
       <span class="lane-effect-art lane-effect-video"></span>
       <span class="lane-upload-symbol" aria-hidden="true">＋</span>
       <strong>Photo Effects</strong>
@@ -6354,6 +6354,251 @@ function closeDanceStudioPreview(){
 }
 </script>
 
+
+
+<style id="lane-photo-effects-studio-styles">
+#lanePhotoEffectsModal{position:fixed;inset:0;z-index:12000;display:none;background:rgba(0,0,0,.94);color:#fff;overflow:auto;padding:18px}
+#lanePhotoEffectsModal.open{display:block}
+#lanePhotoEffectsModal *{box-sizing:border-box}
+.lane-photo-dialog{width:min(1120px,100%);min-height:calc(100vh - 36px);margin:0 auto;background:radial-gradient(ellipse at 50% 0%,#211407 0,#090909 48%);border:1px solid #65370c;border-radius:20px;box-shadow:0 20px 80px #000;overflow:hidden}
+.lane-photo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #34200d;background:#080808}
+.lane-photo-brand{font-size:clamp(17px,3vw,24px);font-weight:900;letter-spacing:.7px}.lane-photo-brand span{color:#ff9417}
+.lane-photo-premium{border:1px solid #ff9417;border-radius:12px;padding:8px 12px;color:#ffad43;background:#160e05;font-size:12px;font-weight:800;white-space:nowrap}
+.lane-photo-close{width:38px;height:38px;border:1px solid #555;border-radius:10px;background:#151515;color:white;font-size:23px}
+.lane-photo-main{padding:20px}
+.lane-photo-title{display:flex;align-items:center;gap:12px;margin:0 0 5px;font-size:clamp(22px,4vw,32px)}
+.lane-photo-title b{color:#ff9417;text-shadow:0 0 20px #ff941755}
+.lane-photo-subtitle{color:#aaa;margin:0 0 18px;font-size:14px}
+.lane-photo-compare{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#ff9417;padding:2px;border-radius:16px;overflow:hidden}
+.lane-photo-pane{position:relative;min-width:0;background:#101010;min-height:220px;display:grid;place-items:center;overflow:hidden}
+.lane-photo-pane canvas{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+.lane-photo-tag{position:absolute;top:10px;left:10px;z-index:2;padding:6px 10px;border:1px solid #555;border-radius:20px;background:#080808e8;color:#fff;font-size:12px;font-weight:800}
+.lane-photo-tag.result{border-color:#ff9417;color:#ffb14d}
+.lane-photo-empty{color:#777;text-align:center;padding:25px;font-size:14px}
+.lane-photo-categories{display:flex;gap:8px;overflow-x:auto;padding:16px 0 10px;scrollbar-width:thin}
+.lane-photo-category{flex:0 0 auto;padding:9px 14px;border:1px solid #414141;border-radius:24px;background:#111;color:#ddd;font-size:13px;font-weight:700}
+.lane-photo-category.active{border-color:#ff9417;background:linear-gradient(100deg,#ff9417,#ffb52e);color:#171006;box-shadow:0 0 18px #ff941744}
+.lane-photo-effects{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lane-photo-effect{min-width:0;padding:5px;border:1px solid #393939;border-radius:13px;background:#111;color:#fff;text-align:center;overflow:hidden}
+.lane-photo-effect.active{border:2px solid #ff9417;padding:4px;box-shadow:0 0 18px #ff941766}
+.lane-photo-effect img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#222}
+.lane-photo-effect strong{display:block;padding:7px 1px 3px;font-size:12px;line-height:1.2}
+.lane-photo-control{margin:18px 0 12px;padding:14px;border:1px solid #383838;border-radius:12px;background:#0d0d0d}
+.lane-photo-control-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-weight:800;font-size:14px}
+.lane-photo-control-row output{color:#ffad43}
+#lanePhotoIntensity{width:100%;accent-color:#ff9417}
+.lane-photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lane-photo-btn{min-height:48px;border-radius:12px;padding:12px 16px;font-weight:900;border:1px solid #ff9417;background:#111;color:#fff}
+.lane-photo-btn.primary{background:linear-gradient(100deg,#ff9417,#ffb52e);color:#140d03;border-color:#ffb52e}
+.lane-photo-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.lane-photo-status{min-height:20px;margin:12px 2px 0;color:#ffbd69;font-size:12px}
+.lane-photo-private{color:#888;font-size:11px;text-align:center;margin:8px 0 0}
+@media(max-width:680px){
+ #lanePhotoEffectsModal{padding:0}
+ .lane-photo-dialog{min-height:100dvh;border-radius:0;border:0}
+ .lane-photo-head{padding:12px 14px}
+ .lane-photo-main{padding:13px}
+ .lane-photo-pane{min-height:155px}
+ .lane-photo-pane canvas{max-height:330px}
+ .lane-photo-effects{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .lane-photo-effect strong{font-size:11px}
+ .lane-photo-category{font-size:12px;padding:8px 12px}
+ .lane-photo-bottom{grid-template-columns:1fr 1fr 1fr;gap:7px}
+ .lane-photo-btn{font-size:12px;padding:10px 6px;min-height:44px}
+}
+@media(max-width:360px){.lane-photo-effects{grid-template-columns:repeat(2,minmax(0,1fr))}.lane-photo-pane{min-height:125px}}
+</style>
+<input id="lanePhotoEffectsFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
+ <div class="lane-photo-dialog">
+  <header class="lane-photo-head">
+   <div class="lane-photo-brand">LANE <span>AI</span> STUDIO</div>
+   <div class="lane-photo-premium">♛ PREMIUM · $2 / MONTH</div>
+   <button type="button" class="lane-photo-close" id="lanePhotoClose" aria-label="Close Photo Effects Studio">×</button>
+  </header>
+  <div class="lane-photo-main">
+   <h2 class="lane-photo-title"><b>▣</b> Photo Effects Studio</h2>
+   <p class="lane-photo-subtitle">Transform your photo with creative effects</p>
+   <div class="lane-photo-compare">
+    <div class="lane-photo-pane"><span class="lane-photo-tag">Original</span><canvas id="lanePhotoOriginal"></canvas><div class="lane-photo-empty" id="lanePhotoOriginalEmpty">Choose a photo to begin</div></div>
+    <div class="lane-photo-pane"><span class="lane-photo-tag result">With Effect</span><canvas id="lanePhotoResult"></canvas><div class="lane-photo-empty" id="lanePhotoResultEmpty">Your effect preview appears here</div></div>
+   </div>
+   <nav class="lane-photo-categories" id="lanePhotoCategories" aria-label="Effect categories">
+    <button class="lane-photo-category active" data-category="All" type="button">✦ All Effects</button>
+    <button class="lane-photo-category" data-category="Light" type="button">💡 Light</button>
+    <button class="lane-photo-category" data-category="Artistic" type="button">🎨 Artistic</button>
+    <button class="lane-photo-category" data-category="Beauty" type="button">✧ Beauty</button>
+    <button class="lane-photo-category" data-category="Transform" type="button">◈ Transform</button>
+    <button class="lane-photo-category" data-category="Cinematic" type="button">🎬 Cinematic</button>
+    <button class="lane-photo-category" data-category="Magic" type="button">✴ Magic</button>
+   </nav>
+   <div class="lane-photo-effects" id="lanePhotoEffectsList"></div>
+   <div class="lane-photo-control">
+    <div class="lane-photo-control-row"><label for="lanePhotoIntensity">Intensity</label><output id="lanePhotoIntensityValue">75%</output></div>
+    <input id="lanePhotoIntensity" type="range" min="0" max="100" value="75">
+   </div>
+   <div class="lane-photo-actions">
+    <button type="button" class="lane-photo-btn primary" id="lanePhotoApply">✦ Apply Effect</button>
+    <button type="button" class="lane-photo-btn" id="lanePhotoReset">↺ Reset</button>
+   </div>
+   <div class="lane-photo-bottom">
+    <button type="button" class="lane-photo-btn" id="lanePhotoUpload">＋ Upload Photo</button>
+    <button type="button" class="lane-photo-btn primary" id="lanePhotoDownload">↓ Download</button>
+    <button type="button" class="lane-photo-btn" id="lanePhotoShare">↗ Share</button>
+   </div>
+   <p class="lane-photo-status" id="lanePhotoStatus" aria-live="polite"></p>
+   <p class="lane-photo-private">🔒 Your photo is processed locally in this browser and is not uploaded to an AI server.</p>
+  </div>
+ </div>
+</section>
+<script id="lane-photo-effects-studio-script">
+(function(){
+ "use strict";
+ const modal=document.getElementById("lanePhotoEffectsModal");
+ const fileInput=document.getElementById("lanePhotoEffectsFile");
+ if(!modal||!fileInput)return;
+ const originalCanvas=document.getElementById("lanePhotoOriginal");
+ const resultCanvas=document.getElementById("lanePhotoResult");
+ const originalCtx=originalCanvas.getContext("2d",{willReadFrequently:true});
+ const resultCtx=resultCanvas.getContext("2d");
+ const status=document.getElementById("lanePhotoStatus");
+ const intensity=document.getElementById("lanePhotoIntensity");
+ const intensityValue=document.getElementById("lanePhotoIntensityValue");
+ const list=document.getElementById("lanePhotoEffectsList");
+ const originalEmpty=document.getElementById("lanePhotoOriginalEmpty");
+ const resultEmpty=document.getElementById("lanePhotoResultEmpty");
+ let photo=null,photoUrl="",selected="neon",category="All",applied=false;
+ const effects=[
+  {id:"neon",name:"Neon Glow",cat:"Light",filter:"saturate(1.45) contrast(1.12) brightness(1.05)",overlay:"neon"},
+  {id:"gold",name:"Golden Light",cat:"Light",filter:"sepia(.28) saturate(1.35) brightness(1.08)",overlay:"gold"},
+  {id:"glow",name:"Magic Glow",cat:"Light",filter:"brightness(1.18) saturate(1.2)",overlay:"glow"},
+  {id:"vintage",name:"Vintage Film",cat:"Cinematic",filter:"sepia(.48) contrast(.92) saturate(.78)",overlay:"vintage"},
+  {id:"cinema",name:"Cinematic",cat:"Cinematic",filter:"contrast(1.22) saturate(1.2) brightness(.94)",overlay:"cinema"},
+  {id:"mono",name:"Black & White",cat:"Cinematic",filter:"grayscale(1) contrast(1.12)",overlay:"none"},
+  {id:"sketch",name:"Sketch",cat:"Artistic",filter:"grayscale(1) contrast(1.65) brightness(1.12)",overlay:"sketch"},
+  {id:"dream",name:"Dreamy",cat:"Artistic",filter:"saturate(.75) brightness(1.16) contrast(.88) blur(.25px)",overlay:"glow"},
+  {id:"beauty",name:"Beauty Glow",cat:"Beauty",filter:"brightness(1.12) saturate(1.12) contrast(.94)",overlay:"beauty"},
+  {id:"portrait",name:"Portrait Warmth",cat:"Beauty",filter:"sepia(.14) saturate(1.18) brightness(1.06)",overlay:"gold"},
+  {id:"anime",name:"Anime Style",cat:"Transform",filter:"saturate(1.55) contrast(1.35) brightness(1.05)",overlay:"anime"},
+  {id:"cartoon",name:"Cartoon",cat:"Transform",filter:"saturate(1.8) contrast(1.5)",overlay:"cartoon"},
+  {id:"magic",name:"Magic Particles",cat:"Magic",filter:"saturate(1.3) contrast(1.08) brightness(1.06)",overlay:"magic"},
+  {id:"ice",name:"Ice Blue",cat:"Magic",filter:"hue-rotate(165deg) saturate(1.18) contrast(1.08)",overlay:"ice"},
+  {id:"fire",name:"Fire Glow",cat:"Magic",filter:"sepia(.35) saturate(1.7) contrast(1.1)",overlay:"fire"}
+ ];
+ const filterMap={
+  neon:"saturate(1.45) contrast(1.12) brightness(1.05)",gold:"sepia(.28) saturate(1.35) brightness(1.08)",
+  glow:"brightness(1.18) saturate(1.2)",vintage:"sepia(.48) contrast(.92) saturate(.78)",
+  cinema:"contrast(1.22) saturate(1.2) brightness(.94)",mono:"grayscale(1) contrast(1.12)",
+  sketch:"grayscale(1) contrast(1.65) brightness(1.12)",dream:"saturate(.75) brightness(1.16) contrast(.88)",
+  beauty:"brightness(1.12) saturate(1.12) contrast(.94)",portrait:"sepia(.14) saturate(1.18) brightness(1.06)",
+  anime:"saturate(1.55) contrast(1.35) brightness(1.05)",cartoon:"saturate(1.8) contrast(1.5)",
+  magic:"saturate(1.3) contrast(1.08) brightness(1.06)",ice:"hue-rotate(165deg) saturate(1.18) contrast(1.08)",
+  fire:"sepia(.35) saturate(1.7) contrast(1.1)"
+ };
+ function activeEffect(){return effects.find(e=>e.id===selected)||effects[0];}
+ function drawCover(ctx,source,w,h){
+  const sw=source.naturalWidth||source.width,sh=source.naturalHeight||source.height;
+  const scale=Math.min(1,1800/Math.max(sw,sh));const width=Math.max(1,Math.round(sw*scale)),height=Math.max(1,Math.round(sh*scale));
+  const crop=Math.min(w/width,h/height),dw=width*crop,dh=height*crop;
+  ctx.clearRect(0,0,w,h);ctx.drawImage(source,0,0,sw,sh,(w-dw)/2,(h-dh)/2,dw,dh);
+ }
+ function overlayEffect(ctx,w,h,type,amount){
+  if(type==="none"||amount<=0)return;
+  ctx.save();ctx.globalAlpha=amount;
+  let g;
+  if(type==="gold"||type==="fire"||type==="vintage"){
+   g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,type==="fire"?"rgba(255,60,0,.36)":"rgba(255,190,75,.30)");g.addColorStop(.55,"rgba(255,130,20,.05)");g.addColorStop(1,"rgba(100,30,0,.20)");
+  }else if(type==="ice"){
+   g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"rgba(70,180,255,.30)");g.addColorStop(1,"rgba(20,50,160,.12)");
+  }else if(type==="neon"||type==="magic"||type==="glow"){
+   g=ctx.createRadialGradient(w*.5,h*.48,Math.min(w,h)*.08,w*.5,h*.48,Math.max(w,h)*.7);g.addColorStop(0,"rgba(255,130,20,.02)");g.addColorStop(.7,"rgba(255,100,0,.08)");g.addColorStop(1,"rgba(255,70,0,.34)");
+  }else if(type==="cinema"){
+   g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(8,20,45,.24)");g.addColorStop(.5,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(110,40,12,.23)");
+  }else if(type==="beauty"||type==="dream"){
+   g=ctx.createRadialGradient(w*.5,h*.4,0,w*.5,h*.4,Math.max(w,h)*.75);g.addColorStop(0,"rgba(255,210,190,.18)");g.addColorStop(1,"rgba(255,160,100,.04)");
+  }else if(type==="anime"||type==="cartoon"||type==="sketch"){
+   g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"rgba(255,150,20,.08)");g.addColorStop(1,"rgba(30,10,60,.08)");
+  }
+  if(g){ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+  if(type==="neon"||type==="magic"||type==="fire"){
+   ctx.globalAlpha=amount*.45;ctx.strokeStyle=type==="fire"?"#ff5a0a":"#ff9b20";ctx.lineWidth=Math.max(2,w/260);ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=Math.max(10,w/18);
+   ctx.beginPath();ctx.ellipse(w*.5,h*.5,w*.43,h*.43,0,0,Math.PI*2);ctx.stroke();
+   if(type==="magic"){for(let i=0;i<18;i++){const x=((i*73+29)%997)/997*w,y=((i*139+61)%991)/991*h;ctx.fillStyle="#ffd28a";ctx.beginPath();ctx.arc(x,y,Math.max(1,w/500),0,Math.PI*2);ctx.fill();}}
+  }
+  ctx.restore();
+ }
+ function render(){
+  if(!photo)return;
+  const w=originalCanvas.width,h=originalCanvas.height;
+  drawCover(originalCtx,photo,w,h);
+  const temp=document.createElement("canvas");temp.width=w;temp.height=h;
+  const t=temp.getContext("2d");t.filter=filterMap[selected]||"none";drawCover(t,photo,w,h);t.filter="none";
+  const alpha=Number(intensity.value)/100;
+  resultCtx.clearRect(0,0,w,h);resultCtx.drawImage(originalCanvas,0,0);
+  resultCtx.globalAlpha=alpha;resultCtx.drawImage(temp,0,0);resultCtx.globalAlpha=1;
+  overlayEffect(resultCtx,w,h,activeEffect().overlay,alpha);
+  originalEmpty.hidden=true;resultEmpty.hidden=true;
+ }
+ function renderList(){
+  list.replaceChildren();
+  effects.filter(e=>category==="All"||e.cat===category).forEach(effect=>{
+   const button=document.createElement("button");button.type="button";button.className="lane-photo-effect"+(selected===effect.id?" active":"");
+   const thumb=document.createElement("img");thumb.alt="";thumb.src=photoUrl;thumb.style.filter=filterMap[effect.id]||"none";
+   const name=document.createElement("strong");name.textContent=effect.name;
+   button.append(thumb,name);button.addEventListener("click",()=>{selected=effect.id;applied=false;renderList();render();});list.append(button);
+  });
+ }
+ function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
+ function close(){
+  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
+  photo=null;originalCtx.clearRect(0,0,originalCanvas.width,originalCanvas.height);resultCtx.clearRect(0,0,resultCanvas.width,resultCanvas.height);
+  originalEmpty.hidden=false;resultEmpty.hidden=false;status.textContent="";fileInput.value="";
+  if(photoUrl){URL.revokeObjectURL(photoUrl);photoUrl="";}
+ }
+ function loadPhoto(file){
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Please choose a JPG, PNG or WEBP photo.";fileInput.value="";return;}
+  if(file.size>20*1024*1024){status.textContent="Please choose a photo smaller than 20 MB.";fileInput.value="";return;}
+  if(photoUrl)URL.revokeObjectURL(photoUrl);
+  photoUrl=URL.createObjectURL(file);photo=new Image();
+  photo.onload=function(){
+   const scale=Math.min(1,1800/Math.max(photo.naturalWidth,photo.naturalHeight));
+   const w=Math.max(1,Math.round(photo.naturalWidth*scale)),h=Math.max(1,Math.round(photo.naturalHeight*scale));
+   originalCanvas.width=resultCanvas.width=w;originalCanvas.height=resultCanvas.height=h;
+   selected="neon";category="All";intensity.value="75";intensityValue.textContent="75%";applied=false;
+   document.querySelectorAll(".lane-photo-category").forEach(b=>b.classList.toggle("active",b.dataset.category==="All"));
+   renderList();render();status.textContent="Photo ready. Choose an effect to preview it.";open();
+  };
+  photo.onerror=function(){status.textContent="This photo could not be opened. Please try another file.";photo=null;};
+  photo.src=photoUrl;
+ }
+ document.querySelectorAll(".lane-photo-category").forEach(button=>button.addEventListener("click",()=>{
+  category=button.dataset.category;document.querySelectorAll(".lane-photo-category").forEach(b=>b.classList.toggle("active",b===button));renderList();
+ }));
+ fileInput.addEventListener("change",()=>loadPhoto(fileInput.files&&fileInput.files[0]));
+ document.getElementById("lanePhotoUpload").addEventListener("click",()=>fileInput.click());
+ document.getElementById("lanePhotoClose").addEventListener("click",close);
+ document.getElementById("lanePhotoIntensity").addEventListener("input",()=>{intensityValue.textContent=intensity.value+"%";render();});
+ document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Upload a photo first.";return;}applied=true;render();status.textContent="Effect applied to your preview. Download when ready.";});
+ document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();status.textContent="Preview reset.";});
+ document.getElementById("lanePhotoDownload").addEventListener("click",()=>{
+  if(!photo){status.textContent="Upload a photo first.";return;}
+  resultCanvas.toBlob(blob=>{if(!blob){status.textContent="Could not export this photo.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="lane-ai-photo-effect.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status.textContent="Your edited photo is ready to save.";});
+ });
+ document.getElementById("lanePhotoShare").addEventListener("click",async()=>{
+  if(!photo){status.textContent="Upload a photo first.";return;}
+  if(!navigator.share){status.textContent="File sharing is not available in this browser. Use Download instead.";return;}
+  resultCanvas.toBlob(async blob=>{
+   if(!blob){status.textContent="Could not prepare the photo for sharing.";return;}
+   const file=new File([blob],"lane-ai-photo-effect.png",{type:"image/png"});
+   try{if(navigator.canShare&&!navigator.canShare({files:[file]})){status.textContent="This device cannot share image files directly. Please use Download.";return;}await navigator.share({files:[file],title:"Photo created with LANE AI STUDIO"});status.textContent="Share sheet opened.";}
+   catch(error){if(error.name!=="AbortError")status.textContent="Sharing was unavailable. Please use Download.";}
+  });
+ });
+ document.getElementById("lanePhotoEffectsModal").addEventListener("click",e=>{if(e.target===modal)close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))close();});
+})();
+</script>
 
 </body>
 </html>
