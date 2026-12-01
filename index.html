@@ -6383,6 +6383,11 @@ function closeDanceStudioPreview(){
 .lane-photo-effect.active{border:2px solid #ff9417;padding:4px;box-shadow:0 0 18px #ff941766}
 .lane-photo-effect img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#222}
 .lane-photo-effect strong{display:block;padding:7px 1px 3px;font-size:12px;line-height:1.2}
+.lane-photo-effect{cursor:pointer;transition:transform .16s ease,border-color .16s ease}
+.lane-photo-effect:hover{transform:translateY(-2px);border-color:#ff9417}
+.lane-photo-effects{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));max-height: min(38vh,360px);overflow-y:auto;padding:2px 3px 8px;overscroll-behavior:contain}
+.lane-photo-effect strong{min-height:30px}
+@media(max-width:520px){.lane-photo-effects{grid-template-columns:repeat(3,minmax(0,1fr));max-height:34vh}.lane-photo-effect strong{font-size:11px}}
 .lane-photo-control{margin:18px 0 12px;padding:14px;border:1px solid #383838;border-radius:12px;background:#0d0d0d}
 .lane-photo-control-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-weight:800;font-size:14px}
 .lane-photo-control-row output{color:#ffad43}
@@ -6566,7 +6571,48 @@ function closeDanceStudioPreview(){
   {id:"anaglyph",name:"3D Anaglyph",cat:"Transform",filter:"contrast(1.12) saturate(1.15)",overlay:"anaglyph"},
   {id:"splash",name:"Color Splash",cat:"Artistic",filter:"contrast(1.12)",overlay:"splash"},
   {id:"edges",name:"Glowing Edges",cat:"Artistic",filter:"grayscale(1) contrast(1.8)",overlay:"edges"},
-  {id:"cyberpunk",name:"Cyberpunk",cat:"Transform",filter:"hue-rotate(300deg) saturate(1.65) contrast(1.2)",overlay:"cyberpunk"}
+  {id:"cyberpunk",name:"Cyberpunk",cat:"Transform",filter:"hue-rotate(300deg) saturate(1.65) contrast(1.2)",overlay:"cyberpunk"},
+  {id:"kaleido",name:"Kaleidoscope",cat:"Transform",filter:"saturate(1.7) contrast(1.18)",overlay:"kaleido"},
+  {id:"liquid",name:"Liquid Distortion",cat:"Transform",filter:"saturate(1.25) contrast(1.12)",overlay:"liquid"},
+  {id:"pixel",name:"Pixel Art",cat:"Transform",filter:"contrast(1.35) saturate(1.35)",overlay:"pixel"},
+  {id:"mosaic",name:"Mosaic",cat:"Transform",filter:"contrast(1.18) saturate(1.2)",overlay:"mosaic"},
+  {id:"geometric",name:"Geometric Portrait",cat:"Transform",filter:"contrast(1.28) saturate(1.2)",overlay:"geometric"},
+  {id:"splitface",name:"Split Face",cat:"Transform",filter:"contrast(1.2) saturate(1.2)",overlay:"splitface"},
+  {id:"mirrorworld",name:"Mirror World",cat:"Transform",filter:"saturate(1.25) contrast(1.1)",overlay:"mirrorworld"},
+  {id:"chromatic",name:"Chromatic Shift",cat:"Transform",filter:"saturate(1.5) contrast(1.2)",overlay:"chromatic"},
+  {id:"infrared",name:"Infrared Vision",cat:"Transform",filter:"hue-rotate(135deg) saturate(1.8) contrast(1.2)",overlay:"infrared"},
+  {id:"thermal",name:"Thermal Vision",cat:"Transform",filter:"hue-rotate(210deg) saturate(2) contrast(1.3)",overlay:"thermal"},
+  {id:"negative",name:"Negative Art",cat:"Transform",filter:"invert(1) hue-rotate(180deg) saturate(1.2)",overlay:"negative"},
+  {id:"posterize",name:"Posterize",cat:"Transform",filter:"contrast(1.5) saturate(1.7)",overlay:"posterize"},
+  {id:"halftone",name:"Halftone",cat:"Transform",filter:"grayscale(.25) contrast(1.4)",overlay:"halftone"},
+  {id:"scanlines",name:"Digital Scanlines",cat:"Transform",filter:"contrast(1.2) saturate(1.15)",overlay:"scanlines"},
+  {id:"hologram",name:"Hologram",cat:"Transform",filter:"hue-rotate(155deg) saturate(1.6) brightness(1.08)",overlay:"hologram"},
+  {id:"glitchportrait",name:"Glitch Portrait",cat:"Transform",filter:"contrast(1.3) saturate(1.6)",overlay:"glitchportrait"},
+  {id:"duotone",name:"Duotone",cat:"Transform",filter:"grayscale(1) contrast(1.2)",overlay:"duotone"},
+  {id:"triptych",name:"Triptych",cat:"Transform",filter:"saturate(1.25) contrast(1.12)",overlay:"triptych"},
+  {id:"reflection",name:"Reflection",cat:"Transform",filter:"saturate(1.15) contrast(1.08)",overlay:"reflection"},
+  {id:"vhs",name:"VHS Distortion",cat:"Transform",filter:"contrast(1.15) saturate(1.25)",overlay:"vhs"},
+  {id:"hollywood",name:"Hollywood Blockbuster",cat:"Cinematic",filter:"contrast(1.28) saturate(1.28) brightness(.94)",overlay:"hollywood"},
+  {id:"tealorange",name:"Teal & Orange",cat:"Cinematic",filter:"sepia(.16) saturate(1.45) contrast(1.18)",overlay:"tealorange"},
+  {id:"kodak",name:"Kodak Portra",cat:"Cinematic",filter:"sepia(.18) saturate(1.18) contrast(.96) brightness(1.04)",overlay:"kodak"},
+  {id:"fuji",name:"Fuji Film",cat:"Cinematic",filter:"saturate(1.2) contrast(1.08) hue-rotate(-5deg)",overlay:"fuji"},
+  {id:"bleach",name:"Bleach Bypass",cat:"Cinematic",filter:"grayscale(.35) contrast(1.5) saturate(.72)",overlay:"bleach"},
+  {id:"noir",name:"Film Noir",cat:"Cinematic",filter:"grayscale(1) contrast(1.55) brightness(.88)",overlay:"noir"},
+  {id:"thriller",name:"Dark Thriller",cat:"Cinematic",filter:"hue-rotate(175deg) saturate(.72) contrast(1.45) brightness(.78)",overlay:"thriller"},
+  {id:"romance",name:"Warm Romance",cat:"Cinematic",filter:"sepia(.22) saturate(1.12) brightness(1.08) contrast(.92)",overlay:"romance"},
+  {id:"cold",name:"Cold Drama",cat:"Cinematic",filter:"hue-rotate(175deg) saturate(.82) contrast(1.22) brightness(.94)",overlay:"cold"},
+  {id:"western",name:"Western Cinema",cat:"Cinematic",filter:"sepia(.42) saturate(.85) contrast(1.2)",overlay:"western"},
+  {id:"horror",name:"Horror Cinema",cat:"Cinematic",filter:"hue-rotate(95deg) saturate(.75) contrast(1.55) brightness(.72)",overlay:"horror"},
+  {id:"goldenhour",name:"Golden Hour Cinema",cat:"Cinematic",filter:"sepia(.22) saturate(1.4) brightness(1.08)",overlay:"goldenhour"},
+  {id:"bluehour",name:"Blue Hour Cinema",cat:"Cinematic",filter:"hue-rotate(185deg) saturate(1.15) brightness(.88)",overlay:"bluehour"},
+  {id:"spotlight",name:"Dramatic Spotlight",cat:"Cinematic",filter:"contrast(1.28) brightness(.9)",overlay:"spotlight"},
+  {id:"studio",name:"Studio Lighting",cat:"Cinematic",filter:"brightness(1.12) contrast(1.12) saturate(1.08)",overlay:"studio"},
+  {id:"volumetric",name:"Volumetric Light",cat:"Cinematic",filter:"contrast(1.15) brightness(1.06)",overlay:"volumetric"},
+  {id:"anamorphic",name:"Anamorphic Flare",cat:"Cinematic",filter:"contrast(1.15) saturate(1.18)",overlay:"anamorphic"},
+  {id:"filmgrain",name:"35mm Film Grain",cat:"Cinematic",filter:"contrast(1.08) saturate(.92)",overlay:"filmgrain"},
+  {id:"vignette",name:"Cinematic Vignette",cat:"Cinematic",filter:"contrast(1.12) saturate(1.08)",overlay:"vignette"},
+  {id:"softfocus",name:"Soft Focus Cinema",cat:"Cinematic",filter:"brightness(1.08) contrast(.9) saturate(1.08)",overlay:"softfocus"},
+  {id:"epic",name:"Epic Contrast",cat:"Cinematic",filter:"contrast(1.55) saturate(1.22) brightness(.92)",overlay:"epic"}
  ];
  const filterMap={
   neon:"saturate(1.45) contrast(1.12) brightness(1.05)",gold:"sepia(.28) saturate(1.35) brightness(1.08)",
@@ -6659,6 +6705,37 @@ function closeDanceStudioPreview(){
   }else if(type==="edges"){
    ctx.globalAlpha=amount*.75;ctx.globalCompositeOperation="screen";ctx.filter="invert(1) grayscale(1) contrast(3)";ctx.drawImage(ctx.canvas,0,0);ctx.filter="none";
   }
+  }else if(["kaleido","liquid","pixel","mosaic","geometric","splitface","mirrorworld","chromatic","infrared","thermal","negative","posterize","halftone","scanlines","hologram","glitchportrait","duotone","triptych","reflection","vhs","hollywood","tealorange","kodak","fuji","bleach","noir","thriller","romance","cold","western","horror","goldenhour","bluehour","spotlight","studio","volumetric","anamorphic","filmgrain","vignette","softfocus","epic"].includes(type)){
+   const cinematic=["hollywood","tealorange","kodak","fuji","bleach","noir","thriller","romance","cold","western","horror","goldenhour","bluehour","spotlight","studio","volumetric","anamorphic","filmgrain","vignette","softfocus","epic"].includes(type);
+   ctx.globalAlpha=amount;
+   if(type==="mirrorworld"||type==="reflection"||type==="triptych"){
+    const copy=document.createElement("canvas");copy.width=w;copy.height=h;copy.getContext("2d").drawImage(ctx.canvas,0,0);
+    if(type==="mirrorworld"){ctx.save();ctx.beginPath();ctx.rect(w/2,0,w/2,h);ctx.clip();ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(copy,0,0);ctx.restore();}
+    else if(type==="reflection"){ctx.save();ctx.translate(0,h);ctx.scale(1,-1);ctx.globalAlpha=amount*.32;ctx.drawImage(copy,0,h*.72,w,h*.28);ctx.restore();}
+    else{ctx.globalAlpha=amount*.42;ctx.drawImage(copy,0,0,w/3,h);ctx.drawImage(copy,w/3,0,w/3,h);ctx.drawImage(copy,2*w/3,0,w/3,h);}
+   }else if(type==="kaleido"||type==="geometric"||type==="splitface"){
+    const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"rgba(0,220,255,.28)");g.addColorStop(.48,"rgba(180,30,255,.18)");g.addColorStop(1,"rgba(255,60,130,.3)");ctx.globalCompositeOperation="screen";ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    ctx.globalCompositeOperation="source-over";ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=Math.max(1,w*.002);ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();
+    if(type==="kaleido"){ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w,h/2);ctx.lineTo(w/2,h);ctx.lineTo(0,h/2);ctx.closePath();ctx.stroke();}
+   }else if(type==="pixel"||type==="mosaic"||type==="posterize"||type==="halftone"||type==="scanlines"||type==="vhs"||type==="glitchportrait"){
+    const step=type==="pixel"?Math.max(5,Math.round(w/70)):type==="mosaic"?Math.max(9,Math.round(w/35)):Math.max(2,Math.round(w/260));
+    if(type==="scanlines"||type==="vhs"){ctx.fillStyle=type==="vhs"?"rgba(255,255,255,.12)":"rgba(0,0,0,.2)";for(let y=0;y<h;y+=step*2)ctx.fillRect(0,y,w,Math.max(1,step/2));}
+    else if(type==="halftone"){ctx.fillStyle="rgba(0,0,0,.22)";for(let y=0;y<h;y+=step*3)for(let x=0;x<w;x+=step*3){ctx.beginPath();ctx.arc(x,y,step*.55,0,Math.PI*2);ctx.fill();}}
+    else if(type==="glitchportrait"){ctx.fillStyle="rgba(0,230,255,.35)";ctx.fillRect(w*.08,h*.28,w*.3,Math.max(2,h*.012));ctx.fillStyle="rgba(255,0,90,.32)";ctx.fillRect(w*.6,h*.68,w*.28,Math.max(2,h*.018));}
+    else{ctx.globalAlpha=amount*.13;ctx.fillStyle="#fff";for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step)ctx.fillRect(x,y,1,1);}
+   }else if(type==="liquid"||type==="chromatic"||type==="hologram"||type==="duotone"||type==="infrared"||type==="thermal"||type==="negative"){
+    const g=ctx.createLinearGradient(0,0,w,h);
+    const palettes={liquid:["rgba(0,220,255,.22)","rgba(255,0,170,.2)"],chromatic:["rgba(255,0,0,.25)","rgba(0,100,255,.25)"],hologram:["rgba(0,255,220,.25)","rgba(180,70,255,.25)"],duotone:["rgba(30,40,150,.3)","rgba(255,150,40,.28)"],infrared:["rgba(255,20,60,.28)","rgba(0,40,255,.24)"],thermal:["rgba(255,50,0,.25)","rgba(0,60,255,.25)"],negative:["rgba(255,255,255,.08)","rgba(0,0,0,.12)"]};
+    const p=palettes[type];g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);ctx.globalCompositeOperation="screen";ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   }else if(cinematic){
+    const palettes={hollywood:["rgba(0,70,100,.18)","rgba(255,145,45,.2)"],tealorange:["rgba(0,170,180,.25)","rgba(255,120,35,.28)"],kodak:["rgba(255,180,90,.18)","rgba(120,65,30,.1)"],fuji:["rgba(30,130,90,.12)","rgba(80,140,190,.12)"],bleach:["rgba(255,255,255,.12)","rgba(20,30,40,.18)"],noir:["rgba(0,0,0,.25)","rgba(255,255,255,.08)"],thriller:["rgba(0,35,55,.35)","rgba(0,0,0,.3)"],romance:["rgba(255,160,150,.2)","rgba(255,220,180,.16)"],cold:["rgba(20,70,130,.25)","rgba(0,15,40,.18)"],western:["rgba(160,95,40,.22)","rgba(55,30,10,.18)"],horror:["rgba(30,65,15,.28)","rgba(0,0,0,.35)"],goldenhour:["rgba(255,170,40,.3)","rgba(255,90,10,.12)"],bluehour:["rgba(15,70,170,.28)","rgba(0,15,60,.18)"],spotlight:["rgba(255,255,255,.2)","rgba(0,0,0,.32)"],studio:["rgba(255,255,255,.12)","rgba(255,190,120,.08)"],volumetric:["rgba(255,240,190,.2)","rgba(120,180,255,.12)"],anamorphic:["rgba(40,190,255,.25)","rgba(255,160,70,.2)"],filmgrain:["rgba(120,100,70,.1)","rgba(30,20,10,.1)"],vignette:["rgba(0,0,0,.02)","rgba(0,0,0,.3)"],softfocus:["rgba(255,220,200,.22)","rgba(255,255,255,.08)"],epic:["rgba(0,30,55,.18)","rgba(255,120,35,.18)"]};
+    const p=palettes[type];const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);ctx.globalCompositeOperation="soft-light";ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    if(type==="vignette"||type==="thriller"||type==="horror"||type==="noir"){const v=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.18,w/2,h/2,Math.max(w,h)*.72);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.65)");ctx.globalCompositeOperation="multiply";ctx.fillStyle=v;ctx.fillRect(0,0,w,h);}
+    if(type==="anamorphic"){ctx.globalCompositeOperation="screen";ctx.fillStyle="rgba(80,210,255,.38)";ctx.fillRect(0,h*.48,w,h*.012);}
+    if(type==="filmgrain"){ctx.globalCompositeOperation="soft-light";ctx.fillStyle="rgba(255,255,255,.08)";for(let i=0;i<450;i++){const x=(i*7919%997)/997*w,y=(i*3571%991)/991*h;ctx.fillRect(x,y,1.3,1.3);}}
+    if(type==="spotlight"){const v=ctx.createRadialGradient(w*.5,h*.38,Math.min(w,h)*.06,w*.5,h*.38,Math.max(w,h)*.7);v.addColorStop(0,"rgba(255,255,255,.22)");v.addColorStop(1,"rgba(0,0,0,.4)");ctx.globalCompositeOperation="multiply";ctx.fillStyle=v;ctx.fillRect(0,0,w,h);}
+   }
+  }
   ctx.restore();
  }
  function render(){
@@ -6666,7 +6743,7 @@ function closeDanceStudioPreview(){
   const w=originalCanvas.width,h=originalCanvas.height;
   drawCover(originalCtx,photo,w,h);
   const temp=document.createElement("canvas");temp.width=w;temp.height=h;
-  const t=temp.getContext("2d",{willReadFrequently:true});t.filter=filterMap[selected]||"none";drawCover(t,photo,w,h);t.filter="none";
+  const t=temp.getContext("2d",{willReadFrequently:true});t.filter=filterMap[selected]||activeEffect().filter||"none";drawCover(t,photo,w,h);t.filter="none";
   if(["oil","popart","comic","sketch"].includes(selected)){
    const image=t.getImageData(0,0,w,h),data=image.data,levels=selected==="oil"?5:selected==="popart"?4:selected==="comic"?6:7;
    for(let i=0;i<data.length;i+=4){for(let c=0;c<3;c++){const v=data[i+c];data[i+c]=Math.round(Math.round(v/255*(levels-1))/(levels-1)*255);}}
