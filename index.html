@@ -4712,12 +4712,14 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
       name.textContent = file.name;
 
       const player = document.createElement("audio");
-      player.controls = true;
-      player.preload = "none";
-      player.style.display = "block";
-      player.style.width = "min(360px, 100%)";
+      player.controls = false;
+      player.preload = "metadata";
+      player.style.display = "none";
+      player.style.width = "100%";
       player.style.maxWidth = "100%";
       player.style.marginTop = "10px";
+      // Use the branded LANE AI player in My Files, not the browser's native audio controls.
+      attachLaneMusicVisualizer(player, file.name.replace(/\\.mp3$/i, "").replace(/[_-]+/g, " "));
       const audioPath = currentUser.id + "/" + file.name;
       supabaseClient.storage.from("user-songs")
         .createSignedUrl(audioPath, 3600)
