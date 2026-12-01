@@ -2735,7 +2735,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
        <div style="padding:9px 0;border-bottom:1px solid #65452f"><strong>15 seconds</strong><br><span style="color:#fff">$1.50 supplier · 251 credits</span></div>
        <div style="padding:9px 0;border-bottom:1px solid #65452f"><strong>30 seconds</strong><br><span style="color:#fff">$0.90 supplier · 151 credits</span></div>
       </div>
-      <div style="margin-top:8px;color:#bbb">Estimated WaveSpeed provider cost and customer LANE credits (includes 50% markup).</div>
+      <div style="margin-top:8px;color:#bbb">This retired choreography mode is no longer available.</div>
      </div>
     <p class="dance-preview-help">Seedance 2.0 Fast · 480p for 10–15 seconds. Your uploaded photo defines the dancer; your MP3 defines the music and rhythm.</p>
     <button class="video-tool-action" id="danceGenerateButton" type="button" onclick="startDanceStudioGeneration()">GENERATE CHOREOGRAPHY</button>
@@ -5221,7 +5221,7 @@ async function startMyDanceMusicGeneration(){
   if(audioFile.size>128*1024*1024||!(/\.mp3$/i.test(audioFile.name)||["audio/mpeg","audio/mp3"].includes(audioFile.type))){alert("Please choose an MP3 under 128 MB.");return;}
   if(images.length>3||images.some(x=>x.size>10*1024*1024||!["image/jpeg","image/png","image/webp"].includes(x.type))){alert("Upload up to 3 JPG, PNG or WEBP reference images, maximum 10 MB each.");return;}
   button.disabled=true;button.textContent="CHECKING WAVESPEED PRICE...";result.replaceChildren();
-  try{const selection=window.myDanceAudioSelection;const duration=getMyDanceDuration();if(!selection||!myDanceDecodedAudio||myDanceDecodedAudio.duration<duration||Math.abs(selection.end-selection.start-duration)>.05)throw new Error("Select a full "+duration+"-second segment in the audio waveform first.");const clip=await trimDanceAudioRange(audioFile,selection.start,selection.start+duration);await startWaveSpeedVideoFlow({mode:"dance-to-music",prompt:"Show exactly "+dancers+" dancer"+(Number(dancers)===1?"":"s")+". Use the uploaded reference images as visual guidance for the dancers, and synchronize their choreography to the uploaded music. "+prompt,duration,ratio:"16:9",audioFile:clip,images,status,result,button});}
+  try{const selection=window.myDanceAudioSelection;const duration=getMyDanceDuration();if(!selection||!myDanceDecodedAudio||myDanceDecodedAudio.duration<duration||Math.abs(selection.end-selection.start-duration)>.05)throw new Error("Select a full "+duration+"-second segment in the audio waveform first.");const clip=await trimDanceAudioRange(audioFile,selection.start,selection.start+duration);throw new Error("This retired dance-generation mode is no longer available.");}
   catch(e){status.textContent=e.message||"Could not start WaveSpeed generation.";}finally{button.disabled=false;if(button.textContent.startsWith("CHECKING "))button.textContent="GENERATE VIDEO · "+getMyDanceDuration()+" SECONDS";}
   return;
  }
@@ -5296,7 +5296,7 @@ async function startDanceStudioGeneration(){
   if(!audio){alert("Please upload your MP3 music file.");return;}if(audio.size>128*1024*1024||!(audio.type==="audio/mpeg"||audio.type==="audio/mp3"||/\.mp3$/i.test(audio.name))){alert("Please upload a valid MP3 under 128 MB.");return;}
   const style=document.getElementById("danceStyleChoice")?.value||"";if(!style){alert("Please choose a dance style.");return;}
   button.disabled=true;button.textContent="CHECKING WAVESPEED PRICE...";result.replaceChildren();
-  try{audio=await trimDanceAudioReference(audio,30);const brief="Create a 30-second dance choreography music video. Main dancer must be the person in the performer reference photo; preserve their identity and appearance. Dance style: "+style+". Choreography: "+prompt+". Synchronize the full-body movements precisely to the uploaded music. Use clear full-body framing and professional cinematic camera work.";await startWaveSpeedVideoFlow({mode:"choreography",prompt:brief,duration:30,ratio:document.getElementById("danceRatio").value,audioFile:audio,images:[image],status,result,button});}
+  try{audio=await trimDanceAudioReference(audio,30);const brief="Create a 30-second dance choreography music video. Main dancer must be the person in the performer reference photo; preserve their identity and appearance. Dance style: "+style+". Choreography: "+prompt+". Synchronize the full-body movements precisely to the uploaded music. Use clear full-body framing and professional cinematic camera work.";throw new Error("This retired choreography mode is no longer available.");}
   catch(e){status.textContent=e.message||"Could not start WaveSpeed choreography.";}finally{button.disabled=false;if(button.textContent==="CHECKING OMN PRICE...")button.textContent="GENERATE CHOREOGRAPHY";}
   return;
  }
