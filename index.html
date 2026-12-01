@@ -6481,6 +6481,12 @@ function closeDanceStudioPreview(){
  #lanePhotoEffectsModal .lane-photo-effects{gap:9px!important;padding-bottom:12px!important}
  #lanePhotoEffectsModal .lane-photo-effect{flex-basis:112px!important;width:112px!important}
 }
+#lanePhotoMotionActions{margin-top:10px}
+#lanePhotoStopMotion:disabled{opacity:.45;cursor:not-allowed}
+#lanePhotoEffectsModal .lane-photo-motion-preview{display:none;width:100%;height:auto;max-height:440px;object-fit:contain;position:absolute;inset:0;z-index:3;background:#080808}
+#lanePhotoEffectsModal .lane-photo-pane.motion-active .lane-photo-motion-preview{display:block}
+#lanePhotoEffectsModal .lane-photo-pane.motion-active #lanePhotoResult{visibility:hidden}
+#lanePhotoEffectsModal .lane-photo-pane.motion-active .lane-photo-tag.result{z-index:4}
 </style>
 <input id="lanePhotoEffectsFile" type="file" accept="image/*" hidden>
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
@@ -6505,6 +6511,7 @@ function closeDanceStudioPreview(){
     <button class="lane-photo-category" data-category="Transform" type="button">◈ Transform</button>
     <button class="lane-photo-category" data-category="Cinematic" type="button">🎬 Cinematic</button>
     <button class="lane-photo-category" data-category="Magic" type="button">✴ Magic</button>
+    <button class="lane-photo-category" data-category="Motion" type="button">🎞 Motion</button>
    </nav>
    <div class="lane-photo-effects" id="lanePhotoEffectsList"></div>
    <div class="lane-photo-control">
@@ -6514,6 +6521,10 @@ function closeDanceStudioPreview(){
    <div class="lane-photo-actions">
     <button type="button" class="lane-photo-btn primary" id="lanePhotoApply">✦ Apply Effect</button>
     <button type="button" class="lane-photo-btn" id="lanePhotoReset">↺ Reset</button>
+   </div>
+   <div class="lane-photo-actions" id="lanePhotoMotionActions">
+    <button type="button" class="lane-photo-btn primary" id="lanePhotoRecord">▶ Create Animated Video</button>
+    <button type="button" class="lane-photo-btn" id="lanePhotoStopMotion" disabled>■ Stop</button>
    </div>
    <div class="lane-photo-bottom">
     <button type="button" class="lane-photo-btn" id="lanePhotoUpload">＋ Upload Photo</button>
@@ -6542,10 +6553,21 @@ function closeDanceStudioPreview(){
  const originalEmpty=document.getElementById("lanePhotoOriginalEmpty");
  const resultEmpty=document.getElementById("lanePhotoResultEmpty");
  let photo=null,photoUrl="",selected="neon",category="All",applied=false;
+ const motionCanvas=document.createElement("canvas");motionCanvas.className="lane-photo-motion-preview";motionCanvas.setAttribute("aria-label","Animated photo preview");
+ const resultPane=resultCanvas.parentElement;resultPane.appendChild(motionCanvas);const motionCtx=motionCanvas.getContext("2d");
+ let animationFrame=0,recording=null,recordedChunks=[],motionStartedAt=0;
  const effects=[
   {id:"neon",name:"Neon Glow",cat:"Light",filter:"saturate(1.45) contrast(1.12) brightness(1.05)",overlay:"neon"},
   {id:"gold",name:"Golden Light",cat:"Light",filter:"sepia(.28) saturate(1.35) brightness(1.08)",overlay:"gold"},
   {id:"glow",name:"Magic Glow",cat:"Light",filter:"brightness(1.18) saturate(1.2)",overlay:"glow"},
+  {id:"motion-sparkles",name:"Floating Sparkles",cat:"Motion",filter:"saturate(1.25) brightness(1.06)",overlay:"glow",motion:"sparkles"},
+  {id:"motion-snow",name:"Falling Snow",cat:"Motion",filter:"saturate(.92) brightness(1.04)",overlay:"ice",motion:"snow"},
+  {id:"motion-hearts",name:"Floating Hearts",cat:"Motion",filter:"saturate(1.12) brightness(1.04)",overlay:"glow",motion:"hearts"},
+  {id:"motion-fireflies",name:"Magic Fireflies",cat:"Motion",filter:"saturate(1.2) contrast(1.08)",overlay:"magic",motion:"fireflies"},
+  {id:"motion-rays",name:"Moving Light Rays",cat:"Motion",filter:"brightness(1.1) contrast(1.08)",overlay:"gold",motion:"rays"},
+  {id:"motion-bubbles",name:"Dream Bubbles",cat:"Motion",filter:"brightness(1.08) saturate(1.12)",overlay:"dream",motion:"bubbles"},
+  {id:"motion-petals",name:"Falling Petals",cat:"Motion",filter:"saturate(1.2) brightness(1.05)",overlay:"romance",motion:"petals"},
+  {id:"motion-neon",name:"Neon Pulse",cat:"Motion",filter:"saturate(1.5) contrast(1.12)",overlay:"neon",motion:"neon"}
   {id:"vintage",name:"Vintage Film",cat:"Cinematic",filter:"sepia(.48) contrast(.92) saturate(.78)",overlay:"vintage"},
   {id:"cinema",name:"Cinematic",cat:"Cinematic",filter:"contrast(1.22) saturate(1.2) brightness(.94)",overlay:"cinema"},
   {id:"mono",name:"Black & White",cat:"Cinematic",filter:"grayscale(1) contrast(1.12)",overlay:"none"},
@@ -6759,13 +6781,59 @@ function closeDanceStudioPreview(){
   overlayEffect(resultCtx,w,h,activeEffect().overlay,alpha);
   originalEmpty.hidden=true;resultEmpty.hidden=true;
  }
+ function motionType(){return activeEffect().motion||"";}
+ function drawMotionFrame(now){
+  if(!photo||!motionType())return;
+  const w=resultCanvas.width,h=resultCanvas.height;if(motionCanvas.width!==w||motionCanvas.height!==h){motionCanvas.width=w;motionCanvas.height=h;}
+  motionCtx.clearRect(0,0,w,h);motionCtx.drawImage(resultCanvas,0,0);
+  const t=(now-motionStartedAt)/1000,amount=Number(intensity.value)/100,kind=motionType();motionCtx.save();motionCtx.globalAlpha=Math.max(.15,Math.min(1,amount));
+  const count=kind==="snow"?75:kind==="sparkles"?42:kind==="fireflies"?28:kind==="hearts"?18:kind==="petals"?24:kind==="bubbles"?22:kind==="rays"?12:18;
+  for(let i=0;i<count;i++){
+   const seed=i*137.508,phase=(i*.61803398875)%1,x0=((i*73.37)%997)/997*w;
+   if(kind==="snow"||kind==="petals"||kind==="bubbles"){
+    const speed=kind==="snow"?.12:kind==="petals"?.075:.055,y=((t*speed*h+i* h/count)%(h+30))-15,x=(x0+Math.sin(t*1.1+i)*w*.035+Math.sin(t*.4+i*2)*w*.02+w)%(w+10)-5;
+    motionCtx.save();motionCtx.translate(x,y);motionCtx.rotate(kind==="petals"?Math.sin(t+i)*.8:0);
+    if(kind==="snow"){const r=1.2+(i%4)*.7;motionCtx.fillStyle="#fff";motionCtx.shadowColor="#d8f4ff";motionCtx.shadowBlur=7;motionCtx.beginPath();motionCtx.arc(0,0,r,0,Math.PI*2);motionCtx.fill();}
+    else if(kind==="bubbles"){const r=4+(i%5)*2;motionCtx.strokeStyle="rgba(220,245,255,.9)";motionCtx.lineWidth=Math.max(1,w*.0015);motionCtx.shadowColor="#bdeaff";motionCtx.shadowBlur=8;motionCtx.beginPath();motionCtx.arc(0,0,r,0,Math.PI*2);motionCtx.stroke();}
+    else{motionCtx.fillStyle=i%2?"rgba(255,155,190,.85)":"rgba(255,215,220,.9)";motionCtx.shadowColor="#ff9ab9";motionCtx.shadowBlur=9;motionCtx.beginPath();motionCtx.ellipse(0,0,3+(i%3),7+(i%4),0,0,Math.PI*2);motionCtx.fill();}motionCtx.restore();
+   }else if(kind==="hearts"){
+    const y=(h-((t*.10*h+i*h/count)%(h+40))),x=(x0+Math.sin(t+i)*w*.035)%w;motionCtx.font=`${Math.max(12,w*.025)}px sans-serif`;motionCtx.fillStyle=i%2?"#ff8ab5":"#ffd0e1";motionCtx.shadowColor="#ff4f91";motionCtx.shadowBlur=12;motionCtx.fillText("♥",x,y);
+   }else if(kind==="sparkles"||kind==="fireflies"){
+    const x=(x0+Math.sin(t*.7+i)*w*.035+w)%w,y=((i*47.7)%997)/997*h+Math.sin(t*1.3+i)*h*.025,r=(kind==="sparkles"?1.5+(i%4):2+(i%3))*((.55+.45*Math.sin(t*2.5+i*3)));
+    motionCtx.fillStyle=kind==="sparkles"?"#fff1c2":(i%2?"#ffe17b":"#9dffbd");motionCtx.shadowColor=kind==="sparkles"?"#ffc45c":"#9affbb";motionCtx.shadowBlur=kind==="sparkles"?14:18;motionCtx.beginPath();motionCtx.arc(x,y,r,0,Math.PI*2);motionCtx.fill();if(kind==="sparkles"){motionCtx.strokeStyle="rgba(255,245,210,.8)";motionCtx.lineWidth=1;motionCtx.beginPath();motionCtx.moveTo(x-r*2,y);motionCtx.lineTo(x+r*2,y);motionCtx.moveTo(x,y-r*2);motionCtx.lineTo(x,y+r*2);motionCtx.stroke();}
+   }else if(kind==="rays"){
+    const x=((i/count)*w+t*22)%w;const g=motionCtx.createLinearGradient(x,0,x+w*.16,h);g.addColorStop(0,"rgba(255,235,180,0)");g.addColorStop(.5,"rgba(255,238,190,.16)");g.addColorStop(1,"rgba(255,235,180,0)");motionCtx.fillStyle=g;motionCtx.beginPath();motionCtx.moveTo(x,0);motionCtx.lineTo(x+w*.07,0);motionCtx.lineTo(x-w*.16,h);motionCtx.lineTo(x-w*.23,h);motionCtx.closePath();motionCtx.fill();
+   }else if(kind==="neon"){
+    const pulse=.35+.35*(.5+.5*Math.sin(t*2.4+i*.3));motionCtx.strokeStyle=i%2?`rgba(0,230,255,${pulse})`:`rgba(255,45,150,${pulse})`;motionCtx.shadowColor=motionCtx.strokeStyle;motionCtx.shadowBlur=18;motionCtx.lineWidth=Math.max(1,w*.002);motionCtx.beginPath();motionCtx.arc(w*.5,h*.5,Math.min(w,h)*(.28+.025*Math.sin(t*2+i)),0,Math.PI*2);motionCtx.stroke();
+   }
+  }
+  motionCtx.restore();animationFrame=requestAnimationFrame(drawMotionFrame);
+ }
+ function syncMotionPreview(){
+  cancelAnimationFrame(animationFrame);const active=!!motionType()&&!!photo;resultPane.classList.toggle("motion-active",active);
+  if(active){motionStartedAt=performance.now();drawMotionFrame(motionStartedAt);}else{motionCtx.clearRect(0,0,motionCanvas.width,motionCanvas.height);}
+ }
+ function stopRecording(){if(recording&&recording.state!=="inactive")recording.stop();}
+ function recordMotion(){
+  if(!photo){status.textContent="Upload a photo first.";return;}
+  if(!motionType()){status.textContent="Choose a model in the Motion category first.";return;}
+  if(!window.MediaRecorder||!motionCanvas.captureStream){status.textContent="Animated video export is not supported in this browser. Try a recent Chrome or Safari browser.";return;}
+  try{
+   const stream=motionCanvas.captureStream(30),types=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"],mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+   recordedChunks=[];recording=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+   recording.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
+   recording.onerror=()=>{status.textContent="Video recording failed in this browser. Please try another browser.";stream.getTracks().forEach(track=>track.stop());};
+   recording.onstop=()=>{stream.getTracks().forEach(track=>track.stop());const type=recording.mimeType||"video/webm",blob=new Blob(recordedChunks,{type});if(!blob.size){status.textContent="No video was created. Please try again.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=type.includes("mp4")?"lane-ai-animated-photo.mp4":"lane-ai-animated-photo.webm";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);status.textContent="Your animated photo video is ready to save.";document.getElementById("lanePhotoRecord").disabled=false;document.getElementById("lanePhotoStopMotion").disabled=true;};
+   recording.start(250);document.getElementById("lanePhotoRecord").disabled=true;document.getElementById("lanePhotoStopMotion").disabled=false;status.textContent="Recording animation… it will save automatically after 6 seconds.";setTimeout(()=>stopRecording(),6000);
+  }catch(error){status.textContent="Could not start video recording on this device. Try a recent browser.";console.error("LANE motion recording:",error);}
+ }
  function renderList(){
   list.replaceChildren();
   effects.filter(e=>category==="All"||e.cat===category).forEach(effect=>{
    const button=document.createElement("button");button.type="button";button.className="lane-photo-effect"+(selected===effect.id?" active":"");
    const thumb=document.createElement("img");thumb.alt="";thumb.src=photoUrl;thumb.style.filter=filterMap[effect.id]||"none";
    const name=document.createElement("strong");name.textContent=effect.name;
-   button.append(thumb,name);button.addEventListener("click",()=>{selected=effect.id;applied=false;renderList();render();});list.append(button);
+   button.append(thumb,name);button.addEventListener("click",()=>{selected=effect.id;applied=false;renderList();render();syncMotionPreview();});list.append(button);
   });
  }
  function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
@@ -6773,6 +6841,7 @@ function closeDanceStudioPreview(){
   modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
   photo=null;originalCtx.clearRect(0,0,originalCanvas.width,originalCanvas.height);resultCtx.clearRect(0,0,resultCanvas.width,resultCanvas.height);
   originalEmpty.hidden=false;resultEmpty.hidden=false;status.textContent="";fileInput.value="";
+  cancelAnimationFrame(animationFrame);stopRecording();resultPane.classList.remove("motion-active");motionCtx.clearRect(0,0,motionCanvas.width,motionCanvas.height);
   if(photoUrl){URL.revokeObjectURL(photoUrl);photoUrl="";}
  }
  function loadPhoto(file){
@@ -6796,7 +6865,7 @@ function closeDanceStudioPreview(){
     originalCanvas.width=resultCanvas.width=w;originalCanvas.height=resultCanvas.height=h;
     selected="neon";category="All";intensity.value="75";intensityValue.textContent="75%";applied=false;
     document.querySelectorAll(".lane-photo-category").forEach(b=>b.classList.toggle("active",b.dataset.category==="All"));
-    renderList();render();status.textContent="Photo ready. Choose an effect to preview it.";
+    renderList();render();syncMotionPreview();status.textContent="Photo ready ✓ Choose a visual model or an animation in Motion.";
    }catch(error){
     status.textContent="The photo was selected, but this browser could not prepare its preview. Try a JPG or PNG image.";
     console.error("LANE Photo Effects preview error:",error);
@@ -6817,8 +6886,10 @@ function closeDanceStudioPreview(){
  document.getElementById("lanePhotoUpload").addEventListener("click",()=>fileInput.click());
  document.getElementById("lanePhotoClose").addEventListener("click",close);
  document.getElementById("lanePhotoIntensity").addEventListener("input",()=>{intensityValue.textContent=intensity.value+"%";render();});
+ document.getElementById("lanePhotoRecord").addEventListener("click",recordMotion);
+ document.getElementById("lanePhotoStopMotion").addEventListener("click",stopRecording);
  document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Upload a photo first.";return;}applied=true;render();status.textContent="Effect applied to your preview. Download when ready.";});
- document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();status.textContent="Preview reset.";});
+ document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();syncMotionPreview();status.textContent="Preview reset.";});
  document.getElementById("lanePhotoDownload").addEventListener("click",()=>{
   if(!photo){status.textContent="Upload a photo first.";return;}
   resultCanvas.toBlob(blob=>{if(!blob){status.textContent="Could not export this photo.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="lane-ai-photo-effect.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status.textContent="Your edited photo is ready to save.";});
