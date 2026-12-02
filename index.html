@@ -6546,7 +6546,7 @@ function closeDanceStudioPreview(){
     <input id="lanePhotoIntensity" type="range" min="0" max="100" value="75">
    </div>
    <div class="lane-photo-actions">
-    <button type="button" class="lane-photo-btn primary" id="lanePhotoApply">✦ Apply Effect</button>
+    <button type="button" class="lane-photo-btn primary" id="lanePhotoApply">Одобри ефекта и продължи</button>
     <button type="button" class="lane-photo-btn" id="lanePhotoReset">↺ Reset</button>
    </div>
    <div class="lane-photo-control" id="lanePhotoVideoPanel" hidden>
@@ -6569,6 +6569,7 @@ function closeDanceStudioPreview(){
      <div class="lane-flow-range"><label for="lanePhotoText">Текст върху видеото</label><input id="lanePhotoText" type="text" maxlength="120" placeholder="Напиши текст…"></div>
      <div class="lane-flow-range"><label for="lanePhotoTextPosition">Позиция на текста</label><select id="lanePhotoTextPosition"><option value="bottom">Долу</option><option value="center">В центъра</option><option value="top">Горе</option></select></div>
      <button type="button" class="lane-photo-btn primary" id="lanePhotoDone">Готово · Създай преглед</button>
+     <button type="button" id="lanePhotoExport" hidden aria-hidden="true" tabindex="-1">Build video</button>
     </section>
     <section class="lane-flow-step" id="lanePhotoFinalStep" hidden>
      <div class="lane-flow-stephead"><span>04</span><div><strong>Преглед на цялото видео</strong><small>Пусни видеото, за да чуеш избрания аудио откъс</small></div></div>
