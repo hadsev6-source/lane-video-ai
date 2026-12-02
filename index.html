@@ -1313,6 +1313,44 @@ body>#myfiles,#myfiles{display:none}
 #lanePhotoEffectsModal.editor-stage #lanePhotoStudioActions #lanePhotoExport{display:block!important}
 #lanePhotoEffectsModal.editor-stage .lane-photo-pane canvas{object-fit:contain!important}
 @media(max-width:600px){#lanePhotoEffectsModal.editor-stage .lane-photo-compare .lane-photo-pane:last-child{height:58dvh!important;min-height:280px!important}#lanePhotoEffectsModal.editor-stage #lanePhotoStudioControls .lps-tab{min-width:0;font-size:12px}}
+
+/* SIMPLE PHOTO EFFECTS UI: one photo, simple tabs directly underneath */
+#lanePhotoEffectsModal .lane-photo-title,
+#lanePhotoEffectsModal .lane-photo-subtitle{display:none!important}
+#lanePhotoEffectsModal .lane-photo-compare{display:block!important;width:100%!important;max-width:1400px!important;margin:8px auto 12px!important;padding:0!important;border:0!important;background:#050505!important}
+#lanePhotoEffectsModal .lane-photo-compare .lane-photo-pane:first-child{display:none!important}
+#lanePhotoEffectsModal .lane-photo-compare .lane-photo-pane:last-child{display:block!important;width:100%!important;height:min(62dvh,760px)!important;min-height:260px!important;border:1px solid #292929!important;border-radius:12px!important;background:#000!important;overflow:hidden!important}
+#lanePhotoEffectsModal .lane-photo-compare .lane-photo-pane:last-child .lane-photo-tag{display:none!important}
+#lanePhotoEffectsModal .lane-photo-pane canvas{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}
+#lanePhotoEffectsModal #lanePhotoVideoPanel{display:none!important}
+#lanePhotoEffectsModal #lanePhotoTimeline{display:none!important}
+#lanePhotoEffectsModal #lanePhotoStudio{display:block!important;width:100%!important;max-width:1400px!important;margin:0 auto 12px!important;padding:0!important}
+#lanePhotoEffectsModal #lanePhotoStudioControls{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:0 0 10px!important}
+#lanePhotoEffectsModal #lanePhotoStudioControls .lps-tab{min-width:0;min-height:52px!important;padding:8px 4px!important;border:1px solid #b98c36!important;border-radius:10px!important;background:#111!important;color:#f5d58b!important;font-size:13px!important;font-weight:800!important}
+#lanePhotoEffectsModal #lanePhotoStudioControls .lps-tab[aria-selected="true"]{background:#30200a!important;border-color:#ffd36b!important;color:#fff0bd!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections{display:block!important;min-height:0!important;padding:12px!important;border:1px solid #59421c!important;border-radius:10px!important;background:#101010!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lps-section[hidden]{display:none!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lps-section:not([hidden]){display:block!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lps-section-title{margin:0 0 10px!important;font-size:15px!important;color:#ffd27b!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lane-photo-categories{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:7px!important;margin:0 0 8px!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lane-photo-effects{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:9px!important;padding:5px 2px 10px!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lane-photo-effect{display:flex!important;flex:0 0 104px!important;width:104px!important;flex-direction:column!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lane-photo-control{display:block!important;margin:8px 0!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lane-photo-actions{display:flex!important;gap:8px!important;margin-top:8px!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections .lane-photo-editor-label{margin:8px 0!important}
+#lanePhotoEffectsModal #lanePhotoStudioSections #lanePhotoAudioPlayer{display:block!important;width:100%!important;margin-top:10px!important}
+#lanePhotoEffectsModal #lanePhotoStudioActions{display:flex!important;flex-direction:column!important;gap:8px!important;margin:10px 0!important}
+#lanePhotoEffectsModal #lanePhotoStudioActions>*{display:block!important;width:100%!important;min-height:48px!important;margin:0!important}
+#lanePhotoEffectsModal #lanePhotoExport{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-main{display:block!important;max-width:none!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare{position:static!important;grid-column:auto!important;grid-row:auto!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudio{grid-column:auto!important;grid-row:auto!important}
+@media(max-width:520px){
+ #lanePhotoEffectsModal .lane-photo-compare .lane-photo-pane:last-child{height:52dvh!important;min-height:250px!important}
+ #lanePhotoEffectsModal #lanePhotoStudioControls .lps-tab{font-size:11px!important;min-height:48px!important}
+ #lanePhotoEffectsModal #lanePhotoStudioSections{padding:9px!important}
+ #lanePhotoEffectsModal #lanePhotoStudioSections .lane-photo-effect{flex-basis:92px!important;width:92px!important}
+}
 </style>
 
 
@@ -6796,6 +6834,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  const studio=document.createElement("div");studio.id="lanePhotoStudio";
  studio.innerHTML='<div id="lanePhotoStudioControls" role="tablist" aria-label="Инструменти за редактиране"><button class="lps-tab" type="button" data-tab="effects" aria-selected="true">✦ Ефект</button><button class="lps-tab" type="button" data-tab="music" aria-selected="false">♫ Музика</button><button class="lps-tab" type="button" data-tab="text" aria-selected="false">Aa Текст</button><button class="lps-tab" type="button" data-tab="photo" aria-selected="false">▧ Снимка</button></div><div id="lanePhotoStudioSections"><section class="lps-section" data-section="effects"><p class="lps-section-title">Избери ефект за снимката</p></section><section class="lps-section" data-section="music" hidden><p class="lps-section-title">Добави музика към видеото</p></section><section class="lps-section" data-section="text" hidden><p class="lps-section-title">Добави и позиционирай текст</p><p class="lps-text-hint">Напиши текста и го премести директно върху голямата снимка, за да зададеш точното място.</p></section></div><div id="lanePhotoStudioActions"><button id="lanePhotoStudioPreview" type="button">▶ Преглед със звук</button></div>';
  videoPanel.appendChild(studio);
+ videoPanel.parentNode.insertBefore(studio,videoPanel);
  const studioSections=studio.querySelector("#lanePhotoStudioSections");
  const effectSection=studio.querySelector('[data-section="effects"]');
  const musicSection=studio.querySelector('[data-section="music"]');
