@@ -1295,6 +1295,24 @@ body>#myfiles,#myfiles{display:none}
  #danceStudioPreview .dance-preview-card,
  #danceStudioPreview .dance-mode-workspace { position:relative; }
 }
+
+/* Photo Effects: single-photo workspace and reliable tool panels */
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare .lane-photo-pane:first-child{display:none!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare .lane-photo-pane:last-child{display:block!important;width:100%!important;height:min(62dvh,760px)!important;min-height:300px!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare{display:block!important;width:100%!important;max-width:1500px!important;margin:0 auto 14px!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoTimeline{display:none!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudio{display:block!important;width:100%!important;max-width:1320px!important;margin:0 auto!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioControls{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections{display:block!important;min-height:90px}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lps-section[hidden]{display:none!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lps-section:not([hidden]){display:block!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-effects{display:flex!important;visibility:visible!important;overflow-x:auto!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-categories{display:flex!important;visibility:visible!important;overflow-x:auto!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-control{display:block!important;visibility:visible!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioActions{display:flex!important;gap:10px!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioActions #lanePhotoExport{display:block!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-pane canvas{object-fit:contain!important}
+@media(max-width:600px){#lanePhotoEffectsModal.editor-stage .lane-photo-compare .lane-photo-pane:last-child{height:58dvh!important;min-height:280px!important}#lanePhotoEffectsModal.editor-stage #lanePhotoStudioControls .lps-tab{min-width:0;font-size:12px}}
 </style>
 
 
@@ -6797,29 +6815,24 @@ const backButton=document.createElement("button");backButton.type="button";backB
   if(name==="photo"){fileInput.click();showStudioTab("effects");}
  }
 
- /* Last-resort document-level delegation: catches taps even if a mobile
-    browser or an overlapping editor layer prevents the local container handler. */
- document.addEventListener("click",function(event){
-  const toolButton=event.target.closest&&event.target.closest("#lanePhotoTimeline [data-tool]");
-  const tabButton=event.target.closest&&event.target.closest("#lanePhotoStudioControls [data-tab]");
-  if(!toolButton&&!tabButton)return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  if(tabButton){
-   const tab=tabButton.dataset.tab;
-   if(tab==="photo"){window.openLanePhotoPicker();return;}
-   showStudioTab(tab);
-   return;
-  }
-  const tool=toolButton.dataset.tool;
+ /* Use one delegated click handler for the studio tabs and timeline controls. */
+ studio.querySelector("#lanePhotoStudioControls").addEventListener("click",event=>{
+  const button=event.target.closest("[data-tab]");
+  if(!button)return;
+  const tab=button.dataset.tab;
+  if(tab==="photo"){window.openLanePhotoPicker();return;}
+  showStudioTab(tab);
+ });
+ timeline.addEventListener("click",event=>{
+  const button=event.target.closest("[data-tool]");
+  if(!button)return;
+  const tool=button.dataset.tool;
   if(tool==="music")showStudioTab("music");
-  else if(tool==="text"){showStudioTab("text");textInput.focus();}
+  else if(tool==="text"){showStudioTab("text");textInput.focus({preventScroll:true});}
   else if(tool==="effects")showStudioTab("effects");
   else if(tool==="cut"){showStudioTab("effects");durationInput.scrollIntoView({behavior:"smooth",block:"center"});}
   else if(tool==="magic"){showStudioTab("effects");intensity.scrollIntoView({behavior:"smooth",block:"center"});}
- },true);
-
- studio.querySelectorAll(".lps-tab").forEach(b=>b.addEventListener("click",()=>showStudioTab(b.dataset.tab)));
+ });
  previewButton.addEventListener("click",async()=>{
   if(lpTimer){lpStop();const p=document.getElementById("lanePhotoAudioPlayer");p.pause();previewButton.textContent="▶ Преглед със звук";return;}
   lpPosition=0;lpSeek.value=0;lpCurrent.textContent=lpFormat(0);
@@ -6839,36 +6852,6 @@ const backButton=document.createElement("button");backButton.type="button";backB
  durationInput.addEventListener("input",()=>{lpPosition=0;lpStop();lpSetDuration();});
  document.getElementById("lanePhotoAudio").addEventListener("change",lpSetDuration);
  
- /* Robust delegated controls for mobile touch browsers. Use one capture-phase
-    handler so relocated controls remain functional after the editor is rearranged. */
- timeline.addEventListener("click",event=>{
-  const button=event.target.closest("[data-tool]");
-  if(!button)return;
-  event.preventDefault();event.stopPropagation();
-  const tool=button.dataset.tool;
-  if(tool==="music"){showStudioTab("music");}
-  else if(tool==="text"){showStudioTab("text");textInput.focus({preventScroll:true});}
-  else if(tool==="effects"){showStudioTab("effects");}
-  else if(tool==="cut"){showStudioTab("effects");durationInput.scrollIntoView({behavior:"smooth",block:"center"});}
-  else if(tool==="magic"){showStudioTab("effects");intensity.scrollIntoView({behavior:"smooth",block:"center"});}
- },true);
- studio.querySelector("#lanePhotoStudioControls").addEventListener("click",event=>{
-  const button=event.target.closest("[data-tab]");
-  if(!button)return;
-  event.preventDefault();event.stopPropagation();
-  const tab=button.dataset.tab;
-  if(tab==="photo"){window.openLanePhotoPicker();return;}
-  showStudioTab(tab);
- },true);
-timeline.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>{
-  timeline.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x===b));
-  const tool=b.dataset.tool;
-  if(tool==="music"){document.getElementById("lanePhotoAddAudio").click();document.getElementById("lanePhotoAudioPlayer").scrollIntoView({behavior:"smooth",block:"center"});}
-  else if(tool==="text"){textInput.focus();textInput.scrollIntoView({behavior:"smooth",block:"center"});}
-  else if(tool==="effects"){document.getElementById("lanePhotoBackToEffects").click();}
-  else if(tool==="cut"){durationInput.scrollIntoView({behavior:"smooth",block:"center"});}
-  else{document.getElementById("lanePhotoIntensity").scrollIntoView({behavior:"smooth",block:"center"});}
- }));
  function lpBuildFilm(){const film=timeline.querySelector("#lpFilm");film.querySelectorAll(".lp-frame").forEach(x=>x.remove());for(let i=0;i<8;i++){const f=document.createElement("div");f.className="lp-frame";f.style.backgroundImage="url('"+resultCanvas.toDataURL("image/jpeg",.65)+"')";film.insertBefore(f,film.firstChild);}}
  lpSetDuration();
 
