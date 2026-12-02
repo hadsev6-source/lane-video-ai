@@ -6891,6 +6891,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  effectSection.append(document.getElementById("lanePhotoCategories"),list,intensity.parentElement,document.querySelector(".lane-photo-actions"));
  const musicWrap=audioInput.parentElement;musicSection.appendChild(musicWrap);
  const textWrap=textInput.parentElement.parentElement;textSection.appendChild(textWrap);
+ const textApprove=document.createElement("button");textApprove.type="button";textApprove.className="lane-photo-btn primary";textApprove.textContent="✓ Одобри текста";textSection.appendChild(textApprove);
  const styleLabel=document.createElement("label");styleLabel.className="lane-photo-editor-label";styleLabel.textContent="Стил на текста";
  const styleSelect=document.createElement("select");styleSelect.id="lanePhotoTextStyle";styleSelect.innerHTML='<option value="classic">Класически</option><option value="elegant">Елегантен</option><option value="neon">Неонов</option><option value="bold">Удебелен</option><option value="typewriter">Машинописен</option><option value="romantic">Романтичен</option>';
  styleLabel.appendChild(styleSelect);textSection.insertBefore(styleLabel,textApprove);
@@ -6900,7 +6901,6 @@ const backButton=document.createElement("button");backButton.type="button";backB
  const approvedAudioPlay=audioBadge.querySelector(".lpa-play");
  approvedAudioPlay.addEventListener("click",()=>{if(audioElement&& !audioElement.paused){audioElement.pause();approvedAudioPlay.textContent="▶";audioBadge.classList.remove("playing");}else if(audioElement){audioElement.play().then(()=>{approvedAudioPlay.textContent="Ⅱ";audioBadge.classList.add("playing");}).catch(()=>{status.textContent="Музиката не може да бъде възпроизведена.";});}});
  const musicApprove=document.createElement("button");musicApprove.type="button";musicApprove.className="lane-photo-btn primary";musicApprove.textContent="✓ Одобри музиката";musicSection.appendChild(musicApprove);
- const textApprove=document.createElement("button");textApprove.type="button";textApprove.className="lane-photo-btn primary";textApprove.textContent="✓ Одобри текста";textSection.appendChild(textApprove);
  musicApprove.addEventListener("click",()=>{if(!audioInput.files||!audioInput.files[0]){status.textContent="Първо избери аудио файл.";return;}audioBadge.querySelector(".lpa-name").textContent=audioInput.files[0].name;audioBadge.hidden=false;status.textContent="✓ Музиката е одобрена: "+audioInput.files[0].name;closeStudioPanel();});
  textApprove.addEventListener("click",()=>{if(!textInput.value.trim()){status.textContent="Напиши текст, преди да го одобриш.";return;}updateTextPreview();status.textContent="✓ Текстът е одобрен и остава върху снимката.";closeStudioPanel();});
  /* Video duration stays at its default and is intentionally not exposed in the simple editor. */
