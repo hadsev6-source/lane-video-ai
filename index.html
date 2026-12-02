@@ -6883,7 +6883,7 @@ function closeDanceStudioPreview(){
     <input id="lanePhotoIntensity" type="range" min="0" max="100" value="75">
    </div>
    <div class="lane-photo-actions">
-    <button type="button" class="lane-photo-btn primary" id="lanePhotoApply">✦ Apply Effect</button>
+    <button type="button" class="lane-photo-btn primary" id="lanePhotoApply">✓ ОК — одобри ефекта</button>
     <button type="button" class="lane-photo-btn" id="lanePhotoReset">↺ Reset</button>
    </div>
    <div class="lane-photo-editor" id="lanePhotoVideoPanel">
@@ -7382,6 +7382,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  function stopRecording(){if(recording&&recording.state!=="inactive")recording.stop();}
  function exportPhotoVideo(){
   if(!photo){status.textContent="Първо избери снимка.";return;}
+  if(!applied){status.textContent="Първо избери и одобри ефекта с бутона ОК.";showStudioTab("effects");return;}
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="Видео експортирането не се поддържа в този браузър.";return;}
   const seconds=Math.max(5,Math.min(240,Number(durationInput.value)||10)),audioFile=audioInput.files&&audioInput.files[0];
   const overlayText=(textInput.value||"").trim(),textStyle=document.getElementById("lanePhotoTextStyle")?.value||"classic",font=({classic:"Arial, sans-serif",elegant:"Georgia, serif",neon:"Arial, sans-serif",bold:"Impact, sans-serif",typewriter:"Courier New, monospace",romantic:"cursive"})[textStyle]||"Arial, sans-serif";
@@ -7515,7 +7516,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  document.getElementById("lanePhotoIntensity").addEventListener("input",()=>{intensityValue.textContent=intensity.value+"%";render();});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>document.getElementById("lanePhotoAudio").click());
 
- document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Първо избери снимка.";return;}applied=true;render();lpPosition=0;lpStop();lpSetDuration();lpBuildFilm();modal.classList.add("editor-stage");document.getElementById("lanePhotoApply").textContent="✓ ОК — ефектът е одобрен";document.getElementById("lanePhotoApproved").hidden=false;refreshFinalTimeline();status.textContent="✓ Ефектът е одобрен.";updateTextPreview();closeStudioPanel();});
+ document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Първо избери снимка.";return;}applied=true;render();lpPosition=0;lpStop();lpSetDuration();lpBuildFilm();modal.classList.add("editor-stage");document.getElementById("lanePhotoApply").textContent="✓ Ефектът е одобрен";document.getElementById("lanePhotoApproved").hidden=false;refreshFinalTimeline();status.textContent="✓ Ефектът е одобрен.";updateTextPreview();closeStudioPanel();});
  document.getElementById("lanePhotoBackToEffects").addEventListener("click",()=>{modal.classList.remove("editor-stage");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});});
  durationInput.addEventListener("input",()=>{const n=Number(durationInput.value)||10;document.getElementById("lanePhotoDurationValue").textContent=n<60?n+" секунди":n===60?"1 минута":Math.floor(n/60)+" мин. "+(n%60?String(n%60)+" сек.":"");lpSetDuration();});
  document.getElementById("lanePhotoFontSize").addEventListener("input",e=>{document.getElementById("lanePhotoFontSizeValue").textContent=e.target.value+"%";updateTextPreview();});
