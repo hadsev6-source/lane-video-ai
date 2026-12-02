@@ -6567,6 +6567,7 @@ function closeDanceStudioPreview(){
     <button type="button" class="lane-photo-btn" id="lanePhotoReset">↺ Reset</button>
    </div>
    <div class="lane-photo-editor" id="lanePhotoVideoPanel">
+    <div id="lanePhotoApproved" hidden style="margin:0 0 14px;padding:10px 13px;border:1px solid #287b4b;border-radius:8px;background:#102719;color:#b9f4ce;font-weight:800">✓ ЕФЕКТЪТ Е ОДОБРЕН</div>
     <h3>Създай видео от снимката</h3>
     <button type="button" class="lane-photo-btn" id="lanePhotoBackToEffects">← Назад към ефектите</button>
     <div class="lane-photo-editor-note" style="margin:14px 0 8px">Снимката с одобрения ефект ще бъде използвана през цялото видео.</div>
@@ -7054,7 +7055,7 @@ function closeDanceStudioPreview(){
  document.getElementById("lanePhotoIntensity").addEventListener("input",()=>{intensityValue.textContent=intensity.value+"%";render();});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>document.getElementById("lanePhotoAudio").click());
  document.getElementById("lanePhotoAudio").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audioElement=new Audio(audioUrl);audioElement.preload="auto";const player=document.getElementById("lanePhotoAudioPlayer");player.src=audioUrl;player.style.display="block";player.load();document.getElementById("lanePhotoAudioName").textContent=f.name;});
- document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Първо избери снимка.";return;}applied=true;render();modal.classList.add("editor-stage");document.getElementById("lanePhotoApply").textContent="✓ Одобрено";document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="✓ Ефектът е одобрен. Остана само одобрената снимка.";updateTextPreview();});
+ document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Първо избери снимка.";return;}applied=true;render();modal.classList.add("editor-stage");document.getElementById("lanePhotoApply").textContent="✓ Одобрено";document.getElementById("lanePhotoApproved").hidden=false;document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="✓ Ефектът е одобрен. Остана само одобрената снимка.";updateTextPreview();});
  document.getElementById("lanePhotoBackToEffects").addEventListener("click",()=>{modal.classList.remove("editor-stage");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});});
  durationInput.addEventListener("input",()=>{const n=Number(durationInput.value)||10;document.getElementById("lanePhotoDurationValue").textContent=n<60?n+" секунди":n===60?"1 минута":Math.floor(n/60)+" мин. "+(n%60?String(n%60)+" сек.":"");});
  document.getElementById("lanePhotoFontSize").addEventListener("input",e=>{document.getElementById("lanePhotoFontSizeValue").textContent=e.target.value+"%";updateTextPreview();});
