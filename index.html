@@ -7311,7 +7311,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
   list.replaceChildren();
   effects.filter(e=>category==="All"||e.cat===category).forEach(effect=>{
    const button=document.createElement("button");button.type="button";button.className="lane-photo-effect"+(selected===effect.id?" active":"");
-   const thumb=document.createElement("img");thumb.alt="";thumb.src=photoUrl;thumb.style.filter=filterMap[effect.id]||"none";
+   const thumb=document.createElement("img");thumb.alt="";thumb.src=photoUrl||photo?.src||"";thumb.style.filter=(filterMap&&filterMap[effect.id])||"none";
    const name=document.createElement("strong");name.textContent=effect.name;
    button.append(thumb,name);button.addEventListener("click",()=>{selected=effect.id;applied=modal.classList.contains("editor-stage");renderList();render();syncMotionPreview();status.textContent="";updateTextPreview();});list.append(button);
   });
@@ -7348,6 +7348,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
    image.onload=()=>{
     try{
      photo=image;
+     photoUrl=String(reader.result);
      const scale=Math.min(1,1800/Math.max(image.naturalWidth,image.naturalHeight));
      const w=Math.max(1,Math.round(image.naturalWidth*scale)),h=Math.max(1,Math.round(image.naturalHeight*scale));
      originalCanvas.width=resultCanvas.width=w;originalCanvas.height=resultCanvas.height=h;
@@ -7363,7 +7364,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
      confirmScreen.classList.add("open");confirmScreen.setAttribute("aria-hidden","false");
      status.textContent="";
     }catch(error){
-     photo=null;status.textContent="Снимката е избрана, но визуализацията не можа да се подготви. Опитай с JPG или PNG.";
+     photo=null;status.textContent="Грешка при визуализацията: "+(error&&error.message?error.message:"неизвестна грешка");
      console.error("LANE Photo Effects image render:",error);
     }
    };
