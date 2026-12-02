@@ -7553,6 +7553,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   try{
    const capture=video.captureStream?video.captureStream():null;
    if(capture)capture.getAudioTracks().forEach(track=>stream.addTrack(track));
+   if(window.__laneCapcutGetAudioTrack){const audioTrack=window.__laneCapcutGetAudioTrack();if(audioTrack)stream.addTrack(audioTrack);}
   }catch(e){}
   const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
   let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(e){status.textContent="Неуспешно стартиране на видео експорта.";stream.getTracks().forEach(t=>t.stop());return;}
@@ -7576,6 +7577,9 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  "use strict";
  const $=id=>document.getElementById(id),root=$("lane-capcut-effects");if(!root)return;
  const audio=$("laneCapcutAudio"),audioInput=$("laneCapcutAudioFile"),overlayInput=$("laneCapcutOverlayFile"),preview=$("laneCapcutPreview");
+ let audioContext=null,audioDestination=null,audioSource=null;
+ function getAudioTrack(){if(!audio.src)return null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!audioContext){audioContext=new AC();audioDestination=audioContext.createMediaStreamDestination();audioSource=audioContext.createMediaElementSource(audio);audioSource.connect(audioDestination);audioSource.connect(audioContext.destination);}if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});return audioDestination.stream.getAudioTracks()[0]||null;}catch(e){return null;}}
+ window.__laneCapcutGetAudioTrack=getAudioTrack;
  const textOverlay=$("laneCapcutTextOverlay"),sticker=$("laneCapcutStickerOverlay"),overlayImage=$("laneCapcutOverlayImage");
  let audioUrl="",overlayUrl="",textValue="",stickerValue="",formatMode="original";
  const status=msg=>{const el=$("laneCapcutStatus");if(el)el.textContent=msg;};
