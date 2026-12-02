@@ -6574,6 +6574,7 @@ function closeDanceStudioPreview(){
     <section class="lane-flow-step" id="lanePhotoFinalStep" hidden>
      <div class="lane-flow-stephead"><span>04</span><div><strong>Преглед на цялото видео</strong><small>Пусни видеото, за да чуеш избрания аудио откъс</small></div></div>
      <video id="lanePhotoFinalPreview" controls playsinline preload="metadata"></video>
+     <button type="button" class="lane-photo-btn" id="lanePhotoPlayFinal">▶ Изслушай цялото видео</button>
      <button type="button" class="lane-photo-btn primary" id="lanePhotoSaveVideo" disabled>Запази видеото</button>
     </section>
    </div>
@@ -6960,6 +6961,10 @@ function closeDanceStudioPreview(){
     if(!blob.size){status.textContent="Не беше създаден видео файл.";return;}
     window.lanePhotoFinalBlob=blob;window.lanePhotoFinalUrl=URL.createObjectURL(blob);
     if(output){output.src=window.lanePhotoFinalUrl;output.load();}
+    const timelineStep=document.getElementById("lanePhotoTimelineStep");
+    const audioStep=document.getElementById("lanePhotoAudioStep");
+    if(timelineStep)timelineStep.hidden=true;
+    if(audioStep)audioStep.hidden=true;
     if(finalStep)finalStep.hidden=false;
     if(saveButton)saveButton.disabled=false;
     status.textContent="Готово! Можеш да прегледаш цялото видео и да го запазиш.";
@@ -7148,13 +7153,14 @@ function closeDanceStudioPreview(){
   if(!approved){$("lanePhotoStatus").textContent="Първо одобри аудио откъса.";return;}
   $("lanePhotoExport").click();
  });
+ $("lanePhotoPlayFinal").addEventListener("click",()=>{$("lanePhotoFinalPreview").play().catch(()=>{});});
  $("lanePhotoSaveVideo").addEventListener("click",()=>{
   if(!window.lanePhotoFinalBlob)return;
   const url=window.lanePhotoFinalUrl||URL.createObjectURL(window.lanePhotoFinalBlob);
   const a=document.createElement("a");a.href=url;a.download="lane-photo-video.webm";document.body.appendChild(a);a.click();a.remove();
  });
  $("lanePhotoApply").addEventListener("click",()=>{
-  if(!$("lanePhotoOriginal").width)return;
+  if(!$("lanePhotoOriginalEmpty").hidden)return;
   panel.hidden=false;$("lanePhotoAudioStep").hidden=false;timeline.hidden=true;finalStep.hidden=true;
   $("lanePhotoDone").disabled=false;approved=false;
   panel.scrollIntoView({behavior:"smooth",block:"nearest"});
