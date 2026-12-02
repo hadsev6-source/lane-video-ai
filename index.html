@@ -6812,6 +6812,18 @@ function closeDanceStudioPreview(){
  #lanePhotoEffectsModal.editor-stage .lane-photo-main{max-width:1100px!important;margin:0 auto!important}
  #lanePhotoTimeline .lp-toolbar{position:sticky!important;bottom:0!important}
 }
+
+/* Refine CapCut-style timeline: no native audio player or duplicate photo picker; duration belongs to the audio-backed timeline. */
+#lanePhotoEffectsModal.editor-stage audio,#lanePhotoEffectsModal.editor-stage #lanePhotoAudioPlayer{display:none!important;visibility:hidden!important;width:0!important;height:0!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections #lanePhotoAudioPlayer{display:none!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoAudioName{display:block!important;margin-top:8px;color:#d4bd85;font-size:13px}
+#lanePhotoTimeline .lp-toolbar{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#lanePhotoTimeline .lp-duration-slot{display:none;margin:10px 0 12px;padding:10px 12px;border:1px solid #554321;border-radius:9px;background:#1a160e}
+#lanePhotoTimeline .lp-duration-slot.ready{display:block}
+#lanePhotoTimeline .lp-duration-slot .lane-photo-editor-label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#f3d48e;font-size:13px;font-weight:700;margin:0 0 8px}
+#lanePhotoTimeline .lp-duration-slot #lanePhotoDuration{display:block;width:100%;margin:0;accent-color:#f5a623;touch-action:pan-y}
+#lanePhotoTimeline .lp-duration-slot .lp-duration-ends{display:flex;justify-content:space-between;color:#999;font-size:11px;margin-top:4px}
+#lanePhotoEffectsModal.editor-stage #lanePhotoBackHome{display:inline-flex!important;position:relative;z-index:45;margin:0 0 7px;padding:7px 12px;min-height:34px;font-size:12px}
 </style>
 <input id="lanePhotoEffectsFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0" tabindex="-1" aria-label="Избери снимка">
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
@@ -6929,10 +6941,10 @@ function closeDanceStudioPreview(){
  
 const textPreview=document.createElement("div");textPreview.id="lanePhotoTextPreview";textPreview.hidden=true;resultPane.appendChild(textPreview);
  const timeline=document.createElement("div");timeline.id="lanePhotoTimeline";
- timeline.innerHTML='<div class="lp-timebar"><span id="lpCurrent">00:00</span><button class="lp-play" id="lpPlay" type="button" aria-label="Възпроизвеждане">▶</button><span id="lpTotal">00:10</span></div><input class="lp-seek" id="lpSeek" type="range" min="0" max="10" value="0" aria-label="Позиция във видеото"><div class="lp-ruler"><span>00:00</span><span>00:02</span><span>00:04</span><span>00:06</span><span>00:08</span></div><div class="lp-film" id="lpFilm"><div class="lp-playhead"></div></div><div class="lp-audio"><span id="lpAudioLabel">♫ Аудио писта</span><div class="lp-wave"></div></div><div class="lp-text-track" id="lpTextTrack">T&nbsp;&nbsp; Текстова писта</div><div class="lp-toolbar"><button class="lp-tool" type="button" data-tool="cut"><b>✂</b>Изрязване</button><button class="lp-tool" type="button" data-tool="music"><b>♫</b>Музика</button><button class="lp-tool" type="button" data-tool="text"><b>T</b>Текст</button><button class="lp-tool" type="button" data-tool="effects"><b>✧</b>Ефекти</button><button class="lp-tool" type="button" data-tool="magic"><b>▧</b>Снимка</button></div>';
+ timeline.innerHTML='<div class="lp-timebar"><span id="lpCurrent">00:00</span><button class="lp-play" id="lpPlay" type="button" aria-label="Възпроизвеждане">▶</button><span id="lpTotal">00:10</span></div><input class="lp-seek" id="lpSeek" type="range" min="0" max="10" value="0" aria-label="Позиция във видеото"><div class="lp-ruler"><span>00:00</span><span>00:02</span><span>00:04</span><span>00:06</span><span>00:08</span></div><div class="lp-film" id="lpFilm"><div class="lp-playhead"></div></div><div class="lp-audio"><span id="lpAudioLabel">♫ Аудио писта</span><div class="lp-wave"></div></div><div class="lp-duration-slot" id="lpDurationSlot"></div><div class="lp-text-track" id="lpTextTrack">T&nbsp;&nbsp; Текстова писта</div><div class="lp-toolbar"><button class="lp-tool" type="button" data-tool="cut"><b>✂</b>Изрязване</button><button class="lp-tool" type="button" data-tool="music"><b>♫</b>Музика</button><button class="lp-tool" type="button" data-tool="text"><b>T</b>Текст</button><button class="lp-tool" type="button" data-tool="effects"><b>✧</b>Ефекти</button></div>';
  
-const backButton=document.createElement("button");backButton.type="button";backButton.id="lanePhotoBackHome";backButton.innerHTML="←";backButton.setAttribute("aria-label","Назад към началния екран");backButton.addEventListener("click",()=>{window.location.assign("/");});modal.querySelector(".lane-photo-head").insertBefore(backButton,modal.querySelector(".lane-photo-head").firstChild);
- const videoPanel=document.getElementById("lanePhotoVideoPanel");document.querySelector("#lanePhotoEffectsModal .lane-photo-compare").after(timeline);
+const backButton=document.createElement("button");backButton.type="button";backButton.id="lanePhotoBackHome";backButton.textContent="← Смени снимката";backButton.setAttribute("aria-label","Избери друга снимка");backButton.addEventListener("click",()=>window.openLanePhotoPicker());
+ const videoPanel=document.getElementById("lanePhotoVideoPanel");document.querySelector("#lanePhotoEffectsModal .lane-photo-compare").before(backButton);document.querySelector("#lanePhotoEffectsModal .lane-photo-compare").after(timeline);
  /* Build the approved-photo workspace and reuse the existing effect/audio/text controls. */
  const studio=document.createElement("div");studio.id="lanePhotoStudio";
  studio.innerHTML='<div id="lanePhotoStudioControls" role="tablist" aria-label="Инструменти за редактиране"><button class="lps-tab" type="button" data-tab="effects" aria-selected="true">✦ Ефект</button><button class="lps-tab" type="button" data-tab="music" aria-selected="false">♫ Музика</button><button class="lps-tab" type="button" data-tab="text" aria-selected="false">Aa Текст</button></div><div id="lanePhotoStudioSections"><section class="lps-section" data-section="effects"><p class="lps-section-title">Избери ефект за снимката</p></section><section class="lps-section" data-section="music" hidden><p class="lps-section-title">Добави музика към видеото</p></section><section class="lps-section" data-section="text" hidden><p class="lps-section-title">Добави и позиционирай текст</p><p class="lps-text-hint">Напиши текста и го премести директно върху голямата снимка, за да зададеш точното място.</p></section></div><div id="lanePhotoStudioActions"><button id="lanePhotoStudioPreview" type="button">▶ Преглед със звук</button></div>';
@@ -6942,10 +6954,8 @@ const backButton=document.createElement("button");backButton.type="button";backB
  const effectSection=studio.querySelector('[data-section="effects"]');
  const musicSection=studio.querySelector('[data-section="music"]');
  const textSection=studio.querySelector('[data-section="text"]');
-  const finalTimeline=document.createElement("section");finalTimeline.id="lanePhotoFinalTimeline";finalTimeline.innerHTML='<h3 class="lpf-title">Финална подредба на видеото</h3><p class="lpf-note">Снимката, одобреният текст и музиката ще бъдат събрани в едно видео.</p><div class="lpf-film" aria-label="Последователност на снимката"></div><div class="lpf-audio" id="lanePhotoFinalAudio">Без музика</div>';
-  const durationLabel=durationInput.previousElementSibling,durationEnds=durationInput.nextElementSibling;finalTimeline.append(durationLabel,durationInput,durationEnds);studioSections.after(finalTimeline);
-  const finalFilm=finalTimeline.querySelector(".lpf-film"),finalAudio=finalTimeline.querySelector("#lanePhotoFinalAudio");
-  function refreshFinalTimeline(){finalFilm.replaceChildren();const thumb=resultCanvas.toDataURL("image/jpeg",.72);for(let i=0;i<8;i++){const frame=document.createElement("span");frame.className="lpf-frame";frame.style.backgroundImage="url('"+thumb+"')";finalFilm.appendChild(frame);}finalAudio.textContent=audioInput.files&&audioInput.files[0]?audioInput.files[0].name:"Без музика";}
+  const durationSlot=timeline.querySelector("#lpDurationSlot");const durationLabel=durationInput.previousElementSibling,durationEnds=durationInput.nextElementSibling;durationSlot.append(durationLabel,durationInput,durationEnds);durationEnds.className="lp-duration-ends";
+  function refreshFinalTimeline(){const audioTrack=timeline.querySelector("#lpAudioLabel");audioTrack.textContent=audioInput.files&&audioInput.files[0]?"♫ "+audioInput.files[0].name:"♫ Аудио писта";const hasAudio=!!(audioInput.files&&audioInput.files[0]);durationSlot.classList.toggle("ready",hasAudio);}
   refreshFinalTimeline();
  effectSection.append(document.getElementById("lanePhotoCategories"),list,intensity.parentElement,document.querySelector(".lane-photo-actions"));
  const musicWrap=audioInput.parentElement;musicSection.appendChild(musicWrap);
@@ -7000,7 +7010,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
   else if(tool==="text"){showStudioTab("text");textInput.focus({preventScroll:true});}
   else if(tool==="effects")showStudioTab("effects");
   else if(tool==="cut"){showStudioTab("effects");durationInput.scrollIntoView({behavior:"smooth",block:"center"});}
-  else if(tool==="magic"){showStudioTab("effects");intensity.scrollIntoView({behavior:"smooth",block:"center"});}
+  
  });
  previewButton.addEventListener("click",async()=>{
   if(lpTimer){lpStop();const p=document.getElementById("lanePhotoAudioPlayer");p.pause();previewButton.textContent="▶ Преглед със звук";return;}
@@ -7015,7 +7025,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
   const lpTextTrack=timeline.querySelector("#lpTextTrack");
  let lpTimer=null,lpPosition=0;
  const lpFormat=n=>"00:"+String(Math.floor(n)).padStart(2,"0");
- function lpSetDuration(){const n=Number(durationInput.value)||10;lpSeek.max=n;lpTotal.textContent=lpFormat(n);lpCurrent.textContent=lpFormat(lpPosition);timeline.querySelector("#lpAudioLabel").textContent=audioInput.files&&audioInput.files[0]?audioInput.files[0].name:"Аудио писта";}
+ function lpSetDuration(){const n=Number(durationInput.value)||10;lpSeek.max=n;lpTotal.textContent=lpFormat(n);lpCurrent.textContent=lpFormat(lpPosition);document.getElementById("lanePhotoDurationValue").textContent=n<60?n+" секунди":n===60?"1 минута":Math.floor(n/60)+" мин. "+(n%60?String(n%60)+" сек.":"");refreshFinalTimeline();}
  function lpStop(){if(lpTimer){clearInterval(lpTimer);lpTimer=null;}lpPlay.textContent="▶";}
  lpPlay.addEventListener("click",()=>{if(lpTimer){lpStop();return;}lpPlay.textContent="Ⅱ";lpTimer=setInterval(()=>{lpPosition=Math.min(Number(lpSeek.max),lpPosition+.25);lpSeek.value=lpPosition;lpCurrent.textContent=lpFormat(lpPosition);if(lpPosition>=Number(lpSeek.max))lpStop();},250);});
  lpSeek.addEventListener("input",()=>{lpPosition=Number(lpSeek.value);lpCurrent.textContent=lpFormat(lpPosition);});
@@ -7475,7 +7485,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();syncMotionPreview();status.textContent="Preview reset.";});
  document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");modal.classList.add("editor-stage");showStudioTab("effects");status.textContent="Снимката е заредена. Избери ефект от менюто по-долу.";});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>audioInput.click());
- audioInput.addEventListener("change",()=>{audioName.textContent=audioInput.files&&audioInput.files[0]?audioInput.files[0].name:"Не е избрана песен";if(audioInput.files&&audioInput.files[0]){audioBadge.querySelector(".lpa-name").textContent=audioInput.files[0].name;}});
+ audioInput.addEventListener("change",()=>{const f=audioInput.files&&audioInput.files[0];audioName.textContent=f?f.name:"Не е избрана песен";if(f){audioBadge.querySelector(".lpa-name").textContent=f.name;document.getElementById("lanePhotoAudioPlayer").style.display="none";}refreshFinalTimeline();lpSetDuration();});
  document.getElementById("lanePhotoExport").addEventListener("click",exportPhotoVideo);
  document.getElementById("lanePhotoEffectsModal").addEventListener("click",e=>{if(e.target===modal)close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))close();});
