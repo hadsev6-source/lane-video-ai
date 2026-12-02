@@ -6571,6 +6571,12 @@ function closeDanceStudioPreview(){
 
 
 
+
+/* Mobile interaction reliability for Photo Effects controls */
+#lanePhotoTimeline .lp-toolbar,#lanePhotoStudioControls,#lanePhotoStudioActions{position:relative;z-index:5;pointer-events:auto}
+#lanePhotoTimeline .lp-tool,#lanePhotoStudioControls .lps-tab,#lanePhotoStudioPreview,#lanePhotoBackHome{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#lanePhotoEffectsModal.editor-stage .lane-photo-main{pointer-events:auto}
+
 /* Photo Effects upload and back navigation fixes */
 #lanePhotoBackHome{display:none;align-items:center;gap:9px;min-height:44px;margin:0 0 12px;padding:8px 15px;border:1px solid #d5ad4e;border-radius:12px;background:#15110a;color:#ffe09a;font-weight:800;font-size:15px}
 #lanePhotoEffectsModal.open #lanePhotoBackHome{display:inline-flex}
@@ -6801,7 +6807,29 @@ const backButton=document.createElement("button");backButton.type="button";backB
  lpSeek.addEventListener("input",()=>{lpPosition=Number(lpSeek.value);lpCurrent.textContent=lpFormat(lpPosition);});
  durationInput.addEventListener("input",()=>{lpPosition=0;lpStop();lpSetDuration();});
  document.getElementById("lanePhotoAudio").addEventListener("change",lpSetDuration);
- timeline.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>{
+ 
+ /* Robust delegated controls for mobile touch browsers. Use one capture-phase
+    handler so relocated controls remain functional after the editor is rearranged. */
+ timeline.addEventListener("click",event=>{
+  const button=event.target.closest("[data-tool]");
+  if(!button)return;
+  event.preventDefault();event.stopPropagation();
+  const tool=button.dataset.tool;
+  if(tool==="music"){showStudioTab("music");}
+  else if(tool==="text"){showStudioTab("text");textInput.focus({preventScroll:true});}
+  else if(tool==="effects"){showStudioTab("effects");}
+  else if(tool==="cut"){showStudioTab("effects");durationInput.scrollIntoView({behavior:"smooth",block:"center"});}
+  else if(tool==="magic"){showStudioTab("effects");intensity.scrollIntoView({behavior:"smooth",block:"center"});}
+ },true);
+ studio.querySelector("#lanePhotoStudioControls").addEventListener("click",event=>{
+  const button=event.target.closest("[data-tab]");
+  if(!button)return;
+  event.preventDefault();event.stopPropagation();
+  const tab=button.dataset.tab;
+  if(tab==="photo"){window.openLanePhotoPicker();return;}
+  showStudioTab(tab);
+ },true);
+timeline.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>{
   timeline.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x===b));
   const tool=b.dataset.tool;
   if(tool==="music"){document.getElementById("lanePhotoAddAudio").click();document.getElementById("lanePhotoAudioPlayer").scrollIntoView({behavior:"smooth",block:"center"});}
