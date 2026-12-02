@@ -7402,6 +7402,7 @@ function closeDanceStudioPreview(){
  .lane-capcut-footer-tools button{flex-basis:50px;font-size:8px}
  .lane-capcut-footer-tools button span{font-size:17px}
 }
+</style>
 <style id="lane-capcut-functional-tools">
 #lane-capcut-effects .lane-capcut-import,#lane-capcut-effects .lane-capcut-export,#lane-capcut-effects .lane-capcut-workspace button{background:#090909!important;color:#dfc27e!important;border:1px solid #927543!important;box-shadow:none!important;text-shadow:none!important}
 #lane-capcut-effects .lane-capcut-workspace button:hover,#lane-capcut-effects .lane-capcut-workspace button.active,#lane-capcut-effects .lane-capcut-workspace .lane-capcut-effect.active,#lane-capcut-effects .lane-capcut-import:hover,#lane-capcut-effects .lane-capcut-export:not(:disabled):hover{background:#17130b!important;border-color:#d0ad66!important;color:#f2d99c!important}
@@ -7542,7 +7543,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  function exportPhoto(){
   const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-  const ctx=canvas.getContext("2d");ctx.filter=filterValue();ctx.drawImage(image,0,0);
+  const ctx=canvas.getContext("2d");ctx.filter=filterValue();ctx.drawImage(image,0,0);ctx.filter="none";if(window.__laneCapcutDrawOverlays)window.__laneCapcutDrawOverlays(ctx,canvas.width,canvas.height);
   canvas.toBlob(blob=>{if(blob){downloadBlob(blob,"lane-ai-effect.png");status.textContent="Снимката с ефекта е експортирана."; }else status.textContent="Неуспешен експорт на снимката."; },"image/png");
  }
  async function exportVideo(){
@@ -7557,7 +7558,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(e){status.textContent="Неуспешно стартиране на видео експорта.";stream.getTracks().forEach(t=>t.stop());return;}
   const chunks=[];recording=true;exportButton.disabled=true;exportButton.textContent="Експортиране…";
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-  const draw=()=>{if(!recording)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=filterValue();ctx.drawImage(video,0,0,canvas.width,canvas.height);raf=requestAnimationFrame(draw);};
+  const draw=()=>{if(!recording)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=filterValue();ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.filter="none";if(window.__laneCapcutDrawOverlays)window.__laneCapcutDrawOverlays(ctx,canvas.width,canvas.height);raf=requestAnimationFrame(draw);};
   recorder.onstop=()=>{recording=false;cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());exportButton.disabled=false;exportButton.textContent="Експортирай ↗";if(chunks.length){downloadBlob(new Blob(chunks,{type:recorder.mimeType||"video/webm"}),"lane-ai-effects.webm");status.textContent="Видеото с приложените ефекти е експортирано."; }else status.textContent="Не беше създаден видео файл.";};
   video.pause();video.currentTime=0;
   await new Promise(resolve=>{if(video.readyState>=1)resolve();else video.addEventListener("loadedmetadata",resolve,{once:true});});
@@ -7600,6 +7601,13 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  root.querySelectorAll("[data-lane-tool]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.laneTool;if(t==="audio")audioInput.click();if(t==="text"||t==="captions")editText(t==="captions"?"Въведи надпис:":"Въведи текст:");if(t==="overlay")overlayInput.click();if(t==="edit"){const v=prompt("Редактиране:\n1 — Завърти надясно\n2 — Огледално\n3 — Нулирай","1");const el=$("laneCapcutImage").hidden?$("laneCapcutVideo"):$("laneCapcutImage");if(v==="1"){const n=(Number(el.dataset.rotation)||0)+90;el.dataset.rotation=n;el.style.transform="rotate("+n+"deg)";status("Медията е завъртяна.");}if(v==="2"){el.style.transform=el.style.transform.includes("scaleX(-1)")?"":"scaleX(-1)";status("Огледалният режим е променен.");}if(v==="3"){["laneCapcutImage","laneCapcutVideo"].forEach(id=>{const x=$(id);x.style.transform="";x.dataset.rotation="0";});status("Трансформацията е нулирана.");}}}));
  const vid=$("laneCapcutVideo"),play=$("laneCapcutPlay");
  if(vid&&play){vid.addEventListener("play",()=>{if(audio.src){audio.currentTime=Math.min(vid.currentTime||0,audio.duration||0);audio.play().catch(()=>{});}});vid.addEventListener("pause",()=>audio.pause());vid.addEventListener("seeking",()=>{if(audio.src&&Number.isFinite(audio.duration))audio.currentTime=Math.min(vid.currentTime,audio.duration);});}
+ window.__laneCapcutDrawOverlays=function(ctx,w,h){
+  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+  if(textValue){const size=Math.max(18,Math.min(58,w*.055));ctx.font="900 "+size+"px Arial,sans-serif";ctx.lineWidth=Math.max(3,size*.12);ctx.strokeStyle="#000";ctx.fillStyle="#fff";const lines=textValue.split("\\n").slice(0,4);const lineH=size*1.18;lines.forEach((line,i)=>{const y=h*.5+(i-(lines.length-1)/2)*lineH;ctx.strokeText(line,w/2,y);ctx.fillText(line,w/2,y);});}
+  if(stickerValue){ctx.font=Math.min(100,w*.14)+"px sans-serif";ctx.fillStyle="#fff";ctx.fillText(stickerValue,w/2,h*.32);}
+  if(overlayImage.complete&&overlayImage.naturalWidth){const maxW=w*.42,maxH=h*.42,scale=Math.min(maxW/overlayImage.naturalWidth,maxH/overlayImage.naturalHeight);const ow=overlayImage.naturalWidth*scale,oh=overlayImage.naturalHeight*scale;ctx.drawImage(overlayImage,(w-ow)/2,(h-oh)/2,ow,oh);}
+  ctx.restore();
+ };
  window.addEventListener("beforeunload",()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);if(overlayUrl)URL.revokeObjectURL(overlayUrl);});
 })();
 </script>
