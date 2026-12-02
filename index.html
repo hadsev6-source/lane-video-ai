@@ -6569,6 +6569,17 @@ function closeDanceStudioPreview(){
 @media(max-width:520px){#lanePhotoTimeline .lp-film{height:72px}#lanePhotoTimeline .lp-tool{min-height:62px;font-size:11px}}
 
 
+
+/* Ensure controls relocated into the studio remain visible after approval */
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-categories{display:flex!important;visibility:visible!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-effects{display:flex!important;visibility:visible!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-control{display:block!important;visibility:visible!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-actions{display:flex!important;visibility:visible!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-category{display:inline-flex!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-effect{display:flex!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-control-row{display:flex!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections [data-section="effects"]{display:block!important}
+
 /* Photo Effects: wide approved-photo editor */
 #lanePhotoEffectsModal.editor-stage .lane-photo-dialog{width:100%;max-width:none;min-height:100dvh;border:0;border-radius:0;background:#050505}
 #lanePhotoEffectsModal.editor-stage .lane-photo-main{padding:10px clamp(10px,2vw,28px) calc(28px + env(safe-area-inset-bottom));max-width:1500px;margin:0 auto}
