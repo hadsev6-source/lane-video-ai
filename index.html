@@ -6538,6 +6538,36 @@ function closeDanceStudioPreview(){
 #lanePhotoEffectsModal .lane-photo-pane.motion-active .lane-photo-motion-preview{display:block}
 #lanePhotoEffectsModal .lane-photo-pane.motion-active #lanePhotoResult{visibility:hidden}
 #lanePhotoEffectsModal .lane-photo-pane.motion-active .lane-photo-tag.result{z-index:4}
+
+/* CapCut-inspired timeline workspace — Photo Effects only */
+#lanePhotoEffectsModal.editor-stage .lane-photo-dialog{background:#050505;border:0;border-radius:0;max-width:100%;min-height:100dvh}
+#lanePhotoEffectsModal.editor-stage .lane-photo-head{display:none}
+#lanePhotoEffectsModal.editor-stage .lane-photo-main{padding:10px 12px 28px;background:#050505}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare{max-width:560px;margin:0 auto 10px;border:0;background:#050505;padding:0}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare .lane-photo-pane:last-child{height:min(48dvh,520px);min-height:190px;background:#000;border:1px solid #252525;border-radius:12px}
+#lanePhotoEffectsModal.editor-stage .lane-photo-pane canvas{max-height:100%;width:100%;height:100%;object-fit:contain}
+#lanePhotoEffectsModal.editor-stage #lanePhotoTextPreview{font-size:clamp(12px,3vw,26px)}
+#lanePhotoEffectsModal.editor-stage .lane-photo-editor{max-width:760px;margin:12px auto;border:0;border-radius:0;background:#050505;padding:8px 0}
+#lanePhotoEffectsModal.editor-stage .lane-photo-editor h3{display:none}
+#lanePhotoEffectsModal.editor-stage #lanePhotoApproved{display:none!important}
+#lanePhotoTimeline{max-width:760px;margin:0 auto 14px;color:#ddd;font-family:Arial,sans-serif}
+#lanePhotoTimeline .lp-timebar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 10px;color:#aaa;font-size:13px}
+#lanePhotoTimeline .lp-play{width:44px;height:40px;border:0;border-radius:50%;background:#fff;color:#111;font-size:20px}
+#lanePhotoTimeline .lp-ruler{display:flex;justify-content:space-around;color:#888;font-size:11px;padding:8px 0}
+#lanePhotoTimeline .lp-film{height:82px;display:flex;overflow:hidden;border-radius:3px;background:#171717;position:relative}
+#lanePhotoTimeline .lp-frame{flex:1;min-width:0;background-size:cover;background-position:center;border-right:1px solid #222}
+#lanePhotoTimeline .lp-audio{height:42px;margin-top:8px;border-radius:4px;background:#a7b9ff;position:relative;overflow:hidden;display:flex;align-items:center;padding:0 10px;color:#253c83;font-size:12px}
+#lanePhotoTimeline .lp-wave{height:24px;width:100%;opacity:.48;background:repeating-linear-gradient(90deg,transparent 0 5px,#4168c9 5px 7px,transparent 7px 10px);clip-path:polygon(0 48%,3% 35%,6% 60%,9% 25%,12% 72%,15% 40%,18% 55%,21% 30%,24% 65%,27% 38%,30% 58%,33% 24%,36% 72%,39% 42%,42% 60%,45% 28%,48% 68%,51% 38%,54% 56%,57% 22%,60% 75%,63% 40%,66% 58%,69% 30%,72% 66%,75% 40%,78% 57%,81% 26%,84% 72%,87% 38%,90% 58%,93% 30%,96% 65%,100% 45%)}
+#lanePhotoTimeline .lp-playhead{position:absolute;top:0;bottom:-1px;left:50%;width:2px;background:#fff;z-index:3;pointer-events:none}
+#lanePhotoTimeline .lp-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:18px}
+#lanePhotoTimeline .lp-tool{min-height:68px;border:0;border-radius:14px;background:#202020;color:#eee;font-size:12px;padding:8px 3px}
+#lanePhotoTimeline .lp-tool b{display:block;font-size:23px;font-weight:400;margin-bottom:5px}
+#lanePhotoTimeline .lp-tool.active{background:#343434;color:#fff}
+#lanePhotoTimeline .lp-seek{width:100%;accent-color:#fff;margin:7px 0}
+#lanePhotoEffectsModal.editor-stage #lanePhotoBackToEffects{display:block!important;max-width:760px;margin:0 auto 8px}
+#lanePhotoEffectsModal.editor-stage #lanePhotoExport{display:block;max-width:760px;width:100%;margin:16px auto 0}
+@media(max-width:520px){#lanePhotoTimeline .lp-film{height:72px}#lanePhotoTimeline .lp-tool{min-height:62px;font-size:11px}}
+
 </style>
 <input id="lanePhotoEffectsFile" type="file" accept="image/*" hidden>
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
@@ -6637,7 +6667,32 @@ function closeDanceStudioPreview(){
  let photo=null,photoUrl="",selected="neon",category="All",applied=false,audioUrl="",audioElement=null,audioContext=null,textX=50,textY=82,draggingText=false;
  const motionCanvas=document.createElement("canvas");motionCanvas.className="lane-photo-motion-preview";motionCanvas.setAttribute("aria-label","Animated photo preview");
  const resultPane=resultCanvas.parentElement;resultPane.appendChild(motionCanvas);const motionCtx=motionCanvas.getContext("2d");
- const textPreview=document.createElement("div");textPreview.id="lanePhotoTextPreview";textPreview.hidden=true;resultPane.appendChild(textPreview);
+ 
+const textPreview=document.createElement("div");textPreview.id="lanePhotoTextPreview";textPreview.hidden=true;resultPane.appendChild(textPreview);
+ const timeline=document.createElement("div");timeline.id="lanePhotoTimeline";
+ timeline.innerHTML='<div class="lp-timebar"><span id="lpCurrent">00:00</span><button class="lp-play" id="lpPlay" type="button" aria-label="Възпроизвеждане">▶</button><span id="lpTotal">00:10</span></div><input class="lp-seek" id="lpSeek" type="range" min="0" max="10" value="0" aria-label="Позиция във видеото"><div class="lp-ruler"><span>00:00</span><span>00:02</span><span>00:04</span><span>00:06</span><span>00:08</span></div><div class="lp-film" id="lpFilm"><div class="lp-playhead"></div></div><div class="lp-audio"><span id="lpAudioLabel">Аудио писта</span><div class="lp-wave"></div></div><div class="lp-toolbar"><button class="lp-tool" type="button" data-tool="cut"><b>✂</b>Изрязване</button><button class="lp-tool" type="button" data-tool="music"><b>♫</b>Музика</button><button class="lp-tool" type="button" data-tool="text"><b>Aa</b>Текст</button><button class="lp-tool" type="button" data-tool="effects"><b>✦</b>Ефекти</button><button class="lp-tool" type="button" data-tool="magic"><b>✧</b>Магия</button></div>';
+ const videoPanel=document.getElementById("lanePhotoVideoPanel");videoPanel.insertBefore(timeline,videoPanel.firstChild);
+ const lpSeek=timeline.querySelector("#lpSeek"),lpPlay=timeline.querySelector("#lpPlay"),lpCurrent=timeline.querySelector("#lpCurrent"),lpTotal=timeline.querySelector("#lpTotal");
+ let lpTimer=null,lpPosition=0;
+ const lpFormat=n=>"00:"+String(Math.floor(n)).padStart(2,"0");
+ function lpSetDuration(){const n=Number(durationInput.value)||10;lpSeek.max=n;lpTotal.textContent=lpFormat(n);lpCurrent.textContent=lpFormat(lpPosition);timeline.querySelector("#lpAudioLabel").textContent=audioInput.files&&audioInput.files[0]?audioInput.files[0].name:"Аудио писта";}
+ function lpStop(){if(lpTimer){clearInterval(lpTimer);lpTimer=null;}lpPlay.textContent="▶";}
+ lpPlay.addEventListener("click",()=>{if(lpTimer){lpStop();return;}lpPlay.textContent="Ⅱ";lpTimer=setInterval(()=>{lpPosition=Math.min(Number(lpSeek.max),lpPosition+.25);lpSeek.value=lpPosition;lpCurrent.textContent=lpFormat(lpPosition);if(lpPosition>=Number(lpSeek.max))lpStop();},250);});
+ lpSeek.addEventListener("input",()=>{lpPosition=Number(lpSeek.value);lpCurrent.textContent=lpFormat(lpPosition);});
+ durationInput.addEventListener("input",()=>{lpPosition=0;lpStop();lpSetDuration();});
+ document.getElementById("lanePhotoAudio").addEventListener("change",lpSetDuration);
+ timeline.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>{
+  timeline.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x===b));
+  const tool=b.dataset.tool;
+  if(tool==="music"){document.getElementById("lanePhotoAddAudio").click();document.getElementById("lanePhotoAudioPlayer").scrollIntoView({behavior:"smooth",block:"center"});}
+  else if(tool==="text"){textInput.focus();textInput.scrollIntoView({behavior:"smooth",block:"center"});}
+  else if(tool==="effects"){document.getElementById("lanePhotoBackToEffects").click();}
+  else if(tool==="cut"){durationInput.scrollIntoView({behavior:"smooth",block:"center"});}
+  else{document.getElementById("lanePhotoIntensity").scrollIntoView({behavior:"smooth",block:"center"});}
+ }));
+ function lpBuildFilm(){const film=timeline.querySelector("#lpFilm");film.querySelectorAll(".lp-frame").forEach(x=>x.remove());for(let i=0;i<8;i++){const f=document.createElement("div");f.className="lp-frame";f.style.backgroundImage="url('"+resultCanvas.toDataURL("image/jpeg",.65)+"')";film.insertBefore(f,film.firstChild);}}
+ lpSetDuration();
+
  function updateTextPreview(){
   const value=(textInput.value||"").trim(),font=document.getElementById("lanePhotoFont").value;
   const size=Number(document.getElementById("lanePhotoFontSize").value)||5;
@@ -7005,6 +7060,7 @@ function closeDanceStudioPreview(){
  function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
  window.openLanePhotoPicker=function(){open();fileInput.click();};
  function close(){
+  lpStop();lpPosition=0;
   modal.classList.remove("open","editor-stage");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
   confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");confirmImage.removeAttribute("src");textPreview.hidden=true;textPreview.textContent="";
   photo=null;originalCtx.clearRect(0,0,originalCanvas.width,originalCanvas.height);resultCtx.clearRect(0,0,resultCanvas.width,resultCanvas.height);
@@ -7055,7 +7111,7 @@ function closeDanceStudioPreview(){
  document.getElementById("lanePhotoIntensity").addEventListener("input",()=>{intensityValue.textContent=intensity.value+"%";render();});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>document.getElementById("lanePhotoAudio").click());
  document.getElementById("lanePhotoAudio").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audioElement=new Audio(audioUrl);audioElement.preload="auto";const player=document.getElementById("lanePhotoAudioPlayer");player.src=audioUrl;player.style.display="block";player.load();document.getElementById("lanePhotoAudioName").textContent=f.name;});
- document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Първо избери снимка.";return;}applied=true;render();modal.classList.add("editor-stage");document.getElementById("lanePhotoApply").textContent="✓ Одобрено";document.getElementById("lanePhotoApproved").hidden=false;document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="✓ Ефектът е одобрен. Остана само одобрената снимка.";updateTextPreview();});
+ document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Първо избери снимка.";return;}applied=true;render();lpPosition=0;lpStop();lpSetDuration();lpBuildFilm();modal.classList.add("editor-stage");document.getElementById("lanePhotoApply").textContent="✓ Одобрено";document.getElementById("lanePhotoApproved").hidden=false;document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="✓ Ефектът е одобрен. Остана само одобрената снимка.";updateTextPreview();});
  document.getElementById("lanePhotoBackToEffects").addEventListener("click",()=>{modal.classList.remove("editor-stage");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});});
  durationInput.addEventListener("input",()=>{const n=Number(durationInput.value)||10;document.getElementById("lanePhotoDurationValue").textContent=n<60?n+" секунди":n===60?"1 минута":Math.floor(n/60)+" мин. "+(n%60?String(n%60)+" сек.":"");});
  document.getElementById("lanePhotoFontSize").addEventListener("input",e=>{document.getElementById("lanePhotoFontSizeValue").textContent=e.target.value+"%";updateTextPreview();});
