@@ -2306,36 +2306,12 @@ body{background:#050505!important}
 }
 @media(prefers-reduced-motion:reduce){.lane-home-hero-video{animation:none!important}}
 </style>
-<style id="lane-four-action-cards">
-.lane-effects-two{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:min(760px,88%)!important;margin:18px auto 0!important;justify-content:center!important}
-.lane-effects-two .lane-upload-combo{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;min-height:188px!important;padding:14px 10px!important;overflow:hidden!important;border:1px solid #ffad43!important;border-radius:17px!important;background:linear-gradient(145deg,#211509,#090909 72%)!important;cursor:pointer!important}
-.lane-effects-two .lane-effect-art{position:absolute!important;inset:0 0 34%!important;opacity:.94!important}
-.lane-effects-two .lane-effect-video{background-image:linear-gradient(0deg,#090909 0%,transparent 80%),url("https://images.unsplash.com/photo-1508700115892-45a6f3a6e3d8?auto=format&fit=crop&w=700&q=85"),linear-gradient(135deg,#141b2a,#111)!important;animation:laneCardVideoPulse 6s ease-in-out infinite alternate!important}
-.lane-effects-two .lane-upload-combo:after{content:"";position:absolute;inset:-40% -60%;pointer-events:none;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.03) 47%,rgba(255,208,139,.34) 50%,rgba(255,255,255,.05) 53%,transparent 58%);animation:laneEffectLightPass 5.5s ease-in-out infinite}
-.lane-effects-two .lane-upload-combo strong,.lane-effects-two .lane-upload-action,.lane-effects-two small,.lane-effects-two .lane-upload-symbol{position:relative;z-index:2}
-.lane-effects-two .lane-upload-combo strong{font-size:clamp(14px,1.5vw,19px)!important;color:#fff!important}
-.lane-upload-action{display:block;padding:9px 13px;border:1px solid #ff9a24;border-radius:10px;background:linear-gradient(100deg,#ff9417,#ffb21f);color:#160d05;font-size:14px;font-weight:850;box-shadow:0 0 18px #ff941f40}
-.lane-effects-two small{font-size:10px;color:#d4c2aa}
-.lane-effects-two .lane-upload-video{justify-content:flex-end!important}
-.lane-effects-two .lane-upload-video .lane-upload-symbol,.lane-effects-two .lane-upload-photo .lane-upload-symbol{width:55px;height:55px;display:grid;place-items:center;border:1px solid #ff9c2c;border-radius:15px;color:#ffad43;font-size:40px;line-height:1;text-shadow:0 0 18px #ff941f;box-shadow:0 0 24px #ff941f30}
-.lane-effects-two .lane-upload-photo .lane-upload-action{width:100%;text-align:center;box-sizing:border-box}
+<style id="lane-my-files-trigger-styles">
 .lane-my-files-wrap{display:flex;justify-content:center;align-items:center;width:100%;margin:12px auto 0;position:relative;z-index:5}
 .lane-my-files-trigger{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:170px;padding:11px 22px;border:1px solid #ff9c2c;border-radius:12px;background:linear-gradient(145deg,#19130c,#090909);color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 16px #ff941f30;cursor:pointer}
 .lane-my-files-trigger b{color:#ffad43;font-size:18px;line-height:1}
 .lane-my-files-trigger:active{transform:scale(.98)}
-
-@media(max-width:700px){
- .lane-effects-two{width:100%!important;max-width:480px!important;gap:10px!important;margin:13px auto 0!important}
- .lane-effects-two .lane-upload-combo{min-height:140px!important;padding:9px 7px!important;gap:6px!important;border-radius:14px!important}
- .lane-effects-two .lane-effect-art{inset:0 0 38%!important}
- .lane-effects-two .lane-upload-combo strong{font-size:12px!important;line-height:1.05!important}
- .lane-effects-two .lane-upload-action{font-size:11px!important;padding:7px 6px!important}
- .lane-effects-two small{font-size:9px!important}
- .lane-effects-two .lane-upload-video .lane-upload-symbol,.lane-effects-two .lane-upload-photo .lane-upload-symbol{width:38px;height:38px;border-radius:11px;font-size:29px}
- .lane-my-files-wrap{margin:10px auto 0}
- .lane-my-files-trigger{min-width:155px;padding:9px 18px;font-size:14px}
-}
-@media(prefers-reduced-motion:reduce){.lane-effects-two .lane-upload-combo:after,.lane-effects-two .lane-effect-video{animation:none!important}}
+@media(max-width:700px){.lane-my-files-wrap{margin:10px auto 0}.lane-my-files-trigger{min-width:155px;padding:9px 18px;font-size:14px}}
 </style>
 
 <style id="lane-hero-copy-clarity">
@@ -2424,22 +2400,6 @@ body{background:#050505!important}
   <div class="lane-my-files-wrap">
     <button type="button" class="lane-my-files-trigger" onclick="openMyFilesModal(event)" aria-label="Open My Files">📁 <span>My Files</span> <b aria-hidden="true">⌄</b></button>
   </div>
-  <div class="lane-effects-grid lane-effects-two" id="lane-effects" aria-label="Upload photo or video">
-    <button type="button" class="lane-effect-tile lane-upload-combo lane-upload-photo" onclick="window.openLanePhotoPicker && window.openLanePhotoPicker()">
-      <span class="lane-effect-art lane-effect-video"></span>
-      <span class="lane-upload-symbol" aria-hidden="true">＋</span>
-      <strong>Photo Effects</strong>
-      <span class="lane-upload-action">＋　Upload Your Photo</span>
-      <small>JPG · PNG · WEBP · HEIC</small>
-    </button>
-    <button type="button" class="lane-effect-tile lane-upload-combo lane-upload-video" onclick="document.getElementById('laneHeroVideoUpload').click()">
-      <span class="lane-upload-symbol">＋</span>
-      <strong>Video Effects</strong>
-      <span class="lane-upload-action">Upload Your Video</span>
-      <small id="laneUploadVideoStatus">MP4 · MOV · WEBM</small>
-    </button>
-  </div>
-  <input id="laneHeroVideoUpload" type="file" accept="video/mp4,video/quicktime,video/webm" hidden onchange="document.getElementById('laneUploadVideoStatus').textContent=this.files?.[0]?.name||'MP4 · MOV · WEBM'">
 </section>
 <section class="lane-create-section" id="lane-create" aria-label="Create with LANE AI">
   <h2>CREATE WITH <span>LANE AI</span></h2>
