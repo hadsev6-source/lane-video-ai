@@ -6782,6 +6782,36 @@ function closeDanceStudioPreview(){
 #lanePhotoFinalTimeline #lanePhotoDurationValue{color:#ffbd55;font-size:18px}
 #lanePhotoStudioActions{display:flex;flex-direction:column;gap:10px}
 #lanePhotoStudioActions #lanePhotoExport{width:100%;max-width:none;margin:0;min-height:56px}
+
+/* CapCut-style mobile editing workspace: persistent preview, stacked tracks, bottom tool dock. */
+#lanePhotoEffectsModal.editor-stage .lane-photo-main{display:flex!important;flex-direction:column!important;padding:8px 10px calc(104px + env(safe-area-inset-bottom))!important;gap:0!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-title,#lanePhotoEffectsModal.editor-stage .lane-photo-subtitle{display:none!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare{order:1;position:sticky!important;top:0!important;z-index:40;width:100%!important;max-width:100%!important;margin:0 auto 8px!important;padding:0!important;background:#050505!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare .lane-photo-pane:last-child{height:min(48dvh,520px)!important;min-height:210px!important;border-radius:4px!important;border:0!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoTimeline{order:2;display:block!important;width:100%!important;max-width:none!important;margin:0 auto 10px!important;padding:8px 0!important;background:#101010;border-top:1px solid #252525;border-bottom:1px solid #252525}
+#lanePhotoTimeline .lp-timebar{padding:0 6px 6px}
+#lanePhotoTimeline .lp-ruler{padding:5px 0;font-size:10px}
+#lanePhotoTimeline .lp-film{height:68px;border-radius:3px}
+#lanePhotoTimeline .lp-audio{height:38px;margin-top:6px;background:#272727;color:#bbb;border:1px solid #383838}
+#lanePhotoTimeline .lp-wave{background:repeating-linear-gradient(90deg,transparent 0 4px,#c69a43 4px 6px,transparent 6px 9px);opacity:.7}
+#lanePhotoTimeline .lp-text-track{height:34px;margin-top:6px;padding:8px 10px;border-radius:4px;background:#272727;color:#d9bd7d;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#lanePhotoTimeline .lp-toolbar{position:fixed!important;left:0;right:0;bottom:calc(0px + env(safe-area-inset-bottom));z-index:100001;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px!important;margin:0!important;padding:8px 4px 10px!important;background:#171717!important;border-top:1px solid #333!important}
+#lanePhotoTimeline .lp-tool{min-height:62px!important;border-radius:8px!important;background:transparent!important;font-size:11px!important;padding:4px 1px!important}
+#lanePhotoTimeline .lp-tool b{font-size:22px!important;margin-bottom:3px!important}
+#lanePhotoTimeline .lp-tool.active{color:#f6c34e!important;background:#292319!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudio{order:3;width:100%;margin:0 auto}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioControls{display:none!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections{border:0!important;border-radius:0!important;padding:8px 0!important;background:transparent!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lps-section{background:#151515;border:1px solid #343434;border-radius:12px;padding:12px;margin:6px 0}
+#lanePhotoEffectsModal.editor-stage #lanePhotoFinalTimeline{display:none!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioActions{display:flex!important;position:static!important;margin:12px 0}
+#lanePhotoEffectsModal.editor-stage #lanePhotoStudioActions #lanePhotoExport{min-height:54px}
+#lanePhotoEffectsModal.editor-stage #lanePhotoVideoPanel{display:block!important;order:4;width:100%;margin:0!important;padding:0!important}
+#lanePhotoEffectsModal.editor-stage #lanePhotoBackToEffects{display:none!important}
+@media(min-width:700px){
+ #lanePhotoEffectsModal.editor-stage .lane-photo-main{max-width:1100px!important;margin:0 auto!important}
+ #lanePhotoTimeline .lp-toolbar{position:sticky!important;bottom:0!important}
+}
 </style>
 <input id="lanePhotoEffectsFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0" tabindex="-1" aria-label="Избери снимка">
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
@@ -6899,10 +6929,10 @@ function closeDanceStudioPreview(){
  
 const textPreview=document.createElement("div");textPreview.id="lanePhotoTextPreview";textPreview.hidden=true;resultPane.appendChild(textPreview);
  const timeline=document.createElement("div");timeline.id="lanePhotoTimeline";
- timeline.innerHTML='<div class="lp-timebar"><span id="lpCurrent">00:00</span><button class="lp-play" id="lpPlay" type="button" aria-label="Възпроизвеждане">▶</button><span id="lpTotal">00:10</span></div><input class="lp-seek" id="lpSeek" type="range" min="0" max="10" value="0" aria-label="Позиция във видеото"><div class="lp-ruler"><span>00:00</span><span>00:02</span><span>00:04</span><span>00:06</span><span>00:08</span></div><div class="lp-film" id="lpFilm"><div class="lp-playhead"></div></div><div class="lp-audio"><span id="lpAudioLabel">Аудио писта</span><div class="lp-wave"></div></div><div class="lp-toolbar"><button class="lp-tool" type="button" data-tool="cut"><b>✂</b>Изрязване</button><button class="lp-tool" type="button" data-tool="music"><b>♫</b>Музика</button><button class="lp-tool" type="button" data-tool="text"><b>Aa</b>Текст</button><button class="lp-tool" type="button" data-tool="effects"><b>✦</b>Ефекти</button><button class="lp-tool" type="button" data-tool="magic"><b>✧</b>Магия</button></div>';
+ timeline.innerHTML='<div class="lp-timebar"><span id="lpCurrent">00:00</span><button class="lp-play" id="lpPlay" type="button" aria-label="Възпроизвеждане">▶</button><span id="lpTotal">00:10</span></div><input class="lp-seek" id="lpSeek" type="range" min="0" max="10" value="0" aria-label="Позиция във видеото"><div class="lp-ruler"><span>00:00</span><span>00:02</span><span>00:04</span><span>00:06</span><span>00:08</span></div><div class="lp-film" id="lpFilm"><div class="lp-playhead"></div></div><div class="lp-audio"><span id="lpAudioLabel">♫ Аудио писта</span><div class="lp-wave"></div></div><div class="lp-text-track" id="lpTextTrack">T&nbsp;&nbsp; Текстова писта</div><div class="lp-toolbar"><button class="lp-tool" type="button" data-tool="cut"><b>✂</b>Изрязване</button><button class="lp-tool" type="button" data-tool="music"><b>♫</b>Музика</button><button class="lp-tool" type="button" data-tool="text"><b>T</b>Текст</button><button class="lp-tool" type="button" data-tool="effects"><b>✧</b>Ефекти</button><button class="lp-tool" type="button" data-tool="magic"><b>▧</b>Снимка</button></div>';
  
 const backButton=document.createElement("button");backButton.type="button";backButton.id="lanePhotoBackHome";backButton.innerHTML="←";backButton.setAttribute("aria-label","Назад към началния екран");backButton.addEventListener("click",()=>{window.location.assign("/");});modal.querySelector(".lane-photo-head").insertBefore(backButton,modal.querySelector(".lane-photo-head").firstChild);
- const videoPanel=document.getElementById("lanePhotoVideoPanel");videoPanel.insertBefore(timeline,videoPanel.firstChild);
+ const videoPanel=document.getElementById("lanePhotoVideoPanel");document.querySelector("#lanePhotoEffectsModal .lane-photo-compare").after(timeline);
  /* Build the approved-photo workspace and reuse the existing effect/audio/text controls. */
  const studio=document.createElement("div");studio.id="lanePhotoStudio";
  studio.innerHTML='<div id="lanePhotoStudioControls" role="tablist" aria-label="Инструменти за редактиране"><button class="lps-tab" type="button" data-tab="effects" aria-selected="true">✦ Ефект</button><button class="lps-tab" type="button" data-tab="music" aria-selected="false">♫ Музика</button><button class="lps-tab" type="button" data-tab="text" aria-selected="false">Aa Текст</button></div><div id="lanePhotoStudioSections"><section class="lps-section" data-section="effects"><p class="lps-section-title">Избери ефект за снимката</p></section><section class="lps-section" data-section="music" hidden><p class="lps-section-title">Добави музика към видеото</p></section><section class="lps-section" data-section="text" hidden><p class="lps-section-title">Добави и позиционирай текст</p><p class="lps-text-hint">Напиши текста и го премести директно върху голямата снимка, за да зададеш точното място.</p></section></div><div id="lanePhotoStudioActions"><button id="lanePhotoStudioPreview" type="button">▶ Преглед със звук</button></div>';
@@ -6982,6 +7012,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  });
 
  const lpSeek=timeline.querySelector("#lpSeek"),lpPlay=timeline.querySelector("#lpPlay"),lpCurrent=timeline.querySelector("#lpCurrent"),lpTotal=timeline.querySelector("#lpTotal");
+  const lpTextTrack=timeline.querySelector("#lpTextTrack");
  let lpTimer=null,lpPosition=0;
  const lpFormat=n=>"00:"+String(Math.floor(n)).padStart(2,"0");
  function lpSetDuration(){const n=Number(durationInput.value)||10;lpSeek.max=n;lpTotal.textContent=lpFormat(n);lpCurrent.textContent=lpFormat(lpPosition);timeline.querySelector("#lpAudioLabel").textContent=audioInput.files&&audioInput.files[0]?audioInput.files[0].name:"Аудио писта";}
@@ -6995,6 +7026,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  lpSetDuration();
 
  function updateTextPreview(){
+   if(lpTextTrack)lpTextTrack.textContent=(textInput.value||"").trim()?"T   "+(textInput.value||"").trim():"T   Текстова писта";
   const value=(textInput.value||"").trim(),font=document.getElementById("lanePhotoFont").value;
   const size=Number(document.getElementById("lanePhotoFontSize").value)||5;
   const color=document.getElementById("lanePhotoTextColor").value,position=document.getElementById("lanePhotoTextPosition").value;
