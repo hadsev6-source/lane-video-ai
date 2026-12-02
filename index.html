@@ -6570,6 +6570,13 @@ function closeDanceStudioPreview(){
 
 
 
+
+/* Photo Effects upload and back navigation fixes */
+#lanePhotoBackHome{display:none;align-items:center;gap:9px;min-height:44px;margin:0 0 12px;padding:8px 15px;border:1px solid #d5ad4e;border-radius:12px;background:#15110a;color:#ffe09a;font-weight:800;font-size:15px}
+#lanePhotoEffectsModal.open #lanePhotoBackHome{display:inline-flex}
+#lanePhotoEffectsModal.editor-stage #lanePhotoBackHome{display:inline-flex}
+#lanePhotoEffectsFile{z-index:2147483000}
+
 /* Ensure controls relocated into the studio remain visible after approval */
 #lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-categories{display:flex!important;visibility:visible!important}
 #lanePhotoEffectsModal.editor-stage #lanePhotoStudioSections .lane-photo-effects{display:flex!important;visibility:visible!important}
@@ -6634,7 +6641,7 @@ function closeDanceStudioPreview(){
 }
 
 </style>
-<input id="lanePhotoEffectsFile" type="file" accept="image/*" hidden>
+<input id="lanePhotoEffectsFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0" tabindex="-1" aria-label="Избери снимка">
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
  <div class="lane-photo-dialog">
   <header class="lane-photo-head">
@@ -6723,9 +6730,11 @@ function closeDanceStudioPreview(){
     This keeps upload working even if a later optional editor widget fails to initialize. */
  window.openLanePhotoPicker=function(){
   modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
-  fileInput.click();
+  status.textContent="Избери снимка от галерията.";
+  fileInput.value="";
+  try{fileInput.click();}catch(error){status.textContent="Неуспешно отваряне на галерията. Опитай отново.";console.error("Photo picker:",error);}
  };
- fileInput.addEventListener("change",()=>loadPhoto(fileInput.files&&fileInput.files[0]));
+ fileInput.addEventListener("change",()=>{const chosen=fileInput.files&&fileInput.files[0];if(chosen)loadPhoto(chosen);else status.textContent="Не е избрана снимка.";});
 
  const originalCanvas=document.getElementById("lanePhotoOriginal");
  const resultCanvas=document.getElementById("lanePhotoResult");
@@ -6745,7 +6754,8 @@ const textPreview=document.createElement("div");textPreview.id="lanePhotoTextPre
  const timeline=document.createElement("div");timeline.id="lanePhotoTimeline";
  timeline.innerHTML='<div class="lp-timebar"><span id="lpCurrent">00:00</span><button class="lp-play" id="lpPlay" type="button" aria-label="Възпроизвеждане">▶</button><span id="lpTotal">00:10</span></div><input class="lp-seek" id="lpSeek" type="range" min="0" max="10" value="0" aria-label="Позиция във видеото"><div class="lp-ruler"><span>00:00</span><span>00:02</span><span>00:04</span><span>00:06</span><span>00:08</span></div><div class="lp-film" id="lpFilm"><div class="lp-playhead"></div></div><div class="lp-audio"><span id="lpAudioLabel">Аудио писта</span><div class="lp-wave"></div></div><div class="lp-toolbar"><button class="lp-tool" type="button" data-tool="cut"><b>✂</b>Изрязване</button><button class="lp-tool" type="button" data-tool="music"><b>♫</b>Музика</button><button class="lp-tool" type="button" data-tool="text"><b>Aa</b>Текст</button><button class="lp-tool" type="button" data-tool="effects"><b>✦</b>Ефекти</button><button class="lp-tool" type="button" data-tool="magic"><b>✧</b>Магия</button></div>';
  
-const videoPanel=document.getElementById("lanePhotoVideoPanel");videoPanel.insertBefore(timeline,videoPanel.firstChild);
+const backButton=document.createElement("button");backButton.type="button";backButton.id="lanePhotoBackHome";backButton.innerHTML="← <span>Назад към началната страница</span>";backButton.addEventListener("click",()=>close());modal.querySelector(".lane-photo-main").insertBefore(backButton,modal.querySelector(".lane-photo-main").firstChild);
+ const videoPanel=document.getElementById("lanePhotoVideoPanel");videoPanel.insertBefore(timeline,videoPanel.firstChild);
  /* Build the approved-photo workspace and reuse the existing effect/audio/text controls. */
  const studio=document.createElement("div");studio.id="lanePhotoStudio";
  studio.innerHTML='<div id="lanePhotoStudioControls" role="tablist" aria-label="Инструменти за редактиране"><button class="lps-tab" type="button" data-tab="effects" aria-selected="true">✦ Ефект</button><button class="lps-tab" type="button" data-tab="music" aria-selected="false">♫ Музика</button><button class="lps-tab" type="button" data-tab="text" aria-selected="false">Aa Текст</button><button class="lps-tab" type="button" data-tab="photo" aria-selected="false">▧ Снимка</button></div><div id="lanePhotoStudioSections"><section class="lps-section" data-section="effects"><p class="lps-section-title">Избери ефект за снимката</p></section><section class="lps-section" data-section="music" hidden><p class="lps-section-title">Добави музика към видеото</p></section><section class="lps-section" data-section="text" hidden><p class="lps-section-title">Добави и позиционирай текст</p><p class="lps-text-hint">Напиши текста и го премести директно върху голямата снимка, за да зададеш точното място.</p></section></div><div id="lanePhotoStudioActions"><button id="lanePhotoStudioPreview" type="button">▶ Преглед със звук</button></div>';
@@ -7177,6 +7187,8 @@ const videoPanel=document.getElementById("lanePhotoVideoPanel");videoPanel.inser
  function loadPhoto(file){
   if(!file)return;
   open();
+  status.textContent="Зареждам избраната снимка…";
+  originalEmpty.hidden=false;resultEmpty.hidden=false;
   const ext=(file.name.split(".").pop()||"").toLowerCase();
   const allowedTypes=["image/jpeg","image/png","image/webp","image/heic","image/heif","image/avif","image/gif","image/bmp"];
   const allowedExtensions=["jpg","jpeg","png","webp","heic","heif","avif","gif","bmp"];
@@ -7202,7 +7214,7 @@ const videoPanel=document.getElementById("lanePhotoVideoPanel");videoPanel.inser
    }
   };
   photo.onerror=function(){
-   status.textContent="The file was selected, but this browser cannot decode its image format. Please try JPG or PNG.";
+   status.textContent="Снимката е избрана, но браузърът не може да прочете този формат. Избери JPG или PNG.";
    photo=null;
    if(photoUrl){URL.revokeObjectURL(photoUrl);photoUrl="";}
    fileInput.value="";
