@@ -6565,7 +6565,7 @@ function closeDanceStudioPreview(){
     <section class="lane-flow-step" id="lanePhotoTimelineStep" hidden>
      <div class="lane-flow-stephead"><span>03</span><div><strong>Снимка и времева линия</strong><small>Одобрената снимка и избраният звук се запазват</small></div></div>
      <div class="lane-flow-approved"><canvas id="lanePhotoApprovedImage" width="360" height="220"></canvas><span>Одобрена снимка с избрания ефект</span></div>
-     <div class="lane-flow-range"><label for="lanePhotoDuration">Продължителност на видеото <output id="lanePhotoDurationValue">10 сек.</output></label><input id="lanePhotoDuration" type="range" min="5" max="300" step="1" value="10"></div>
+     <div class="lane-flow-range"><label for="lanePhotoDuration">Продължителност на видеото (мин:сек) <output id="lanePhotoDurationValue">00:10</output></label><input id="lanePhotoDuration" type="range" min="5" max="600" step="1" value="10"></div>
      <div class="lane-flow-range"><label for="lanePhotoText">Текст върху видеото</label><input id="lanePhotoText" type="text" maxlength="120" placeholder="Напиши текст…"></div>
      <div class="lane-flow-range"><label for="lanePhotoTextPosition">Позиция на текста</label><select id="lanePhotoTextPosition"><option value="bottom">Долу</option><option value="center">В центъра</option><option value="top">Горе</option></select></div>
      <button type="button" class="lane-photo-btn primary" id="lanePhotoDone">Готово · Създай преглед</button>
@@ -6906,7 +6906,7 @@ function closeDanceStudioPreview(){
  function exportPhotoVideo(){
   if(!photo){status.textContent="Първо избери снимка.";return;}
   if(!window.MediaRecorder||!motionCanvas.captureStream){status.textContent="Видео експортирането не се поддържа в този браузър.";return;}
-  const seconds=Math.max(5,Math.min(300,Number(durationInput.value)||10));
+  const seconds=Math.max(5,Math.min(600,Number(durationInput.value)||10));
   const selection=window.lanePhotoAudioSelection||{start:0,end:0};
   const audioFile=audioInput.files&&audioInput.files[0],overlayText=(textInput.value||"").trim();
   const position=(document.getElementById("lanePhotoTextPosition")||{}).value||"bottom";
@@ -7143,11 +7143,9 @@ function closeDanceStudioPreview(){
   $("lanePhotoStatus").textContent="Аудиото е одобрено. Продължи с времевата линия и текста.";
   timeline.scrollIntoView({behavior:"smooth",block:"nearest"});
  });
- duration.addEventListener("input",()=>{durationValue.textContent=duration.value+" сек.";});
+ duration.addEventListener("input",()=>{durationValue.textContent=fmt(duration.value);});
  $("lanePhotoDone").addEventListener("click",()=>{
   if(!approved){$("lanePhotoStatus").textContent="Първо одобри аудио откъса.";return;}
-  $("lanePhotoDone").disabled=true;
-  if(typeof exportPhotoVideo==="function"){} 
   $("lanePhotoExport").click();
  });
  $("lanePhotoSaveVideo").addEventListener("click",()=>{
