@@ -6447,6 +6447,31 @@ function closeDanceStudioPreview(){
  border-color:#f5d477!important;
 }
 
+/* Mobile vertical scrolling for the Photo Effects panel */
+#lanePhotoEffectsModal{
+ position:fixed!important;
+ inset:0!important;
+ height:100vh!important;
+ height:100dvh!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ -webkit-overflow-scrolling:touch!important;
+ overscroll-behavior-y:contain;
+ touch-action:pan-y pinch-zoom;
+}
+#lanePhotoEffectsModal.open{display:block!important}
+#lanePhotoEffectsModal .lane-photo-dialog{
+ min-height:100%;
+ height:auto;
+ overflow:visible!important;
+}
+#lanePhotoEffectsModal .lane-photo-main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#lanePhotoEffectsModal .lane-photo-categories{overflow:visible!important}
+@media(max-width:680px){
+ #lanePhotoEffectsModal{padding:0!important}
+ #lanePhotoEffectsModal .lane-photo-dialog{min-height:100dvh;height:auto}
+ #lanePhotoEffectsModal .lane-photo-main{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+}
 /* Swipeable effect strip: horizontal on touch and desktop */
 #lanePhotoEffectsModal .lane-photo-effects{
  display:flex!important;
