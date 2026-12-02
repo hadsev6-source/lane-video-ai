@@ -2456,12 +2456,12 @@ body{background:#050505!important}
         <button type="button" data-lane-subtool="format"><span>□</span>Формат</button>
       </div>
       <div class="lane-capcut-footer-tools">
-        <button type="button" class="active" data-lane-tool="edit"><span>✂</span>Редактиране</button>
-        <button type="button" data-lane-tool="audio"><span>♫</span>Аудио</button>
-        <button type="button" data-lane-tool="text"><span>T</span>Текст</button>
-        <button type="button" class="active" data-lane-tool="effects"><span>✧</span>Ефекти</button>
-        <button type="button" data-lane-tool="overlay"><span>▧</span>Наслагване</button>
-        <button type="button" data-lane-tool="captions"><span>▤</span>Надписи</button>
+        <button type="button" class="active" data-lane-tool="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 4 4 14-14-4-4L3 17Z"/><path d="m14 6 4 4M3 21l5-1-4-4-1 5Z"/></svg>Редактиране</button>
+        <button type="button" data-lane-tool="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Аудио</button>
+        <button type="button" data-lane-tool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M12 5v15"/></svg>Текст</button>
+        <button type="button" class="active" data-lane-tool="effects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Z"/><path d="m19 16 3 3"/></svg>Ефекти</button>
+        <button type="button" data-lane-tool="overlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M7 7h10v10H7zM3 9h4M17 15h4"/></svg>Наслагване</button>
+        <button type="button" data-lane-tool="captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10M7 14h6"/></svg>Надписи</button>
       </div>
       <p class="lane-capcut-status" id="laneCapcutStatus" role="status">Избери снимка или видео, за да приложиш ефект.</p>
     </div>
@@ -7274,6 +7274,53 @@ function closeDanceStudioPreview(){
  .lane-capcut-footer-tools button{flex-basis:61px}
 }
 </style>
+<style id="lane-capcut-reference-layout-fix">
+/* Correct hidden media states and reveal the CapCut-style editor only after import */
+#lane-capcut-effects [hidden]{display:none!important}
+#laneCapcutImage[hidden],#laneCapcutVideo[hidden],#laneCapcutEmpty[hidden]{display:none!important}
+.lane-capcut-heading{margin-bottom:9px!important}
+.lane-capcut-heading p{max-width:560px}
+.lane-capcut-import{width:auto!important;min-height:32px!important;padding:7px 10px!important;font-size:10px!important;background:#090909!important;color:#e3c77f!important;border:1px solid #80683e!important;box-shadow:none!important}
+.lane-capcut-import:hover{background:#211a0d!important}
+.lane-capcut-workspace{border-color:#55462c!important;border-radius:12px!important;background:#080808!important}
+.lane-capcut-preview-wrap{max-width:100%!important;padding:9px 10px 7px!important}
+.lane-capcut-preview{height:clamp(250px,58vw,470px)!important;border-radius:5px!important;background:#030303!important}
+.lane-capcut-preview img,.lane-capcut-preview video{width:100%!important;height:100%!important;object-fit:contain!important}
+.lane-capcut-workspace:not(.has-media) .lane-capcut-editor,
+.lane-capcut-workspace:not(.has-media) .lane-capcut-preview-controls,
+.lane-capcut-workspace:not(.has-media) .lane-capcut-intensity{display:none!important}
+.lane-capcut-workspace.has-media .lane-capcut-empty{display:none!important}
+.lane-capcut-workspace.has-media .lane-capcut-editor{display:block!important}
+.lane-capcut-editor{padding:9px 9px 7px!important;background:#101010!important}
+.lane-capcut-effect-tabs button,.lane-capcut-subtools button,.lane-capcut-footer-tools button{font-size:9px!important}
+.lane-capcut-subtools button{min-height:44px!important;flex-basis:60px!important}
+.lane-capcut-footer-tools button{flex-basis:52px!important;min-width:52px!important}
+.lane-capcut-footer-tools button svg{width:19px!important;height:19px!important;display:block;color:#d8b66d!important;stroke:currentColor!important}
+.lane-capcut-footer-tools button.active svg{color:#f0d99e!important}
+.lane-capcut-clip{position:relative!important;min-height:48px!important;padding:0 7px!important;display:flex!important;align-items:flex-end!important}
+.lane-capcut-clip #laneCapcutClipName{position:relative;z-index:2;padding:3px 5px;background:#080808b8;border-radius:3px;font-size:8px}
+.lane-capcut-clip.has-media{background-size:cover!important;background-position:center!important}
+.lane-capcut-track-area{min-height:48px!important}
+.lane-capcut-track-area input{height:6px!important;z-index:4}
+.lane-capcut-track-label{font-size:8px!important}
+.lane-capcut-timeline-head{margin:8px 0 5px!important}
+.lane-capcut-preview-controls{min-height:31px!important}
+.lane-capcut-intensity{margin:0 0 7px}
+@media(max-width:650px){
+ .lane-capcut-section{padding:20px 3%!important}
+ .lane-capcut-heading{gap:7px!important}
+ .lane-capcut-heading h2{font-size:21px!important}
+ .lane-capcut-heading p{font-size:11px!important}
+ .lane-capcut-preview-wrap{padding:7px!important}
+ .lane-capcut-preview{height:min(55vh,390px)!important;min-height:210px!important}
+ .lane-capcut-editor{padding:7px 6px 5px!important}
+ .lane-capcut-subtools{gap:2px!important}
+ .lane-capcut-subtools button{flex-basis:56px!important;min-height:42px!important;font-size:8px!important}
+ .lane-capcut-footer-tools{gap:2px!important}
+ .lane-capcut-footer-tools button{flex-basis:48px!important;min-width:48px!important;font-size:8px!important}
+ .lane-capcut-footer-tools button svg{width:18px!important;height:18px!important}
+}
+</style>
 <style id="lane-capcut-gold-compact-overrides">
 .lane-capcut-section{max-width:980px;padding:clamp(22px,3vw,38px) 4%;color:#f2eee6}
 .lane-capcut-heading{align-items:center;margin-bottom:12px}
@@ -7394,6 +7441,9 @@ function closeDanceStudioPreview(){
    list.append(button);
   });
  }
+ function setClipThumbnail(media){
+  try{const c=document.createElement("canvas");c.width=96;c.height=64;const x=c.getContext("2d");x.drawImage(media,0,0,c.width,c.height);$("laneCapcutClip").style.backgroundImage="linear-gradient(0deg,rgba(0,0,0,.42),rgba(0,0,0,.06)),url("+JSON.stringify(c.toDataURL("image/jpeg",.72))+")";$("laneCapcutClip").style.backgroundSize="auto 100%";}catch(e){}
+ }
  function fmt(n){n=Math.max(0,Number(n)||0);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0");}
  function setTimeline(){
   const duration=mediaType==="video"&&Number.isFinite(video.duration)?video.duration:0;
@@ -7403,6 +7453,7 @@ function closeDanceStudioPreview(){
   $("laneCapcutTimelineHint").textContent=mediaType==="video"?"Плъзни, за да преместиш позицията":mediaType==="image"?"Снимка · статичен кадър":"Добави медия, за да започнеш";
  }
  function clearMedia(){
+  $("laneCapcutPreview").closest(".lane-capcut-workspace").classList.remove("has-media");
   if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl="";image.removeAttribute("src");video.pause();video.removeAttribute("src");video.load();
   image.hidden=true;video.hidden=true;empty.hidden=false;mediaType="";$("laneCapcutPlay").disabled=true;$("laneCapcutPlay").textContent="▶";
   $("laneCapcutReset").disabled=true;intensity.disabled=true;exportButton.disabled=true;
@@ -7414,16 +7465,16 @@ function closeDanceStudioPreview(){
   const isImage=file.type.startsWith("image/"),isVideo=file.type.startsWith("video/");
   if(!isImage&&!isVideo){status.textContent="Избери изображение или видео файл.";return;}
   if(file.size>250*1024*1024){status.textContent="Файлът е твърде голям. Максималният размер е 250 MB.";return;}
-  clearMedia();mediaUrl=URL.createObjectURL(file);mediaType=isImage?"image":"video";empty.hidden=true;
+  clearMedia();mediaUrl=URL.createObjectURL(file);mediaType=isImage?"image":"video";empty.hidden=true;$("laneCapcutPreview").closest(".lane-capcut-workspace").classList.add("has-media");
   $("laneCapcutMediaKind").textContent=isImage?"СНИМКА":"ВИДЕО";
   $("laneCapcutClipName").textContent=file.name;$("laneCapcutClip").classList.add("has-media");
   selectedEffect="original";intensity.value="100";intensity.disabled=false;exportButton.disabled=false;$("laneCapcutReset").disabled=false;
   if(isImage){
-   image.hidden=false;image.onload=()=>{status.textContent="Снимката е заредена. Избери ефект и настрой интензитета.";};image.onerror=()=>{status.textContent="Този формат не може да бъде визуализиран в браузъра. Опитай JPG или PNG.";};image.src=mediaUrl;
+   image.hidden=false;image.onload=()=>{setClipThumbnail(image);status.textContent="Снимката е заредена. Избери ефект и настрой интензитета.";};image.onerror=()=>{status.textContent="Този формат не може да бъде визуализиран в браузъра. Опитай JPG или PNG.";};image.src=mediaUrl;
    $("laneCapcutPlay").disabled=true;$("laneCapcutSeek").disabled=true;
   }else{
    video.hidden=false;video.src=mediaUrl;video.load();$("laneCapcutPlay").disabled=false;$("laneCapcutSeek").disabled=false;
-   video.onloadedmetadata=()=>{setTimeline();status.textContent="Видеото е заредено. Ефектите се визуализират в реално време.";};
+   video.onloadedmetadata=()=>{setClipThumbnail(video);setTimeline();status.textContent="Видеото е заредено. Ефектите се визуализират в реално време.";};
    video.onerror=()=>{status.textContent="Видеото не може да бъде отворено. Опитай MP4, MOV или WEBM.";};
   }
   applyEffect();renderEffects();setTimeline();fileInput.value="";
