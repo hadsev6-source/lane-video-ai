@@ -1397,6 +1397,8 @@ body>#myfiles,#myfiles{display:none}
 #lanePhotoStudioSections{position:relative;z-index:5;pointer-events:auto!important}
 #lanePhotoStudioSections .lps-section[hidden]{display:none!important}
 #lanePhotoStudioSections .lps-section:not([hidden]){display:block!important}
+/* Hide the advanced intensity slider; keep its value internally for rendering. */
+#lanePhotoStudioSections .lane-photo-control{display:none!important;height:0!important;margin:0!important;padding:0!important;visibility:hidden!important}
 </style>
 
 
@@ -6922,11 +6924,12 @@ const backButton=document.createElement("button");backButton.type="button";backB
  /* Use one delegated click handler for the studio tabs and timeline controls. */
  /* Bind each tab directly; this avoids delegated-event inconsistencies on mobile browsers. */
  studio.querySelectorAll("#lanePhotoStudioControls .lps-tab").forEach(button=>{
-  button.addEventListener("click",event=>{
+  button.onclick=event=>{
    event.preventDefault();
-   event.stopPropagation();
-   showStudioTab(button.dataset.tab);
-  });
+   const tab=button.dataset.tab;
+   if(tab==="photo"){closeStudioPanel();window.openLanePhotoPicker();return;}
+   showStudioTab(tab);
+  };
  });
  timeline.addEventListener("click",event=>{
   const button=event.target.closest("[data-tool]");
@@ -7319,12 +7322,16 @@ const backButton=document.createElement("button");backButton.type="button";backB
  }
  function renderList(){
   list.replaceChildren();
-  effects.filter(e=>category==="All"||e.cat===category).forEach(effect=>{
-   const button=document.createElement("button");button.type="button";button.className="lane-photo-effect"+(selected===effect.id?" active":"");
-   const thumb=document.createElement("img");thumb.alt="";thumb.src=photoUrl||photo?.src||"";thumb.style.filter=(filterMap&&filterMap[effect.id])||"none";
+  const available=effects.filter(e=>category==="All"||e.cat===category);
+  available.forEach(effect=>{
+   const button=document.createElement("button");button.type="button";button.className="lane-photo-effect"+(selected===effect.id?" active":"");button.setAttribute("aria-label","Избери ефект: "+effect.name);
+   const thumb=document.createElement("img");thumb.alt="";thumb.src=photoUrl||photo?.src||"";thumb.style.filter=effect.filter||"none";
    const name=document.createElement("strong");name.textContent=effect.name;
-   button.append(thumb,name);button.addEventListener("click",()=>{selected=effect.id;applied=modal.classList.contains("editor-stage");renderList();render();syncMotionPreview();status.textContent="";updateTextPreview();});list.append(button);
+   button.append(thumb,name);
+   button.onclick=()=>{selected=effect.id;applied=false;renderList();render();syncMotionPreview();status.textContent="Избран ефект: "+effect.name;updateTextPreview();};
+   list.append(button);
   });
+  list.style.display="flex";list.style.visibility="visible";
  }
  function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
  /* Picker is registered near initialization so upload remains available on mobile. */
