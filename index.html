@@ -6758,6 +6758,15 @@ function closeDanceStudioPreview(){
  #lanePhotoStudioActions>*{width:100%}
 }
 
+
+/* Keep the live photo preview beside the text controls while editing on phones. */
+@media(max-width:680px){
+ #lanePhotoEffectsModal.text-editing .lane-photo-compare{position:sticky!important;top:0!important;z-index:30!important;display:block!important;max-width:100%!important;margin:0 auto 10px!important;padding:4px!important;background:#050505!important;border:1px solid #8b682d!important;border-radius:12px!important;box-shadow:0 8px 18px #000b!important}
+ #lanePhotoEffectsModal.text-editing .lane-photo-compare .lane-photo-pane:first-child{display:none!important}
+ #lanePhotoEffectsModal.text-editing .lane-photo-compare .lane-photo-pane:last-child{display:grid!important;width:100%!important;height:min(30dvh,250px)!important;min-height:130px!important;border-radius:8px!important;background:#080808!important}
+ #lanePhotoEffectsModal.text-editing .lane-photo-compare .lane-photo-pane:last-child canvas{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}
+ #lanePhotoEffectsModal.text-editing #lanePhotoStudioSections{scroll-margin-top:calc(min(30dvh,250px) + 12px)}
+}
 </style>
 <input id="lanePhotoEffectsFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0" tabindex="-1" aria-label="Избери снимка">
 <section id="lanePhotoEffectsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="LANE AI Photo Effects Studio">
@@ -6907,6 +6916,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  const exportButton=document.getElementById("lanePhotoExport");studio.querySelector("#lanePhotoStudioActions").appendChild(exportButton);
  const previewButton=studio.querySelector("#lanePhotoStudioPreview");
  function showStudioTab(name){
+  modal.classList.toggle("text-editing",name==="text");
   studio.querySelectorAll(".lps-tab").forEach(b=>{b.setAttribute("aria-selected",String(b.dataset.tab===name));b.classList.toggle("active",b.dataset.tab===name);});
   studioSections.querySelectorAll(".lps-section").forEach(p=>{p.hidden=p.dataset.section!==name;});
   if(name==="photo"){closeStudioPanel();window.openLanePhotoPicker();return;}
@@ -6916,6 +6926,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  }
  window.lanePhotoShowStudioTab=showStudioTab;
  function closeStudioPanel(){
+  modal.classList.remove("text-editing");
   studioSections.querySelectorAll(".lps-section").forEach(p=>p.hidden=true);
   studioSections.hidden=true;
   studio.querySelectorAll(".lps-tab").forEach(b=>b.setAttribute("aria-selected","false"));
