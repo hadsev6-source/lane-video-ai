@@ -6357,6 +6357,10 @@ function closeDanceStudioPreview(){
 
 
 <style id="lane-photo-effects-studio-styles">
+#lanePhotoConfirm{position:fixed;inset:0;z-index:13000;display:none;background:#000;align-items:center;justify-content:center;padding:18px}
+#lanePhotoConfirm.open{display:flex}
+#lanePhotoConfirm img{display:block;max-width:100%;max-height:calc(100dvh - 40px);width:auto;height:auto;object-fit:contain}
+.lane-photo-confirm-check{position:absolute;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;border:2px solid #f0c45c;background:#090909;color:#ffd77d;font-size:34px;font-weight:900;box-shadow:0 0 24px rgba(240,196,92,.35)}
 #lanePhotoEffectsModal{position:fixed;inset:0;z-index:12000;display:none;background:rgba(0,0,0,.94);color:#fff;overflow:auto;padding:18px}
 #lanePhotoEffectsModal.open{display:block}
 #lanePhotoEffectsModal *{box-sizing:border-box}
@@ -6525,22 +6529,22 @@ function closeDanceStudioPreview(){
    </div>
    <div class="lane-photo-actions" id="lanePhotoMotionActions">
     <button type="button" class="lane-photo-btn primary" id="lanePhotoRecord">▶ Create Animated Video</button>
-    <button type="button" class="lane-photo-btn" id="lanePhotoStopMotion" disabled>■ Stop</button>
-   </div>
-   <div class="lane-photo-bottom">
-    <button type="button" class="lane-photo-btn" id="lanePhotoUpload">＋ Upload Photo</button>
-    <button type="button" class="lane-photo-btn primary" id="lanePhotoDownload">↓ Download</button>
-    <button type="button" class="lane-photo-btn" id="lanePhotoShare">↗ Share</button>
    </div>
    <p class="lane-photo-status" id="lanePhotoStatus" aria-live="polite"></p>
    <p class="lane-photo-private">🔒 Your photo is processed locally in this browser and is not uploaded to an AI server.</p>
   </div>
  </div>
 </section>
+<div class="lane-photo-confirm" id="lanePhotoConfirm" aria-hidden="true">
+ <img id="lanePhotoConfirmImage" alt="Selected photo preview">
+ <button type="button" id="lanePhotoConfirmCheck" class="lane-photo-confirm-check" aria-label="Confirm selected photo">✓</button>
+</div>
 <script id="lane-photo-effects-studio-script">
 (function(){
  "use strict";
  const modal=document.getElementById("lanePhotoEffectsModal");
+ const confirmScreen=document.getElementById("lanePhotoConfirm");
+ const confirmImage=document.getElementById("lanePhotoConfirmImage");
  const fileInput=document.getElementById("lanePhotoEffectsFile");
  if(!modal||!fileInput)return;
  const originalCanvas=document.getElementById("lanePhotoOriginal");
@@ -6859,8 +6863,8 @@ function closeDanceStudioPreview(){
    recordedChunks=[];recording=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
    recording.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
    recording.onerror=()=>{status.textContent="Video recording failed in this browser. Please try another browser.";stream.getTracks().forEach(track=>track.stop());};
-   recording.onstop=()=>{stream.getTracks().forEach(track=>track.stop());const type=recording.mimeType||"video/webm",blob=new Blob(recordedChunks,{type});if(!blob.size){status.textContent="No video was created. Please try again.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=type.includes("mp4")?"lane-ai-animated-photo.mp4":"lane-ai-animated-photo.webm";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);status.textContent="Your animated photo video is ready to save.";document.getElementById("lanePhotoRecord").disabled=false;document.getElementById("lanePhotoStopMotion").disabled=true;};
-   recording.start(250);document.getElementById("lanePhotoRecord").disabled=true;document.getElementById("lanePhotoStopMotion").disabled=false;status.textContent="Recording animation… it will save automatically after 6 seconds.";setTimeout(()=>stopRecording(),6000);
+   recording.onstop=()=>{stream.getTracks().forEach(track=>track.stop());const type=recording.mimeType||"video/webm",blob=new Blob(recordedChunks,{type});if(!blob.size){status.textContent="No video was created. Please try again.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=type.includes("mp4")?"lane-ai-animated-photo.mp4":"lane-ai-animated-photo.webm";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);status.textContent="Your animated photo video is ready to save.";document.getElementById("lanePhotoRecord").disabled=false;};
+   recording.start(250);document.getElementById("lanePhotoRecord").disabled=true;status.textContent="Recording animation… it will save automatically after 6 seconds.";setTimeout(()=>stopRecording(),6000);
   }catch(error){status.textContent="Could not start video recording on this device. Try a recent browser.";console.error("LANE motion recording:",error);}
  }
  function renderList(){
@@ -6876,6 +6880,7 @@ function closeDanceStudioPreview(){
  window.openLanePhotoPicker=function(){open();fileInput.click();};
  function close(){
   modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
+  confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");confirmImage.removeAttribute("src");
   photo=null;originalCtx.clearRect(0,0,originalCanvas.width,originalCanvas.height);resultCtx.clearRect(0,0,resultCanvas.width,resultCanvas.height);
   originalEmpty.hidden=false;resultEmpty.hidden=false;status.textContent="";fileInput.value="";
   cancelAnimationFrame(animationFrame);stopRecording();resultPane.classList.remove("motion-active");motionCtx.clearRect(0,0,motionCanvas.width,motionCanvas.height);
@@ -6902,7 +6907,7 @@ function closeDanceStudioPreview(){
     originalCanvas.width=resultCanvas.width=w;originalCanvas.height=resultCanvas.height=h;
     selected="neon";category="All";intensity.value="75";intensityValue.textContent="75%";applied=false;
     document.querySelectorAll(".lane-photo-category").forEach(b=>b.classList.toggle("active",b.dataset.category==="All"));
-    renderList();render();syncMotionPreview();status.textContent="Photo ready ✓ Choose a visual model or an animation in Motion.";
+    renderList();render();syncMotionPreview();confirmImage.src=photoUrl;confirmScreen.classList.add("open");confirmScreen.setAttribute("aria-hidden","false");status.textContent="";
    }catch(error){
     status.textContent="The photo was selected, but this browser could not prepare its preview. Try a JPG or PNG image.";
     console.error("LANE Photo Effects preview error:",error);
@@ -6920,27 +6925,12 @@ function closeDanceStudioPreview(){
   category=button.dataset.category;document.querySelectorAll(".lane-photo-category").forEach(b=>b.classList.toggle("active",b===button));renderList();
  }));
  fileInput.addEventListener("change",()=>loadPhoto(fileInput.files&&fileInput.files[0]));
- document.getElementById("lanePhotoUpload").addEventListener("click",()=>fileInput.click());
  document.getElementById("lanePhotoClose").addEventListener("click",close);
  document.getElementById("lanePhotoIntensity").addEventListener("input",()=>{intensityValue.textContent=intensity.value+"%";render();});
  document.getElementById("lanePhotoRecord").addEventListener("click",recordMotion);
- document.getElementById("lanePhotoStopMotion").addEventListener("click",stopRecording);
  document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Upload a photo first.";return;}applied=true;render();status.textContent="Effect applied to your preview. Download when ready.";});
  document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();syncMotionPreview();status.textContent="Preview reset.";});
- document.getElementById("lanePhotoDownload").addEventListener("click",()=>{
-  if(!photo){status.textContent="Upload a photo first.";return;}
-  resultCanvas.toBlob(blob=>{if(!blob){status.textContent="Could not export this photo.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="lane-ai-photo-effect.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status.textContent="Your edited photo is ready to save.";});
- });
- document.getElementById("lanePhotoShare").addEventListener("click",async()=>{
-  if(!photo){status.textContent="Upload a photo first.";return;}
-  if(!navigator.share){status.textContent="File sharing is not available in this browser. Use Download instead.";return;}
-  resultCanvas.toBlob(async blob=>{
-   if(!blob){status.textContent="Could not prepare the photo for sharing.";return;}
-   const file=new File([blob],"lane-ai-photo-effect.png",{type:"image/png"});
-   try{if(navigator.canShare&&!navigator.canShare({files:[file]})){status.textContent="This device cannot share image files directly. Please use Download.";return;}await navigator.share({files:[file],title:"Photo created with LANE AI STUDIO"});status.textContent="Share sheet opened.";}
-   catch(error){if(error.name!=="AbortError")status.textContent="Sharing was unavailable. Please use Download.";}
-  });
- });
+ document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");status.textContent="Photo confirmed ✓ Choose an effect below.";});
  document.getElementById("lanePhotoEffectsModal").addEventListener("click",e=>{if(e.target===modal)close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))close();});
 })();
