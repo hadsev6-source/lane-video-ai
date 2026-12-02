@@ -6550,14 +6550,15 @@ function closeDanceStudioPreview(){
     <button type="button" class="lane-photo-btn" id="lanePhotoReset">↺ Reset</button>
    </div>
    <div class="lane-photo-control" id="lanePhotoVideoPanel">
-    <h3 style="margin:0 0 12px;color:#ffad43">Create your moving photo</h3>
-    <div class="lane-photo-control-row"><label for="lanePhotoDuration">Video length</label><select id="lanePhotoDuration" style="background:#111;color:#fff;border:1px solid #ff9417;border-radius:8px;padding:8px"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
+    <h3 style="margin:0 0 12px;color:#ffad43">Създай видео от снимката</h3>
+    <div class="lane-photo-control-row"><label for="lanePhotoDuration">Продължителност</label><select id="lanePhotoDuration" style="background:#111;color:#fff;border:1px solid #ff9417;border-radius:8px;padding:8px"><option value="5">5 секунди</option><option value="10" selected>10 секунди</option><option value="15">15 секунди</option><option value="30">30 секунди</option><option value="60">60 секунди</option></select></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0">
      <input id="lanePhotoAudio" type="file" accept="audio/*" hidden>
-     <button type="button" class="lane-photo-btn" id="lanePhotoAddAudio">＋ Add music</button>
-     <span id="lanePhotoAudioName" style="color:#bbb;font-size:12px">No song selected</span>
+     <button type="button" class="lane-photo-btn" id="lanePhotoAddAudio">＋ Добави песен</button>
+     <span id="lanePhotoAudioName" style="color:#bbb;font-size:12px">Не е избрана песен</span>
     </div>
-    <button type="button" class="lane-photo-btn primary" id="lanePhotoRecord">Create video</button>
+    <label class="lane-photo-editor-label">Добави текст върху снимката<input id="lanePhotoText" type="text" maxlength="120" placeholder="Напиши текст…"></label>
+    <button type="button" class="lane-photo-btn primary" id="lanePhotoExport">Създай видео</button>
    </div>
    <p class="lane-photo-status" id="lanePhotoStatus" aria-live="polite"></p>
    <p class="lane-photo-private">🔒 Your photo is processed locally in this browser and is not uploaded to an AI server.</p>
@@ -6568,24 +6569,14 @@ function closeDanceStudioPreview(){
  <img id="lanePhotoConfirmImage" alt="Selected photo preview">
  <button type="button" id="lanePhotoConfirmCheck" class="lane-photo-confirm-check" aria-label="Confirm selected photo">✓</button>
 </div>
-<div class="lane-photo-editor" id="lanePhotoEditor" hidden>
- <h3>Създай видео от снимката</h3>
- <label class="lane-photo-editor-label">Продължителност
-  <select id="lanePhotoDuration"><option value="5">5 секунди</option><option value="10" selected>10 секунди</option><option value="15">15 секунди</option><option value="30">30 секунди</option><option value="60">60 секунди</option></select>
- </label>
- <label class="lane-photo-editor-label">Добави песен или звук<input id="lanePhotoAudio" type="file" accept="audio/*"></label>
- <label class="lane-photo-editor-label">Добави текст върху снимката<input id="lanePhotoText" type="text" maxlength="120" placeholder="Напиши текст…"></label>
- <button type="button" class="lane-photo-btn primary" id="lanePhotoExport">Създай видео</button>
- <p class="lane-photo-editor-note">Снимката и избраният звук се обработват локално в браузъра.</p>
-</div>
 <script id="lane-photo-effects-studio-script">
 (function(){
  "use strict";
  const modal=document.getElementById("lanePhotoEffectsModal");
  const confirmScreen=document.getElementById("lanePhotoConfirm");
  const confirmImage=document.getElementById("lanePhotoConfirmImage");
- const photoEditor=document.getElementById("lanePhotoEditor");
  const audioInput=document.getElementById("lanePhotoAudio");
+ const audioName=document.getElementById("lanePhotoAudioName");
  const textInput=document.getElementById("lanePhotoText");
  const durationInput=document.getElementById("lanePhotoDuration");
  const fileInput=document.getElementById("lanePhotoEffectsFile");
@@ -6930,7 +6921,7 @@ function closeDanceStudioPreview(){
  window.openLanePhotoPicker=function(){open();fileInput.click();};
  function close(){
   modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
-  confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");confirmImage.removeAttribute("src");photoEditor.hidden=true;
+  confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");confirmImage.removeAttribute("src");
   photo=null;originalCtx.clearRect(0,0,originalCanvas.width,originalCanvas.height);resultCtx.clearRect(0,0,resultCanvas.width,resultCanvas.height);
   originalEmpty.hidden=false;resultEmpty.hidden=false;status.textContent="";fileInput.value="";
   cancelAnimationFrame(animationFrame);stopRecording();resultPane.classList.remove("motion-active");motionCtx.clearRect(0,0,motionCanvas.width,motionCanvas.height);
@@ -6981,7 +6972,9 @@ function closeDanceStudioPreview(){
  document.getElementById("lanePhotoAudio").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audioElement=new Audio(audioUrl);audioElement.preload="auto";document.getElementById("lanePhotoAudioName").textContent=f.name;});
  document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Upload a photo first.";return;}applied=true;render();status.textContent="Effect applied to your preview. Download when ready.";});
  document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();syncMotionPreview();status.textContent="Preview reset.";});
- document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");photoEditor.hidden=false;photoEditor.scrollIntoView({behavior:"smooth",block:"start"});status.textContent="";});
+ document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="";});
+ document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>audioInput.click());
+ audioInput.addEventListener("change",()=>{audioName.textContent=audioInput.files&&audioInput.files[0]?audioInput.files[0].name:"Не е избрана песен";});
  document.getElementById("lanePhotoExport").addEventListener("click",exportPhotoVideo);
  document.getElementById("lanePhotoEffectsModal").addEventListener("click",e=>{if(e.target===modal)close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))close();});
