@@ -6452,6 +6452,20 @@ function closeDanceStudioPreview(){
 .lane-photo-editor-label{display:block;margin:12px 0;color:#eee;font-size:14px;font-weight:700}
 .lane-photo-editor-label input,.lane-photo-editor-label select{display:block;width:100%;margin-top:7px;min-height:44px;padding:10px;border:1px solid #66451e;border-radius:9px;background:#17130d;color:#fff}
 .lane-photo-editor-note{color:#aaa;font-size:12px}
+#lanePhotoEffectsModal .lane-photo-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lanePhotoEffectsModal .lane-photo-editor-label input[type="color"]{padding:4px;height:46px;cursor:pointer}
+#lanePhotoEffectsModal .lane-photo-editor-label input[type="range"]{accent-color:#e0b84f}
+#lanePhotoEffectsModal.editor-stage .lane-photo-title,
+#lanePhotoEffectsModal.editor-stage .lane-photo-subtitle,
+#lanePhotoEffectsModal.editor-stage .lane-photo-categories,
+#lanePhotoEffectsModal.editor-stage .lane-photo-effects,
+#lanePhotoEffectsModal.editor-stage .lane-photo-control:not(#lanePhotoVideoPanel),
+#lanePhotoEffectsModal.editor-stage .lane-photo-actions{display:none!important}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare{display:block;max-width:760px;margin:0 auto 18px}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare .lane-photo-pane:first-child{display:none}
+#lanePhotoEffectsModal.editor-stage .lane-photo-compare .lane-photo-pane:last-child{width:100%;min-height:220px}
+#lanePhotoEffectsModal.editor-stage #lanePhotoVideoPanel{display:block!important;max-width:760px;margin:0 auto}
+@media(max-width:520px){#lanePhotoEffectsModal .lane-photo-editor-grid{grid-template-columns:1fr}}
 /* Mobile vertical scrolling for the Photo Effects panel */
 #lanePhotoEffectsModal{
  position:fixed!important;
@@ -6549,16 +6563,26 @@ function closeDanceStudioPreview(){
     <button type="button" class="lane-photo-btn primary" id="lanePhotoApply">✦ Apply Effect</button>
     <button type="button" class="lane-photo-btn" id="lanePhotoReset">↺ Reset</button>
    </div>
-   <div class="lane-photo-control" id="lanePhotoVideoPanel">
-    <h3 style="margin:0 0 12px;color:#ffad43">Създай видео от снимката</h3>
-    <div class="lane-photo-control-row"><label for="lanePhotoDuration">Продължителност</label><select id="lanePhotoDuration" style="background:#111;color:#fff;border:1px solid #ff9417;border-radius:8px;padding:8px"><option value="5">5 секунди</option><option value="10" selected>10 секунди</option><option value="15">15 секунди</option><option value="30">30 секунди</option><option value="60">60 секунди</option></select></div>
+   <div class="lane-photo-editor" id="lanePhotoVideoPanel">
+    <h3>Редактор на снимката и видеото</h3>
+    <button type="button" class="lane-photo-btn" id="lanePhotoBackToEffects">← Назад към ефектите</button>
+    <label class="lane-photo-editor-label">Текст върху снимката<input id="lanePhotoText" type="text" maxlength="120" placeholder="Напиши текст…"></label>
+    <div class="lane-photo-editor-grid">
+     <label class="lane-photo-editor-label">Шрифт<select id="lanePhotoFont"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="Impact, sans-serif">Impact</option><option value="'Courier New', monospace">Courier New</option><option value="cursive">Cursive</option></select></label>
+     <label class="lane-photo-editor-label">Размер на текста<input id="lanePhotoFontSize" type="range" min="2" max="12" value="5"><span id="lanePhotoFontSizeValue">5%</span></label>
+     <label class="lane-photo-editor-label">Цвят<input id="lanePhotoTextColor" type="color" value="#ffffff"></label>
+     <label class="lane-photo-editor-label">Позиция<select id="lanePhotoTextPosition"><option value="bottom">Долу</option><option value="center">В центъра</option><option value="top">Горе</option></select></label>
+    </div>
+    <div class="lane-photo-editor-note">Текстът се визуализира върху снимката и се включва във видеото.</div>
+    <h3 style="margin-top:20px">Музика и видео</h3>
+    <div class="lane-photo-control-row"><label for="lanePhotoDuration">Продължителност</label><select id="lanePhotoDuration"><option value="5">5 секунди</option><option value="10" selected>10 секунди</option><option value="15">15 секунди</option><option value="30">30 секунди</option><option value="60">60 секунди</option></select></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0">
      <input id="lanePhotoAudio" type="file" accept="audio/*" hidden>
-     <button type="button" class="lane-photo-btn" id="lanePhotoAddAudio">＋ Добави песен</button>
+     <button type="button" class="lane-photo-btn" id="lanePhotoAddAudio">＋ Добави музика от устройството</button>
      <span id="lanePhotoAudioName" style="color:#bbb;font-size:12px">Не е избрана песен</span>
     </div>
-    <label class="lane-photo-editor-label">Добави текст върху снимката<input id="lanePhotoText" type="text" maxlength="120" placeholder="Напиши текст…"></label>
     <button type="button" class="lane-photo-btn primary" id="lanePhotoExport">Създай видео</button>
+    <p class="lane-photo-editor-note">Видеото се създава локално в браузъра. Снимката и музиката не се качват в сайта.</p>
    </div>
    <p class="lane-photo-status" id="lanePhotoStatus" aria-live="polite"></p>
    <p class="lane-photo-private">🔒 Your photo is processed locally in this browser and is not uploaded to an AI server.</p>
@@ -6888,26 +6912,60 @@ function closeDanceStudioPreview(){
  function stopRecording(){if(recording&&recording.state!=="inactive")recording.stop();}
  function exportPhotoVideo(){
   if(!photo){status.textContent="Първо избери снимка.";return;}
-  if(!window.MediaRecorder||!motionCanvas.captureStream){status.textContent="Видео експортирането не се поддържа в този браузър.";return;}
-  const seconds=Math.max(1,Math.min(60,Number(durationInput.value)||10)),audioFile=audioInput.files&&audioInput.files[0],overlayText=(textInput.value||"").trim();
-  let audioUrl="",audio=null,audioContext=null;
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="Видео експортирането не се поддържа в този браузър.";return;}
+  const seconds=Math.max(1,Math.min(60,Number(durationInput.value)||10)),audioFile=audioInput.files&&audioInput.files[0];
+  const overlayText=(textInput.value||"").trim(),font=document.getElementById("lanePhotoFont").value;
+  const fontSize=Number(document.getElementById("lanePhotoFontSize").value)||5;
+  const textColor=document.getElementById("lanePhotoTextColor").value;
+  const position=document.getElementById("lanePhotoTextPosition").value;
+  const exportCanvas=document.createElement("canvas");exportCanvas.width=resultCanvas.width;exportCanvas.height=resultCanvas.height;
+  const exportCtx=exportCanvas.getContext("2d");let localAudioUrl="",audio=null,ctx=null,stream=null,raf=0,rec=null,timeoutId=0;
   try{
-   if(audioFile){audioUrl=URL.createObjectURL(audioFile);audio=new Audio(audioUrl);audio.loop=true;}
-   const drawFrame=()=>{
-    if(motionType())drawMotionFrame();else{motionCtx.clearRect(0,0,motionCanvas.width,motionCanvas.height);motionCtx.drawImage(resultCanvas,0,0,motionCanvas.width,motionCanvas.height);}
-    if(overlayText){const w=motionCanvas.width,h=motionCanvas.height,fs=Math.max(22,Math.round(w*.045));motionCtx.save();motionCtx.font="700 "+fs+"px Arial,sans-serif";motionCtx.textAlign="center";motionCtx.textBaseline="bottom";motionCtx.lineWidth=Math.max(3,fs*.12);motionCtx.strokeStyle="rgba(0,0,0,.8)";motionCtx.fillStyle="#fff";motionCtx.strokeText(overlayText,w/2,h-fs*.7,w*.88);motionCtx.fillText(overlayText,w/2,h-fs*.7,w*.88);motionCtx.restore();}
+   if(audioFile){localAudioUrl=URL.createObjectURL(audioFile);audio=new Audio(localAudioUrl);audio.loop=true;audio.preload="auto";}
+   const drawExportFrame=()=>{
+    exportCtx.clearRect(0,0,exportCanvas.width,exportCanvas.height);
+    if(motionType()&&motionCanvas.width){exportCtx.drawImage(motionCanvas,0,0,exportCanvas.width,exportCanvas.height);}
+    else exportCtx.drawImage(resultCanvas,0,0,exportCanvas.width,exportCanvas.height);
+    if(overlayText){
+     const w=exportCanvas.width,h=exportCanvas.height,fs=Math.max(16,Math.round(w*fontSize/100));
+     const y=position==="top"?fs*1.5:position==="center"?h/2: h-fs*1.1;
+     exportCtx.save();exportCtx.font="700 "+fs+"px "+font;exportCtx.textAlign="center";exportCtx.textBaseline="middle";
+     exportCtx.lineWidth=Math.max(3,fs*.12);exportCtx.strokeStyle="rgba(0,0,0,.82)";exportCtx.fillStyle=textColor;
+     exportCtx.strokeText(overlayText,w/2,y,w*.88);exportCtx.fillText(overlayText,w/2,y,w*.88);exportCtx.restore();
+    }
+    raf=requestAnimationFrame(drawExportFrame);
    };
-   drawFrame();const stream=motionCanvas.captureStream(30);
-   if(audio){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw new Error("Audio unsupported");audioContext=new AudioCtx();const dest=audioContext.createMediaStreamDestination(),source=audioContext.createMediaElementSource(audio);source.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}
-   const types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"],mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)),chunks=[],rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+   drawExportFrame();stream=exportCanvas.captureStream(30);
+   if(audio){
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw new Error("Audio is not supported");
+    ctx=new AudioCtx();const destination=ctx.createMediaStreamDestination(),source=ctx.createMediaElementSource(audio);
+    source.connect(destination);destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+   }
+   const types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"];
+   const mime=types.find(type=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type));
+   rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];
    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-   rec.onerror=()=>{status.textContent="Неуспешно създаване на видеото.";stream.getTracks().forEach(t=>t.stop());};
-   rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const type=rec.mimeType||"video/webm",blob=new Blob(chunks,{type});if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=type.includes("mp4")?"lane-photo-video.mp4":"lane-photo-video.webm";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);status.textContent="Видеото е готово за запазване.";}else status.textContent="Не беше създаден видео файл.";if(audioUrl)URL.revokeObjectURL(audioUrl);if(audioContext)audioContext.close();};
-   const start=()=>{if(audio){audio.currentTime=0;audio.play().catch(()=>{});}rec.start(250);status.textContent="Създавам видео…";setTimeout(()=>{if(rec.state!=="inactive")rec.stop();},seconds*1000);};
-   if(audio&&audioContext.state==="suspended")audioContext.resume().then(start);else start();
-  }catch(error){status.textContent="Неуспешно стартиране на видео експорта в този браузър.";console.error("LANE video export:",error);if(audioUrl)URL.revokeObjectURL(audioUrl);}
+   rec.onerror=()=>{status.textContent="Неуспешно създаване на видеото.";};
+   rec.onstop=()=>{
+    cancelAnimationFrame(raf);clearTimeout(timeoutId);if(stream)stream.getTracks().forEach(track=>track.stop());
+    const type=rec.mimeType||"video/webm",blob=new Blob(chunks,{type});
+    if(blob.size){
+     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;
+     a.download=type.includes("mp4")?"lane-photo-video.mp4":"lane-photo-video.webm";
+     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+     status.textContent="Видеото е готово. Изтеглянето започна.";
+    }else status.textContent="Не беше създаден видео файл.";
+    if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);if(ctx)ctx.close().catch(()=>{});
+   };
+   const start=()=>{if(audio)audio.play().catch(()=>{status.textContent="Браузърът не разреши възпроизвеждането на избраната музика.";});rec.start(250);status.textContent="Създавам видео…";timeoutId=setTimeout(()=>{if(rec&&rec.state!=="inactive")rec.stop();},seconds*1000);};
+   if(audio&&ctx.state==="suspended")ctx.resume().then(start).catch(()=>{status.textContent="Аудиото не може да бъде стартирано.";});
+   else start();
+  }catch(error){
+   cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(track=>track.stop());
+   if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);if(ctx)ctx.close().catch(()=>{});
+   status.textContent="Неуспешно стартиране на видео експорта в този браузър.";console.error("LANE video export:",error);
+  }
  }
-
  function renderList(){
   list.replaceChildren();
   effects.filter(e=>category==="All"||e.cat===category).forEach(effect=>{
@@ -6920,7 +6978,7 @@ function closeDanceStudioPreview(){
  function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
  window.openLanePhotoPicker=function(){open();fileInput.click();};
  function close(){
-  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
+  modal.classList.remove("open","editor-stage");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
   confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");confirmImage.removeAttribute("src");
   photo=null;originalCtx.clearRect(0,0,originalCanvas.width,originalCanvas.height);resultCtx.clearRect(0,0,resultCanvas.width,resultCanvas.height);
   originalEmpty.hidden=false;resultEmpty.hidden=false;status.textContent="";fileInput.value="";
@@ -6970,9 +7028,11 @@ function closeDanceStudioPreview(){
  document.getElementById("lanePhotoIntensity").addEventListener("input",()=>{intensityValue.textContent=intensity.value+"%";render();});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>document.getElementById("lanePhotoAudio").click());
  document.getElementById("lanePhotoAudio").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audioElement=new Audio(audioUrl);audioElement.preload="auto";document.getElementById("lanePhotoAudioName").textContent=f.name;});
- document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Upload a photo first.";return;}applied=true;render();status.textContent="Effect applied to your preview. Download when ready.";});
+ document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Upload a photo first.";return;}applied=true;render();modal.classList.add("editor-stage");document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="Ефектът е одобрен. Персонализирай снимката и видеото.";});
+ document.getElementById("lanePhotoBackToEffects").addEventListener("click",()=>{modal.classList.remove("editor-stage");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});});
+ document.getElementById("lanePhotoFontSize").addEventListener("input",e=>{document.getElementById("lanePhotoFontSizeValue").textContent=e.target.value+"%";});
  document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();syncMotionPreview();status.textContent="Preview reset.";});
- document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="";});
+ document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="Избери ефект и натисни Apply Effect, за да го одобриш.";});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>audioInput.click());
  audioInput.addEventListener("change",()=>{audioName.textContent=audioInput.files&&audioInput.files[0]?audioInput.files[0].name:"Не е избрана песен";});
  document.getElementById("lanePhotoExport").addEventListener("click",exportPhotoVideo);
