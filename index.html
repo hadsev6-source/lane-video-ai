@@ -6453,6 +6453,9 @@ function closeDanceStudioPreview(){
 .lane-photo-editor-label input,.lane-photo-editor-label select{display:block;width:100%;margin-top:7px;min-height:44px;padding:10px;border:1px solid #66451e;border-radius:9px;background:#17130d;color:#fff}
 .lane-photo-editor-note{color:#aaa;font-size:12px}
 #lanePhotoEffectsModal .lane-photo-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lanePhotoTextPreview{position:absolute;z-index:5;left:6%;right:6%;pointer-events:none;text-align:center;font-weight:700;line-height:1.15;overflow-wrap:anywhere;text-shadow:0 2px 5px #000,1px 1px 2px #000}
+#lanePhotoEffectsModal.editor-stage .lane-photo-pane:last-child{position:relative}
+
 #lanePhotoEffectsModal .lane-photo-editor-label input[type="color"]{padding:4px;height:46px;cursor:pointer}
 #lanePhotoEffectsModal .lane-photo-editor-label input[type="range"]{accent-color:#e0b84f}
 #lanePhotoEffectsModal.editor-stage .lane-photo-title,
@@ -6618,6 +6621,15 @@ function closeDanceStudioPreview(){
  let photo=null,photoUrl="",selected="neon",category="All",applied=false,audioUrl="",audioElement=null,audioContext=null;
  const motionCanvas=document.createElement("canvas");motionCanvas.className="lane-photo-motion-preview";motionCanvas.setAttribute("aria-label","Animated photo preview");
  const resultPane=resultCanvas.parentElement;resultPane.appendChild(motionCanvas);const motionCtx=motionCanvas.getContext("2d");
+ const textPreview=document.createElement("div");textPreview.id="lanePhotoTextPreview";textPreview.hidden=true;resultPane.appendChild(textPreview);
+ function updateTextPreview(){
+  const value=(textInput.value||"").trim(),font=document.getElementById("lanePhotoFont").value;
+  const size=Number(document.getElementById("lanePhotoFontSize").value)||5;
+  const color=document.getElementById("lanePhotoTextColor").value,position=document.getElementById("lanePhotoTextPosition").value;
+  textPreview.textContent=value;textPreview.hidden=!value;textPreview.style.fontFamily=font;textPreview.style.fontSize=size+"cqw";
+  textPreview.style.color=color;textPreview.style.top=position==="top"?"8%":position==="center"?"50%":"auto";
+  textPreview.style.bottom=position==="bottom"?"8%":"auto";textPreview.style.transform=position==="center"?"translateY(-50%)":"none";
+ }
  let animationFrame=0,recording=null,recordedChunks=[],motionStartedAt=0;
  const effects=[
   {id:"neon",name:"Neon Glow",cat:"Light",filter:"saturate(1.45) contrast(1.12) brightness(1.05)",overlay:"neon"},
@@ -6979,7 +6991,7 @@ function closeDanceStudioPreview(){
  window.openLanePhotoPicker=function(){open();fileInput.click();};
  function close(){
   modal.classList.remove("open","editor-stage");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
-  confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");confirmImage.removeAttribute("src");
+  confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");confirmImage.removeAttribute("src");textPreview.hidden=true;textPreview.textContent="";
   photo=null;originalCtx.clearRect(0,0,originalCanvas.width,originalCanvas.height);resultCtx.clearRect(0,0,resultCanvas.width,resultCanvas.height);
   originalEmpty.hidden=false;resultEmpty.hidden=false;status.textContent="";fileInput.value="";
   cancelAnimationFrame(animationFrame);stopRecording();resultPane.classList.remove("motion-active");motionCtx.clearRect(0,0,motionCanvas.width,motionCanvas.height);
@@ -7030,7 +7042,9 @@ function closeDanceStudioPreview(){
  document.getElementById("lanePhotoAudio").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audioElement=new Audio(audioUrl);audioElement.preload="auto";document.getElementById("lanePhotoAudioName").textContent=f.name;});
  document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Upload a photo first.";return;}applied=true;render();modal.classList.add("editor-stage");document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="Ефектът е одобрен. Персонализирай снимката и видеото.";});
  document.getElementById("lanePhotoBackToEffects").addEventListener("click",()=>{modal.classList.remove("editor-stage");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});});
- document.getElementById("lanePhotoFontSize").addEventListener("input",e=>{document.getElementById("lanePhotoFontSizeValue").textContent=e.target.value+"%";});
+ document.getElementById("lanePhotoFontSize").addEventListener("input",e=>{document.getElementById("lanePhotoFontSizeValue").textContent=e.target.value+"%";updateTextPreview();});
+ [textInput,document.getElementById("lanePhotoFont"),document.getElementById("lanePhotoTextColor"),document.getElementById("lanePhotoTextPosition")].forEach(el=>el.addEventListener("input",updateTextPreview));
+ document.getElementById("lanePhotoTextPosition").addEventListener("change",updateTextPreview);
  document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();syncMotionPreview();status.textContent="Preview reset.";});
  document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="Избери ефект и натисни Apply Effect, за да го одобриш.";});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>audioInput.click());
