@@ -6719,6 +6719,14 @@ function closeDanceStudioPreview(){
  const durationInput=document.getElementById("lanePhotoDuration");
  const fileInput=document.getElementById("lanePhotoEffectsFile");
  if(!modal||!fileInput)return;
+ /* Register the native image picker before building the editor UI.
+    This keeps upload working even if a later optional editor widget fails to initialize. */
+ window.openLanePhotoPicker=function(){
+  modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+  fileInput.click();
+ };
+ fileInput.addEventListener("change",()=>loadPhoto(fileInput.files&&fileInput.files[0]));
+
  const originalCanvas=document.getElementById("lanePhotoOriginal");
  const resultCanvas=document.getElementById("lanePhotoResult");
  const originalCtx=originalCanvas.getContext("2d",{willReadFrequently:true});
@@ -7156,7 +7164,7 @@ const videoPanel=document.getElementById("lanePhotoVideoPanel");videoPanel.inser
   });
  }
  function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
- window.openLanePhotoPicker=function(){open();fileInput.click();};
+ /* Picker is registered near initialization so upload remains available on mobile. */
  function close(){
   lpStop();lpPosition=0;previewButton.textContent="▶ Преглед със звук";document.getElementById("lanePhotoAudioPlayer").pause();
   modal.classList.remove("open","editor-stage");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
@@ -7204,7 +7212,7 @@ const videoPanel=document.getElementById("lanePhotoVideoPanel");videoPanel.inser
  document.querySelectorAll(".lane-photo-category").forEach(button=>button.addEventListener("click",()=>{
   category=button.dataset.category;document.querySelectorAll(".lane-photo-category").forEach(b=>b.classList.toggle("active",b===button));renderList();
  }));
- fileInput.addEventListener("change",()=>loadPhoto(fileInput.files&&fileInput.files[0]));
+
  document.getElementById("lanePhotoClose").addEventListener("click",close);
  document.getElementById("lanePhotoIntensity").addEventListener("input",()=>{intensityValue.textContent=intensity.value+"%";render();});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>document.getElementById("lanePhotoAudio").click());
