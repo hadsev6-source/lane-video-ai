@@ -6567,25 +6567,28 @@ function closeDanceStudioPreview(){
     <button type="button" class="lane-photo-btn" id="lanePhotoReset">↺ Reset</button>
    </div>
    <div class="lane-photo-editor" id="lanePhotoVideoPanel">
-    <h3>Редактор на снимката и видеото</h3>
+    <h3>Създай видео от снимката</h3>
     <button type="button" class="lane-photo-btn" id="lanePhotoBackToEffects">← Назад към ефектите</button>
-    <label class="lane-photo-editor-label">Текст върху снимката<input id="lanePhotoText" type="text" maxlength="120" placeholder="Напиши текст…"></label>
-    <div class="lane-photo-editor-grid">
-     <label class="lane-photo-editor-label">Шрифт<select id="lanePhotoFont"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="Impact, sans-serif">Impact</option><option value="'Courier New', monospace">Courier New</option><option value="cursive">Cursive</option></select></label>
-     <label class="lane-photo-editor-label">Размер на текста<input id="lanePhotoFontSize" type="range" min="2" max="12" value="5"><span id="lanePhotoFontSizeValue">5%</span></label>
-     <label class="lane-photo-editor-label">Цвят<input id="lanePhotoTextColor" type="color" value="#ffffff"></label>
-     <label class="lane-photo-editor-label">Позиция<select id="lanePhotoTextPosition"><option value="bottom">Долу</option><option value="center">В центъра</option><option value="top">Горе</option></select></label>
-    </div>
-    <div class="lane-photo-editor-note">Текстът се визуализира върху снимката и се включва във видеото.</div>
-    <h3 style="margin-top:20px">Музика и видео</h3>
-    <div class="lane-photo-control-row"><label for="lanePhotoDuration">Продължителност</label><select id="lanePhotoDuration"><option value="5">5 секунди</option><option value="10" selected>10 секунди</option><option value="15">15 секунди</option><option value="30">30 секунди</option><option value="60">60 секунди</option></select></div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0">
+    <div class="lane-photo-editor-note" style="margin:14px 0 8px">Снимката с одобрения ефект ще бъде използвана през цялото видео.</div>
+    <label class="lane-photo-editor-label" for="lanePhotoDuration">Продължителност на видеото: <strong id="lanePhotoDurationValue">10 секунди</strong></label>
+    <input id="lanePhotoDuration" type="range" min="5" max="240" step="1" value="10" style="width:100%;accent-color:#e0b84f">
+    <div style="display:flex;justify-content:space-between;color:#aaa;font-size:12px"><span>5 сек.</span><span>4 мин.</span></div>
+    <div style="margin-top:22px">
+     <label class="lane-photo-editor-label" for="lanePhotoAudio">Поставяне на музика</label>
      <input id="lanePhotoAudio" type="file" accept="audio/*" hidden>
-     <button type="button" class="lane-photo-btn" id="lanePhotoAddAudio">＋ Добави музика от устройството</button>
-     <span id="lanePhotoAudioName" style="color:#bbb;font-size:12px">Не е избрана песен</span>
+     <button type="button" class="lane-photo-btn" id="lanePhotoAddAudio">＋ Избери музика от устройството</button>
+     <span id="lanePhotoAudioName" style="display:block;margin-top:9px;color:#bbb;font-size:12px">Не е избрана песен</span>
     </div>
-    <button type="button" class="lane-photo-btn primary" id="lanePhotoExport">Създай видео</button>
+    <button type="button" class="lane-photo-btn primary" id="lanePhotoExport" style="margin-top:20px">Създай видео</button>
     <p class="lane-photo-editor-note">Видеото се създава локално в браузъра. Снимката и музиката не се качват в сайта.</p>
+    <div class="hidden" aria-hidden="true">
+     <input id="lanePhotoText" type="text" value="">
+     <select id="lanePhotoFont"><option value="Arial, sans-serif" selected>Arial</option></select>
+     <input id="lanePhotoFontSize" type="range" min="2" max="12" value="5">
+     <span id="lanePhotoFontSizeValue">5%</span>
+     <input id="lanePhotoTextColor" type="color" value="#ffffff">
+     <select id="lanePhotoTextPosition"><option value="bottom" selected>Долу</option></select>
+    </div>
    </div>
    <p class="lane-photo-status" id="lanePhotoStatus" aria-live="polite"></p>
    <p class="lane-photo-private">🔒 Your photo is processed locally in this browser and is not uploaded to an AI server.</p>
@@ -6925,7 +6928,7 @@ function closeDanceStudioPreview(){
  function exportPhotoVideo(){
   if(!photo){status.textContent="Първо избери снимка.";return;}
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent="Видео експортирането не се поддържа в този браузър.";return;}
-  const seconds=Math.max(1,Math.min(60,Number(durationInput.value)||10)),audioFile=audioInput.files&&audioInput.files[0];
+  const seconds=Math.max(5,Math.min(240,Number(durationInput.value)||10)),audioFile=audioInput.files&&audioInput.files[0];
   const overlayText=(textInput.value||"").trim(),font=document.getElementById("lanePhotoFont").value;
   const fontSize=Number(document.getElementById("lanePhotoFontSize").value)||5;
   const textColor=document.getElementById("lanePhotoTextColor").value;
@@ -7042,6 +7045,7 @@ function closeDanceStudioPreview(){
  document.getElementById("lanePhotoAudio").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audioElement=new Audio(audioUrl);audioElement.preload="auto";document.getElementById("lanePhotoAudioName").textContent=f.name;});
  document.getElementById("lanePhotoApply").addEventListener("click",()=>{if(!photo){status.textContent="Upload a photo first.";return;}applied=true;render();modal.classList.add("editor-stage");document.getElementById("lanePhotoVideoPanel").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="Ефектът е одобрен. Персонализирай снимката и видеото.";});
  document.getElementById("lanePhotoBackToEffects").addEventListener("click",()=>{modal.classList.remove("editor-stage");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});});
+ durationInput.addEventListener("input",()=>{const n=Number(durationInput.value)||10;document.getElementById("lanePhotoDurationValue").textContent=n<60?n+" секунди":n===60?"1 минута":Math.floor(n/60)+" мин. "+(n%60?String(n%60)+" сек.":"");});
  document.getElementById("lanePhotoFontSize").addEventListener("input",e=>{document.getElementById("lanePhotoFontSizeValue").textContent=e.target.value+"%";updateTextPreview();});
  [textInput,document.getElementById("lanePhotoFont"),document.getElementById("lanePhotoTextColor"),document.getElementById("lanePhotoTextPosition")].forEach(el=>el.addEventListener("input",updateTextPreview));
  document.getElementById("lanePhotoTextPosition").addEventListener("change",updateTextPreview);
