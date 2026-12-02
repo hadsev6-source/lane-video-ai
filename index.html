@@ -6573,6 +6573,8 @@ function closeDanceStudioPreview(){
 
 
 
+/* Preserve synthesized click events on Android Chrome */
+#lanePhotoTimeline [data-tool],#lanePhotoStudioControls [data-tab]{touch-action:pan-y!important;-webkit-tap-highlight-color:rgba(255,190,40,.25)}
 /* Ensure no visual layer intercepts Photo Effects touch targets */
 #lanePhotoTimeline,#lanePhotoTimeline * ,#lanePhotoStudioControls,#lanePhotoStudioControls *{pointer-events:auto!important}
 #lanePhotoTimeline .lp-toolbar,#lanePhotoStudioControls{position:relative!important;z-index:9999!important;isolation:isolate}
@@ -6795,26 +6797,6 @@ const backButton=document.createElement("button");backButton.type="button";backB
   if(name==="photo"){fileInput.click();showStudioTab("effects");}
  }
 
- /* Android/iOS touch fallback: handle the physical pointer press in capture
-    phase, before overlays or nested handlers can swallow the click event. */
- document.addEventListener("pointerdown",function(event){
-  const button=event.target.closest&&event.target.closest("#lanePhotoTimeline [data-tool],#lanePhotoStudioControls [data-tab]");
-  if(!button||event.button!==0)return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  if(button.hasAttribute("data-tab")){
-   const tab=button.dataset.tab;
-   if(tab==="photo"){window.openLanePhotoPicker();return;}
-   showStudioTab(tab);
-   return;
-  }
-  const tool=button.dataset.tool;
-  if(tool==="music")showStudioTab("music");
-  else if(tool==="text"){showStudioTab("text");textInput.focus();}
-  else if(tool==="effects")showStudioTab("effects");
-  else if(tool==="cut"){showStudioTab("effects");durationInput.scrollIntoView({behavior:"smooth",block:"center"});}
-  else if(tool==="magic"){showStudioTab("effects");intensity.scrollIntoView({behavior:"smooth",block:"center"});}
- },{capture:true,passive:false});
  /* Last-resort document-level delegation: catches taps even if a mobile
     browser or an overlapping editor layer prevents the local container handler. */
  document.addEventListener("click",function(event){
