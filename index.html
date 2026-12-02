@@ -6867,6 +6867,7 @@ function closeDanceStudioPreview(){
  const originalEmpty=document.getElementById("lanePhotoOriginalEmpty");
  const resultEmpty=document.getElementById("lanePhotoResultEmpty");
  let photo=null,photoUrl="",selected="neon",category="All",applied=false,audioUrl="",audioElement=null,audioContext=null,textX=50,textY=82,draggingText=false;
+ let effects=[];
  const motionCanvas=document.createElement("canvas");motionCanvas.className="lane-photo-motion-preview";motionCanvas.setAttribute("aria-label","Animated photo preview");
  const resultPane=resultCanvas.parentElement;resultPane.appendChild(motionCanvas);const motionCtx=motionCanvas.getContext("2d");
  
@@ -6969,7 +6970,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
   textPreview.style.color=color;textPreview.style.left=textX+"%";textPreview.style.top=textY+"%";textPreview.style.bottom="auto";textPreview.style.transform="translate(-50%,-50%)";
  }
  let animationFrame=0,recording=null,recordedChunks=[],motionStartedAt=0;
- const effects=[
+ effects=[
   {id:"neon",name:"Neon Glow",cat:"Light",filter:"saturate(1.45) contrast(1.12) brightness(1.05)",overlay:"neon"},
   {id:"gold",name:"Golden Light",cat:"Light",filter:"sepia(.28) saturate(1.35) brightness(1.08)",overlay:"gold"},
   {id:"glow",name:"Magic Glow",cat:"Light",filter:"brightness(1.18) saturate(1.2)",overlay:"glow"},
