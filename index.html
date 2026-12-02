@@ -2401,6 +2401,64 @@ body{background:#050505!important}
     <button type="button" class="lane-my-files-trigger" onclick="openMyFilesModal(event)" aria-label="Open My Files">📁 <span>My Files</span> <b aria-hidden="true">⌄</b></button>
   </div>
 </section>
+
+<section id="lane-capcut-effects" class="lane-capcut-section" aria-label="Специални ефекти за снимки и видео">
+  <div class="lane-capcut-heading">
+    <div><span class="lane-capcut-eyebrow">LANE AI STUDIO · CREATIVE EDITOR</span><h2>СПЕЦИАЛНИ <span>ЕФЕКТИ</span></h2><p>Редактирай снимки и видео с ефекти в стил мобилен видео редактор.</p></div>
+    <button type="button" class="lane-capcut-import" id="laneCapcutImport">＋ Импортирай медия</button>
+    <input id="laneCapcutFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
+  </div>
+  <div class="lane-capcut-workspace">
+    <div class="lane-capcut-topbar">
+      <span class="lane-capcut-project"><i></i> МОЯТ ПРОЕКТ</span>
+      <span class="lane-capcut-media-kind" id="laneCapcutMediaKind">НЯМА ИЗБРАН ФАЙЛ</span>
+      <button type="button" class="lane-capcut-export" id="laneCapcutExport" disabled>Експортирай ↗</button>
+    </div>
+    <div class="lane-capcut-preview-wrap">
+      <div class="lane-capcut-preview" id="laneCapcutPreview">
+        <div class="lane-capcut-empty" id="laneCapcutEmpty"><span>＋</span><strong>Добави снимка или видео</strong><small>JPG · PNG · WEBP · MP4 · MOV · WEBM</small><button type="button" id="laneCapcutEmptyImport">Избери файл</button></div>
+        <img id="laneCapcutImage" alt="Преглед на редактираната снимка" hidden>
+        <video id="laneCapcutVideo" playsinline preload="metadata" hidden></video>
+        <div class="lane-capcut-preview-mark">LANE AI</div>
+      </div>
+      <div class="lane-capcut-preview-controls">
+        <button type="button" id="laneCapcutPlay" aria-label="Пусни видео" disabled>▶</button>
+        <span id="laneCapcutCurrentTime">00:00</span><span class="lane-capcut-time-divider">/</span><span id="laneCapcutDuration">00:00</span>
+        <span class="lane-capcut-control-spacer"></span><span id="laneCapcutEffectLabel">ОРИГИНАЛ</span>
+        <button type="button" id="laneCapcutReset" disabled>↺ Нулирай</button>
+      </div>
+      <div class="lane-capcut-intensity">
+        <div class="lane-capcut-slider-heading"><label for="laneCapcutIntensity">Интензитет на ефекта</label><output id="laneCapcutIntensityValue">100%</output></div>
+        <input id="laneCapcutIntensity" type="range" min="0" max="100" value="100" disabled>
+        <div class="lane-capcut-slider-scale"><span>0%</span><span>100%</span></div>
+      </div>
+    </div>
+    <div class="lane-capcut-editor">
+      <div class="lane-capcut-effect-tabs" role="tablist" aria-label="Категории ефекти">
+        <button type="button" class="active" data-lane-capcat="effects">✦ Ефекти</button>
+        <button type="button" data-lane-capcat="filters">◉ Филтри</button>
+        <button type="button" data-lane-capcat="light">☼ Светлина</button>
+      </div>
+      <div class="lane-capcut-effects-list" id="laneCapcutEffectsList" aria-label="Избери ефект"></div>
+      <div class="lane-capcut-timeline-head"><strong>ВРЕМЕВА ЛИНИЯ</strong><span id="laneCapcutTimelineHint">Добави медия, за да започнеш</span></div>
+      <div class="lane-capcut-timeline">
+        <div class="lane-capcut-track-label">МЕДИЯ</div>
+        <div class="lane-capcut-track-area"><div class="lane-capcut-clip" id="laneCapcutClip"><span id="laneCapcutClipName">＋ Добави снимка или видео</span></div><input id="laneCapcutSeek" type="range" min="0" max="100" value="0" disabled aria-label="Позиция във видеото"></div>
+        <div class="lane-capcut-track-label">АУДИО</div><div class="lane-capcut-track-area lane-capcut-empty-track">＋ Добави аудио</div>
+        <div class="lane-capcut-track-label">ТЕКСТ</div><div class="lane-capcut-track-area lane-capcut-empty-track">＋ Добави текст</div>
+      </div>
+      <div class="lane-capcut-footer-tools">
+        <button type="button" class="active" data-lane-tool="edit"><span>✂</span>Редактиране</button>
+        <button type="button" data-lane-tool="audio"><span>♫</span>Аудио</button>
+        <button type="button" data-lane-tool="text"><span>T</span>Текст</button>
+        <button type="button" class="active" data-lane-tool="effects"><span>✧</span>Ефекти</button>
+        <button type="button" data-lane-tool="overlay"><span>▧</span>Наслагване</button>
+        <button type="button" data-lane-tool="captions"><span>▤</span>Надписи</button>
+      </div>
+      <p class="lane-capcut-status" id="laneCapcutStatus" role="status">Избери снимка или видео, за да приложиш ефект.</p>
+    </div>
+  </div>
+</section>
 <section class="lane-create-section" id="lane-create" aria-label="Create with LANE AI">
   <h2>CREATE WITH <span>LANE AI</span></h2>
   <p class="lane-create-intro">Professional AI generators with credits and пакети.</p>
@@ -7132,6 +7190,215 @@ function closeDanceStudioPreview(){
  });
 })();
 </script>
+
+<style id="lane-capcut-effects-styles">
+.lane-capcut-section{max-width:1180px;margin:0 auto;padding:clamp(34px,5vw,68px) 5%;color:#f5f5f5}
+.lane-capcut-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.lane-capcut-eyebrow{display:block;color:#ffad43;font-size:10px;font-weight:900;letter-spacing:.2em;margin-bottom:9px}
+.lane-capcut-heading h2{margin:0;font-size:clamp(25px,4vw,36px);font-weight:950;letter-spacing:-.03em}
+.lane-capcut-heading h2 span{color:#ff9d19}
+.lane-capcut-heading p{margin:8px 0 0;color:#a8a8a8;font-size:14px;line-height:1.5}
+.lane-capcut-import,.lane-capcut-export{border:0;border-radius:9px;padding:12px 17px;background:#ff9d19;color:#17100a;font-weight:900;white-space:nowrap;cursor:pointer}
+.lane-capcut-import:hover,.lane-capcut-export:not(:disabled):hover{background:#ffb347}
+.lane-capcut-workspace{overflow:hidden;border:1px solid #343434;border-radius:17px;background:#111;box-shadow:0 18px 48px #0008}
+.lane-capcut-topbar{min-height:53px;display:flex;align-items:center;gap:14px;padding:9px 14px;background:#191919;border-bottom:1px solid #303030}
+.lane-capcut-project{font-size:11px;font-weight:900;letter-spacing:.1em;color:#eee;display:flex;align-items:center;gap:8px}
+.lane-capcut-project i{width:7px;height:7px;border-radius:50%;background:#ff9d19;box-shadow:0 0 10px #ff9d19}
+.lane-capcut-media-kind{font-size:10px;color:#777;letter-spacing:.08em}
+.lane-capcut-export{margin-left:auto;padding:9px 15px}
+.lane-capcut-export:disabled{opacity:.35;cursor:not-allowed}
+.lane-capcut-preview-wrap{max-width:650px;margin:0 auto;padding:20px 20px 15px}
+.lane-capcut-preview{position:relative;display:grid;place-items:center;width:100%;height:clamp(250px,52vw,520px);overflow:hidden;border:1px solid #292929;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#242424,#080808 70%)}
+.lane-capcut-preview img,.lane-capcut-preview video{display:block;width:100%;height:100%;object-fit:contain;background:#050505}
+.lane-capcut-preview-mark{position:absolute;top:10px;left:11px;padding:4px 7px;border:1px solid #ffffff22;border-radius:5px;background:#0008;color:#ffffff9c;font-size:9px;font-weight:900;letter-spacing:.13em;pointer-events:none}
+.lane-capcut-empty{display:flex;flex-direction:column;align-items:center;gap:9px;padding:20px;text-align:center}
+.lane-capcut-empty>span{display:grid;place-items:center;width:52px;height:52px;border:1px solid #ff9d19;border-radius:15px;color:#ffad43;font-size:34px}
+.lane-capcut-empty strong{font-size:16px}
+.lane-capcut-empty small{color:#777;font-size:10px;letter-spacing:.08em}
+.lane-capcut-empty button{margin-top:5px;padding:9px 15px;border:1px solid #555;border-radius:7px;background:#222;color:#fff;font-weight:700}
+.lane-capcut-preview-controls{display:flex;align-items:center;gap:10px;min-height:43px;color:#a7a7a7;font-size:12px;font-variant-numeric:tabular-nums}
+.lane-capcut-preview-controls button{border:0;background:transparent;color:#eee;cursor:pointer}
+.lane-capcut-preview-controls button:disabled{opacity:.3;cursor:not-allowed}
+#laneCapcutPlay{width:30px;height:30px;border:1px solid #444;border-radius:50%;background:#202020}
+#laneCapcutReset{padding:6px 9px;border:1px solid #393939;border-radius:7px;font-size:11px}
+.lane-capcut-time-divider{color:#555}
+.lane-capcut-control-spacer{flex:1}
+#laneCapcutEffectLabel{color:#ffbd69;font-size:10px;font-weight:900;letter-spacing:.1em}
+.lane-capcut-intensity{padding:13px 15px 9px;border:1px solid #303030;border-radius:10px;background:#181818}
+.lane-capcut-slider-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;font-size:12px;font-weight:800}
+.lane-capcut-slider-heading output{color:#ffb347;font-variant-numeric:tabular-nums}
+.lane-capcut-intensity input{display:block;width:100%;height:22px;margin:0;accent-color:#ff9d19;cursor:pointer}
+.lane-capcut-intensity input:disabled{opacity:.35;cursor:not-allowed}
+.lane-capcut-slider-scale{display:flex;justify-content:space-between;color:#777;font-size:9px}
+.lane-capcut-editor{padding:15px 17px 10px;border-top:1px solid #303030;background:#151515}
+.lane-capcut-effect-tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.lane-capcut-effect-tabs button{flex:0 0 auto;padding:8px 13px;border:1px solid #3c3c3c;border-radius:20px;background:#222;color:#aaa;font-size:12px;font-weight:800;cursor:pointer}
+.lane-capcut-effect-tabs button.active{border-color:#ff9d19;background:#34230f;color:#ffd08c}
+.lane-capcut-effects-list{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 13px;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.lane-capcut-effect{flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 5px;border:1px solid #393939;border-radius:10px;background:#202020;color:#ddd;cursor:pointer}
+.lane-capcut-effect.active{border:1.5px solid #ffad43;background:#302211;box-shadow:0 0 14px #ff9d1922}
+.lane-capcut-effect-swatch{display:grid;place-items:center;width:100%;height:52px;border-radius:6px;background:linear-gradient(135deg,#252525,#666);color:#fff;font-size:22px;text-shadow:0 2px 7px #000}
+.lane-capcut-effect strong{font-size:10px;font-weight:800;white-space:nowrap}
+.lane-capcut-timeline-head{display:flex;justify-content:space-between;gap:12px;margin:12px 0 8px;color:#aaa;font-size:10px;letter-spacing:.1em}
+.lane-capcut-timeline-head strong{color:#eee}
+.lane-capcut-timeline{display:grid;grid-template-columns:58px minmax(0,1fr);gap:7px 9px;align-items:center}
+.lane-capcut-track-label{color:#777;font-size:9px;font-weight:900;letter-spacing:.08em}
+.lane-capcut-track-area{position:relative;min-width:0;min-height:36px;border-radius:6px;background:#202020;overflow:hidden}
+.lane-capcut-clip{display:flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid #a76b22;border-radius:6px;background:linear-gradient(90deg,#4a2d12,#765022);color:#ffe0b4;font-size:10px;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lane-capcut-clip.has-media{background:repeating-linear-gradient(90deg,#3b291a 0 32px,#523a23 32px 64px);border-color:#d28a36}
+.lane-capcut-empty-track{display:flex;align-items:center;padding:0 10px;border:1px dashed #383838;background:#1a1a1a;color:#777;font-size:10px}
+.lane-capcut-track-area input{position:absolute;inset:auto 0 0;width:100%;height:7px;margin:0;accent-color:#ffb347;opacity:.85}
+.lane-capcut-track-area input:disabled{display:none}
+.lane-capcut-footer-tools{display:flex;justify-content:space-between;gap:5px;overflow-x:auto;margin:15px -4px 0;padding:12px 2px 3px;border-top:1px solid #303030;scrollbar-width:none}
+.lane-capcut-footer-tools button{flex:1 0 65px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px;border:0;background:transparent;color:#aaa;font-size:10px;cursor:pointer}
+.lane-capcut-footer-tools button span{font-size:23px;line-height:1;color:#ddd}
+.lane-capcut-footer-tools button.active,.lane-capcut-footer-tools button.active span{color:#ffbd69}
+.lane-capcut-status{min-height:17px;margin:8px 2px 0;color:#888;font-size:10px;line-height:1.5}
+@media(max-width:650px){
+ .lane-capcut-section{padding:32px 4%}
+ .lane-capcut-heading{align-items:flex-start;flex-direction:column}
+ .lane-capcut-import{width:100%}
+ .lane-capcut-preview-wrap{padding:12px 10px}
+ .lane-capcut-preview{height:min(68vh,470px);min-height:250px}
+ .lane-capcut-editor{padding:13px 10px 9px}
+ .lane-capcut-topbar{padding:8px 10px}
+ .lane-capcut-timeline{grid-template-columns:45px minmax(0,1fr)}
+ .lane-capcut-footer-tools button{flex-basis:61px}
+}
+</style>
+
+<script id="lane-capcut-effects-script">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const fileInput=$("laneCapcutFile"),image=$("laneCapcutImage"),video=$("laneCapcutVideo");
+ const empty=$("laneCapcutEmpty"),list=$("laneCapcutEffectsList"),intensity=$("laneCapcutIntensity");
+ const intensityValue=$("laneCapcutIntensityValue"),status=$("laneCapcutStatus"),exportButton=$("laneCapcutExport");
+ if(!fileInput||!image||!video||!list)return;
+ let mediaType="",mediaUrl="",selectedEffect="original",category="effects",activeTab="effects",recording=false,raf=0;
+ const presets=[
+  {id:"original",name:"Оригинал",group:"effects",symbol:"○",filter:()=> "none"},
+  {id:"cinema",name:"Кино",group:"effects",symbol:"▣",filter:a=>"contrast("+(1+.32*a)+") saturate("+(1-.25*a)+") brightness("+(1-.06*a)+")"},
+  {id:"noir",name:"Нуар",group:"effects",symbol:"◐",filter:a=>"grayscale("+a+") contrast("+(1+.25*a)+")"},
+  {id:"vintage",name:"Винтидж",group:"effects",symbol:"✦",filter:a=>"sepia("+(0.78*a)+") saturate("+(1-.2*a)+") contrast("+(1+.12*a)+")"},
+  {id:"neon",name:"Неон",group:"effects",symbol:"✧",filter:a=>"saturate("+(1+1.6*a)+") contrast("+(1+.35*a)+") hue-rotate("+(16*a)+"deg)"},
+  {id:"dream",name:"Мечта",group:"effects",symbol:"☁",filter:a=>"blur("+(3*a)+"px) brightness("+(1+.14*a)+") saturate("+(1+.2*a)+")"},
+  {id:"glitch",name:"Glow",group:"effects",symbol:"✺",filter:a=>"brightness("+(1+.22*a)+") contrast("+(1-.08*a)+") saturate("+(1+.65*a)+")"},
+  {id:"warm",name:"Топъл",group:"filters",symbol:"☀",filter:a=>"sepia("+(0.32*a)+") saturate("+(1+.42*a)+")"},
+  {id:"cool",name:"Студен",group:"filters",symbol:"❄",filter:a=>"hue-rotate("+(155*a)+"deg) saturate("+(1+.18*a)+")"},
+  {id:"mono",name:"Моно",group:"filters",symbol:"◑",filter:a=>"grayscale("+a+")"},
+  {id:"fade",name:"Избледнял",group:"filters",symbol:"◌",filter:a=>"contrast("+(1-.2*a)+") saturate("+(1-.35*a)+") brightness("+(1+.08*a)+")"},
+  {id:"soft",name:"Меко",group:"light",symbol:"☁",filter:a=>"brightness("+(1+.12*a)+") contrast("+(1-.16*a)+")"},
+  {id:"bright",name:"Яркост",group:"light",symbol:"☼",filter:a=>"brightness("+(1+.55*a)+")"},
+  {id:"contrast",name:"Контраст",group:"light",symbol:"◧",filter:a=>"contrast("+(1+1.05*a)+")"},
+  {id:"blur",name:"Разфокус",group:"light",symbol:"◎",filter:a=>"blur("+(7*a)+"px)"}
+ ];
+ const current=()=>presets.find(p=>p.id===selectedEffect)||presets[0];
+ function filterValue(){return current().filter(Math.max(0,Math.min(1,Number(intensity.value)/100)));}
+ function applyEffect(){
+  const f=filterValue();if(mediaType==="image")image.style.filter=f;else if(mediaType==="video")video.style.filter=f;
+  intensityValue.textContent=intensity.value+"%";
+  $("laneCapcutEffectLabel").textContent=current().name.toLocaleUpperCase("bg");
+  document.querySelectorAll(".lane-capcut-effect").forEach(b=>b.classList.toggle("active",b.dataset.effect===selectedEffect));
+ }
+ function renderEffects(){
+  list.replaceChildren();
+  presets.filter(p=>category==="all"||p.group===category).forEach(p=>{
+   const button=document.createElement("button");button.type="button";button.className="lane-capcut-effect"+(p.id===selectedEffect?" active":"");button.dataset.effect=p.id;
+   const swatch=document.createElement("span");swatch.className="lane-capcut-effect-swatch";swatch.textContent=p.symbol;
+   const name=document.createElement("strong");name.textContent=p.name;button.append(swatch,name);
+   button.addEventListener("click",()=>{selectedEffect=p.id;applyEffect();status.textContent="Приложен ефект: "+p.name+". Плъзни интензитета, за да го настроиш.";});
+   list.append(button);
+  });
+ }
+ function fmt(n){n=Math.max(0,Number(n)||0);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0");}
+ function setTimeline(){
+  const duration=mediaType==="video"&&Number.isFinite(video.duration)?video.duration:0;
+  $("laneCapcutDuration").textContent=fmt(duration);
+  $("laneCapcutCurrentTime").textContent=fmt(mediaType==="video"?video.currentTime:0);
+  const seek=$("laneCapcutSeek");seek.max=String(Math.max(1,duration));seek.value=String(mediaType==="video"?video.currentTime:0);
+  $("laneCapcutTimelineHint").textContent=mediaType==="video"?"Плъзни, за да преместиш позицията":mediaType==="image"?"Снимка · статичен кадър":"Добави медия, за да започнеш";
+ }
+ function clearMedia(){
+  if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl="";image.removeAttribute("src");video.pause();video.removeAttribute("src");video.load();
+  image.hidden=true;video.hidden=true;empty.hidden=false;mediaType="";$("laneCapcutPlay").disabled=true;$("laneCapcutPlay").textContent="▶";
+  $("laneCapcutReset").disabled=true;intensity.disabled=true;exportButton.disabled=true;
+  $("laneCapcutMediaKind").textContent="НЯМА ИЗБРАН ФАЙЛ";$("laneCapcutClipName").textContent="＋ Добави снимка или видео";$("laneCapcutClip").classList.remove("has-media");
+  $("laneCapcutSeek").disabled=true;setTimeline();
+ }
+ function loadFile(file){
+  if(!file)return;
+  const isImage=file.type.startsWith("image/"),isVideo=file.type.startsWith("video/");
+  if(!isImage&&!isVideo){status.textContent="Избери изображение или видео файл.";return;}
+  if(file.size>250*1024*1024){status.textContent="Файлът е твърде голям. Максималният размер е 250 MB.";return;}
+  clearMedia();mediaUrl=URL.createObjectURL(file);mediaType=isImage?"image":"video";empty.hidden=true;
+  $("laneCapcutMediaKind").textContent=isImage?"СНИМКА":"ВИДЕО";
+  $("laneCapcutClipName").textContent=file.name;$("laneCapcutClip").classList.add("has-media");
+  selectedEffect="original";intensity.value="100";intensity.disabled=false;exportButton.disabled=false;$("laneCapcutReset").disabled=false;
+  if(isImage){
+   image.hidden=false;image.onload=()=>{status.textContent="Снимката е заредена. Избери ефект и настрой интензитета.";};image.onerror=()=>{status.textContent="Този формат не може да бъде визуализиран в браузъра. Опитай JPG или PNG.";};image.src=mediaUrl;
+   $("laneCapcutPlay").disabled=true;$("laneCapcutSeek").disabled=true;
+  }else{
+   video.hidden=false;video.src=mediaUrl;video.load();$("laneCapcutPlay").disabled=false;$("laneCapcutSeek").disabled=false;
+   video.onloadedmetadata=()=>{setTimeline();status.textContent="Видеото е заредено. Ефектите се визуализират в реално време.";};
+   video.onerror=()=>{status.textContent="Видеото не може да бъде отворено. Опитай MP4, MOV или WEBM.";};
+  }
+  applyEffect();renderEffects();setTimeline();fileInput.value="";
+ }
+ $("laneCapcutImport").addEventListener("click",()=>fileInput.click());
+ $("laneCapcutEmptyImport").addEventListener("click",()=>fileInput.click());
+ fileInput.addEventListener("change",()=>loadFile(fileInput.files&&fileInput.files[0]));
+ intensity.addEventListener("input",applyEffect);
+ $("laneCapcutReset").addEventListener("click",()=>{selectedEffect="original";intensity.value="100";applyEffect();renderEffects();status.textContent="Ефектите са нулирани.";});
+ document.querySelectorAll("[data-lane-capcat]").forEach(button=>button.addEventListener("click",()=>{
+  category=button.dataset.laneCapcat;document.querySelectorAll("[data-lane-capcat]").forEach(b=>b.classList.toggle("active",b===button));renderEffects();
+ }));
+ $("laneCapcutPlay").addEventListener("click",()=>{
+  if(mediaType!=="video")return;
+  if(video.paused){video.play().then(()=>{$("laneCapcutPlay").textContent="Ⅱ";}).catch(()=>{status.textContent="Възпроизвеждането не е разрешено от браузъра.";});}
+  else{video.pause();$("laneCapcutPlay").textContent="▶";}
+ });
+ video.addEventListener("timeupdate",setTimeline);
+ video.addEventListener("ended",()=>{$("laneCapcutPlay").textContent="▶";setTimeline();});
+ $("laneCapcutSeek").addEventListener("input",()=>{if(mediaType==="video"&&Number.isFinite(video.duration))video.currentTime=Number($("laneCapcutSeek").value);});
+ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventListener("click",()=>{
+  activeTab=button.dataset.laneTool;document.querySelectorAll("[data-lane-tool]").forEach(b=>b.classList.toggle("active",b===button));
+  if(activeTab==="effects"||activeTab==="edit"){document.querySelector(".lane-capcut-effect-tabs").scrollIntoView({behavior:"smooth",block:"nearest"});status.textContent=activeTab==="effects"?"Избери ефект от лентата по-горе.":"Редактирай клипа чрез ефекти и интензитет.";}
+  else status.textContent="Инструментът "+button.textContent.trim()+" ще бъде добавен в следваща версия на редактора.";
+ }));
+ function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
+ function exportPhoto(){
+  const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+  const ctx=canvas.getContext("2d");ctx.filter=filterValue();ctx.drawImage(image,0,0);
+  canvas.toBlob(blob=>{if(blob){downloadBlob(blob,"lane-ai-effect.png");status.textContent="Снимката с ефекта е експортирана."; }else status.textContent="Неуспешен експорт на снимката."; },"image/png");
+ }
+ async function exportVideo(){
+  if(!window.MediaRecorder||!video.videoWidth){status.textContent="Видео експортът не се поддържа от този браузър.";return;}
+  const canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  const ctx=canvas.getContext("2d"),stream=canvas.captureStream(30);
+  try{
+   const capture=video.captureStream?video.captureStream():null;
+   if(capture)capture.getAudioTracks().forEach(track=>stream.addTrack(track));
+  }catch(e){}
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(e){status.textContent="Неуспешно стартиране на видео експорта.";stream.getTracks().forEach(t=>t.stop());return;}
+  const chunks=[];recording=true;exportButton.disabled=true;exportButton.textContent="Експортиране…";
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const draw=()=>{if(!recording)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=filterValue();ctx.drawImage(video,0,0,canvas.width,canvas.height);raf=requestAnimationFrame(draw);};
+  recorder.onstop=()=>{recording=false;cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());exportButton.disabled=false;exportButton.textContent="Експортирай ↗";if(chunks.length){downloadBlob(new Blob(chunks,{type:recorder.mimeType||"video/webm"}),"lane-ai-effects.webm");status.textContent="Видеото с приложените ефекти е експортирано."; }else status.textContent="Не беше създаден видео файл.";};
+  video.pause();video.currentTime=0;
+  await new Promise(resolve=>{if(video.readyState>=1)resolve();else video.addEventListener("loadedmetadata",resolve,{once:true});});
+  video.onended=()=>{if(recorder.state!=="inactive")recorder.stop();$("laneCapcutPlay").textContent="▶";};
+  draw();recorder.start(250);try{await video.play();$("laneCapcutPlay").textContent="Ⅱ";}catch(e){recording=false;cancelAnimationFrame(raf);recorder.stop();status.textContent="Браузърът блокира възпроизвеждането за експорт.";}
+  status.textContent="Записвам видеото с ефекта…";
+ }
+ exportButton.addEventListener("click",()=>{if(mediaType==="image")exportPhoto();else if(mediaType==="video")exportVideo();});
+ renderEffects();setTimeline();
+})();
+</script>
+
 </body>
 </html>
 
