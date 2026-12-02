@@ -111,3 +111,13 @@ This file is the durable project handoff note for continuing work in a new assis
 - Visibility remains gated by the existing Supabase-authenticated owner user ID check (`isLaneOwnerAccount`); no customer pricing, balances, or database records were changed.
 - Git commits: `75bd405c6cd9f7ec3aebfa5e7bdd14ae4fa2866f` (owner profile table) and `f9f8833572dda603327c8be275c0859bd8ef731b` (persistent EUR table and modal/overwrite fix).
 - Production deployment for `f9f8833572dda603327c8be275c0859bd8ef731b` was BUILDING at the last check; verify READY before calling the change live.
+
+
+## Photo Effects button initialization fix — 2026-12-02
+- User reported that the Photo Effects buttons were not working.
+- Root cause found in `index.html`: the Photo Effects Studio IIFE referenced the lexical `const textApprove` in two `insertBefore(...)` calls before its declaration. This triggered a Temporal Dead Zone `ReferenceError` during studio initialization, stopping the remainder of the script and preventing most editor event handlers from being registered.
+- Fixed by creating and appending the text-approval button immediately after the text editor is moved into its section, before the style and position-hint nodes are inserted relative to it. Removed the later duplicate declaration. Scope limited to Photo Effects initialization; no other product flows or data were changed.
+- Git branch: `photo-effects-text-music-video`. Code commit: `6c8d6fddaba8e90dab17c71c688a13d82a37e8c8` (`Fix Photo Effects initialization blocking all editor buttons`).
+- Preview deployment: `dpl_5Tspz8rTASXj3VdkBYzdxBSfuKQG` READY.
+- Production redeploy from that verified build: `dpl_5zRC85naZQFVnLL9VJFKLfdfKckn`, URL `lane-video-abdhikhyb-lane-video-ai.vercel.app`; production build status to be checked before declaring the fix live.
+- No paid generation jobs, customer credits, account data, or unrelated features were touched. Browser/device-level interaction testing remains outstanding; ask user to hard-refresh and confirm the buttons after production deployment is READY.
