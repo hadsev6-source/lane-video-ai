@@ -6516,7 +6516,6 @@ function closeDanceStudioPreview(){
     <button class="lane-photo-category" data-category="Cinematic" type="button">🎬 Cinematic</button>
     <button class="lane-photo-category" data-category="Magic" type="button">✴ Magic</button>
     <button class="lane-photo-category" data-category="Motion" type="button">🎞 Motion</button>
-    <button class="lane-photo-category" data-category="Live Portrait" type="button">✦ AI Live Portrait</button>
    </nav>
    <div class="lane-photo-effects" id="lanePhotoEffectsList"></div>
    <div class="lane-photo-control">
@@ -6593,7 +6592,6 @@ function closeDanceStudioPreview(){
   {id:"motion-ribbons",name:"Silk Light Ribbons",cat:"Motion",filter:"saturate(1.25) contrast(1.08)",overlay:"neon",motion:"ribbons"},
   {id:"motion-lightleak",name:"Film Light Leak",cat:"Motion",filter:"contrast(1.06) saturate(1.12)",overlay:"gold",motion:"lightleak"},
   {id:"motion-zoom",name:"Cinematic Camera Drift",cat:"Motion",filter:"contrast(1.08) saturate(1.05)",overlay:"cinema",motion:"zoom"},
-  {id:"liveportrait",name:"AI Live Portrait · Preview",cat:"Live Portrait",filter:"none",overlay:"none",motion:""},
   {id:"vintage",name:"Vintage Film",cat:"Cinematic",filter:"sepia(.48) contrast(.92) saturate(.78)",overlay:"vintage"},
   {id:"cinema",name:"Cinematic",cat:"Cinematic",filter:"contrast(1.22) saturate(1.2) brightness(.94)",overlay:"cinema"},
   {id:"mono",name:"Black & White",cat:"Cinematic",filter:"grayscale(1) contrast(1.12)",overlay:"none"},
@@ -6855,7 +6853,6 @@ function closeDanceStudioPreview(){
  function stopRecording(){if(recording&&recording.state!=="inactive")recording.stop();}
  function recordMotion(){
   if(!photo){status.textContent="Upload a photo first.";return;}
-  if(selected==="liveportrait"){status.textContent="AI Live Portrait is shown as a separate preview option. Real face animation needs a local generative model; it is not active yet, and no fake face movement is applied.";return;}
   if(!motionType()){status.textContent="Choose a model in the Motion category first.";return;}
   if(!window.MediaRecorder||!motionCanvas.captureStream){status.textContent="Animated video export is not supported in this browser. Try a recent Chrome or Safari browser.";return;}
   try{
@@ -6873,7 +6870,7 @@ function closeDanceStudioPreview(){
    const button=document.createElement("button");button.type="button";button.className="lane-photo-effect"+(selected===effect.id?" active":"");
    const thumb=document.createElement("img");thumb.alt="";thumb.src=photoUrl;thumb.style.filter=filterMap[effect.id]||"none";
    const name=document.createElement("strong");name.textContent=effect.name;
-   button.append(thumb,name);button.addEventListener("click",()=>{selected=effect.id;applied=false;renderList();render();syncMotionPreview();if(effect.id==="liveportrait"){status.textContent="AI Live Portrait — preview option. Genuine blinking, smiling and head movement needs a compatible on-device AI model. This model is not integrated yet; your photo stays on this device.";}else{status.textContent="";}});list.append(button);
+   button.append(thumb,name);button.addEventListener("click",()=>{selected=effect.id;applied=false;renderList();render();syncMotionPreview();status.textContent="";});list.append(button);
   });
  }
  function open(){modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
