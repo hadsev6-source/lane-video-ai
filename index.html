@@ -6891,8 +6891,6 @@ const backButton=document.createElement("button");backButton.type="button";backB
  studio.insertBefore(audioBadge,studio.querySelector("#lanePhotoStudioSections"));
  const approvedAudioPlay=audioBadge.querySelector(".lpa-play");
  approvedAudioPlay.addEventListener("click",()=>{if(audioElement&& !audioElement.paused){audioElement.pause();approvedAudioPlay.textContent="▶";audioBadge.classList.remove("playing");}else if(audioElement){audioElement.play().then(()=>{approvedAudioPlay.textContent="Ⅱ";audioBadge.classList.add("playing");}).catch(()=>{status.textContent="Музиката не може да бъде възпроизведена.";});}});
- musicSection.appendChild(musicApprove);
-
  const musicApprove=document.createElement("button");musicApprove.type="button";musicApprove.className="lane-photo-btn primary";musicApprove.textContent="✓ Одобри музиката";musicSection.appendChild(musicApprove);
  const textApprove=document.createElement("button");textApprove.type="button";textApprove.className="lane-photo-btn primary";textApprove.textContent="✓ Одобри текста";textSection.appendChild(textApprove);
  musicApprove.addEventListener("click",()=>{if(!audioInput.files||!audioInput.files[0]){status.textContent="Първо избери аудио файл.";return;}audioBadge.querySelector(".lpa-name").textContent=audioInput.files[0].name;audioBadge.hidden=false;status.textContent="✓ Музиката е одобрена: "+audioInput.files[0].name;closeStudioPanel();});
