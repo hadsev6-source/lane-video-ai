@@ -1392,6 +1392,11 @@ body>#myfiles,#myfiles{display:none}
 #lanePhotoApprovedAudio .lpa-check{color:#ffb12b;font-size:20px;font-weight:900}
 @keyframes laneAudioBars{from{transform:scaleY(.28);opacity:.55}to{transform:scaleY(1);opacity:1}}
 #lanePhotoAudioPlayer{display:none!important}
+
+#lanePhotoStudioControls .lps-tab{position:relative;z-index:20;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer}
+#lanePhotoStudioSections{position:relative;z-index:5;pointer-events:auto!important}
+#lanePhotoStudioSections .lps-section[hidden]{display:none!important}
+#lanePhotoStudioSections .lps-section:not([hidden]){display:block!important}
 </style>
 
 
@@ -6899,11 +6904,14 @@ const backButton=document.createElement("button");backButton.type="button";backB
  const exportButton=document.getElementById("lanePhotoExport");studio.querySelector("#lanePhotoStudioActions").appendChild(exportButton);
  const previewButton=studio.querySelector("#lanePhotoStudioPreview");
  function showStudioTab(name){
-  studio.querySelectorAll(".lps-tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));
-  studioSections.querySelectorAll(".lps-section").forEach(p=>p.hidden=p.dataset.section!==name);
+  studio.querySelectorAll(".lps-tab").forEach(b=>{b.setAttribute("aria-selected",String(b.dataset.tab===name));b.classList.toggle("active",b.dataset.tab===name);});
+  studioSections.querySelectorAll(".lps-section").forEach(p=>{p.hidden=p.dataset.section!==name;});
+  if(name==="photo"){closeStudioPanel();window.openLanePhotoPicker();return;}
   studioSections.hidden=false;
-  if(name==="photo"){window.openLanePhotoPicker();closeStudioPanel();}
+  const panel=studioSections.querySelector('[data-section="'+name+'"]');
+  if(panel)panel.scrollIntoView({behavior:"smooth",block:"nearest"});
  }
+ window.lanePhotoShowStudioTab=showStudioTab;
  function closeStudioPanel(){
   studioSections.querySelectorAll(".lps-section").forEach(p=>p.hidden=true);
   studioSections.hidden=true;
@@ -6911,12 +6919,13 @@ const backButton=document.createElement("button");backButton.type="button";backB
  }
 
  /* Use one delegated click handler for the studio tabs and timeline controls. */
- studio.querySelector("#lanePhotoStudioControls").addEventListener("click",event=>{
-  const button=event.target.closest("[data-tab]");
-  if(!button)return;
-  const tab=button.dataset.tab;
-  if(tab==="photo"){window.openLanePhotoPicker();return;}
-  showStudioTab(tab);
+ /* Bind each tab directly; this avoids delegated-event inconsistencies on mobile browsers. */
+ studio.querySelectorAll("#lanePhotoStudioControls .lps-tab").forEach(button=>{
+  button.addEventListener("click",event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   showStudioTab(button.dataset.tab);
+  });
  });
  timeline.addEventListener("click",event=>{
   const button=event.target.closest("[data-tool]");
