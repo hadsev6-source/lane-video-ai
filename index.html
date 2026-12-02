@@ -7371,8 +7371,10 @@ const backButton=document.createElement("button");backButton.type="button";backB
      try{render();syncMotionPreview();}catch(renderError){console.error("Photo effect preview:",renderError);}
      originalEmpty.hidden=true;resultEmpty.hidden=true;
      confirmImage.src=String(reader.result);
-     confirmScreen.classList.add("open");confirmScreen.setAttribute("aria-hidden","false");
-     status.textContent="";
+     confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");
+     modal.classList.add("editor-stage");
+     showStudioTab("effects");
+     status.textContent="Снимката е заредена. Избери ефект от менюто по-долу.";
     }catch(error){
      photo=null;status.textContent="Грешка при визуализацията: "+(error&&error.message?error.message:"неизвестна грешка");
      console.error("LANE Photo Effects image render:",error);
@@ -7401,7 +7403,7 @@ const backButton=document.createElement("button");backButton.type="button";backB
  textPreview.addEventListener("pointerup",()=>{draggingText=false;});textPreview.addEventListener("pointercancel",()=>{draggingText=false;});
  document.getElementById("lanePhotoTextPosition").addEventListener("change",updateTextPreview);
  document.getElementById("lanePhotoReset").addEventListener("click",()=>{if(!photo)return;selected="neon";intensity.value="75";intensityValue.textContent="75%";renderList();render();syncMotionPreview();status.textContent="Preview reset.";});
- document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");document.getElementById("lanePhotoEffectsList").scrollIntoView({behavior:"smooth",block:"start"});status.textContent="Избери ефект и натисни Apply Effect, за да го одобриш.";});
+ document.getElementById("lanePhotoConfirmCheck").addEventListener("click",()=>{confirmScreen.classList.remove("open");confirmScreen.setAttribute("aria-hidden","true");modal.classList.add("editor-stage");showStudioTab("effects");status.textContent="Снимката е заредена. Избери ефект от менюто по-долу.";});
  document.getElementById("lanePhotoAddAudio").addEventListener("click",()=>audioInput.click());
  audioInput.addEventListener("change",()=>{audioName.textContent=audioInput.files&&audioInput.files[0]?audioInput.files[0].name:"Не е избрана песен";if(audioInput.files&&audioInput.files[0]){audioBadge.querySelector(".lpa-name").textContent=audioInput.files[0].name;}});
  document.getElementById("lanePhotoExport").addEventListener("click",exportPhotoVideo);
