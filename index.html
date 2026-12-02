@@ -2425,18 +2425,12 @@ body{background:#050505!important}
         <div class="lane-capcut-preview-mark">LANE AI</div>
         <div id="laneCapcutTextOverlay" class="lane-capcut-text-overlay" hidden></div>
         <img id="laneCapcutOverlayImage" class="lane-capcut-overlay-image" alt="Насложено изображение" hidden>
-        <div id="laneCapcutStickerOverlay" class="lane-capcut-sticker-overlay" hidden></div>
       </div>
       <div class="lane-capcut-preview-controls">
         <button type="button" id="laneCapcutPlay" aria-label="Пусни видео" disabled>▶</button>
         <span id="laneCapcutCurrentTime">00:00</span><span class="lane-capcut-time-divider">/</span><span id="laneCapcutDuration">00:00</span>
         <span class="lane-capcut-control-spacer"></span><span id="laneCapcutEffectLabel">ОРИГИНАЛ</span>
         <button type="button" id="laneCapcutReset" disabled>↺ Нулирай</button>
-      </div>
-      <div class="lane-capcut-intensity">
-        <div class="lane-capcut-slider-heading"><label for="laneCapcutIntensity">Интензитет на ефекта</label><output id="laneCapcutIntensityValue">100%</output></div>
-        <input id="laneCapcutIntensity" type="range" min="0" max="100" value="100" disabled>
-        <div class="lane-capcut-slider-scale"><span>0%</span><span>100%</span></div>
       </div>
     </div>
     <div class="lane-capcut-editor">
@@ -2449,7 +2443,6 @@ body{background:#050505!important}
       </div>
       <div class="lane-capcut-subtools" id="laneCapcutSubtools" aria-label="Инструменти за редактиране">
         <button type="button" data-lane-subtool="adjust"><span>☷</span>Настройка</button>
-        <button type="button" data-lane-subtool="stickers"><span>◔</span>Стикери</button>
         <button type="button" data-lane-subtool="format"><span>□</span>Формат</button>
       </div>
       <div class="lane-capcut-text-modal" id="laneCapcutTextModal" hidden>
@@ -2457,18 +2450,7 @@ body{background:#050505!important}
           <div class="lane-capcut-text-dialog-head"><strong id="laneCapcutTextTitle">ТЕКСТ ВЪРХУ МЕДИЯТА</strong><button type="button" id="laneCapcutTextClose" aria-label="Затвори">×</button></div>
           <label for="laneCapcutTextInput">Твоят текст</label>
           <textarea id="laneCapcutTextInput" rows="3" maxlength="240" placeholder="Напиши нещо красиво…"></textarea>
-          <div class="lane-capcut-text-position-title">Избери позиция</div>
-          <div class="lane-capcut-position-grid" role="group" aria-label="Позиция на текста">
-            <button type="button" data-text-position="top-left" aria-label="Горе вляво">↖</button>
-            <button type="button" data-text-position="top-center" aria-label="Горе в средата">↑</button>
-            <button type="button" data-text-position="top-right" aria-label="Горе вдясно">↗</button>
-            <button type="button" data-text-position="middle-left" aria-label="В средата вляво">←</button>
-            <button type="button" data-text-position="middle-center" aria-label="В центъра">◎</button>
-            <button type="button" data-text-position="middle-right" aria-label="В средата вдясно">→</button>
-            <button type="button" data-text-position="bottom-left" aria-label="Долу вляво">↙</button>
-            <button type="button" data-text-position="bottom-center" aria-label="Долу в средата">↓</button>
-            <button type="button" data-text-position="bottom-right" aria-label="Долу вдясно">↘</button>
-          </div>
+          <p class="lane-capcut-text-help">След поставяне премести текста директно върху снимката или видеото. Използвай златната дръжка, за да го увеличиш или намалиш.</p>
           <div class="lane-capcut-text-dialog-actions"><button type="button" id="laneCapcutTextCancel">Отказ</button><button type="button" id="laneCapcutTextApply">Постави текста</button></div>
         </div>
       </div>
@@ -7436,8 +7418,8 @@ function closeDanceStudioPreview(){
  "use strict";
  const $=id=>document.getElementById(id);
  const fileInput=$("laneCapcutFile"),image=$("laneCapcutImage"),video=$("laneCapcutVideo");
- const empty=$("laneCapcutEmpty"),list=$("laneCapcutEffectsList"),intensity=$("laneCapcutIntensity");
- const intensityValue=$("laneCapcutIntensityValue"),status=$("laneCapcutStatus"),exportButton=$("laneCapcutExport");
+ const empty=$("laneCapcutEmpty"),list=$("laneCapcutEffectsList");
+ const status=$("laneCapcutStatus"),exportButton=$("laneCapcutExport");
  if(!fileInput||!image||!video)return;
  let mediaType="",mediaUrl="",selectedEffect="original",category="effects",activeTab="effects",recording=false,raf=0;
  const presets=[
@@ -7454,10 +7436,9 @@ function closeDanceStudioPreview(){
   {id:"fade",name:"Избледнял",group:"filters",symbol:"◌",filter:a=>"contrast("+(1-.2*a)+") saturate("+(1-.35*a)+") brightness("+(1+.08*a)+")"},
  ];
  const current=()=>presets.find(p=>p.id===selectedEffect)||presets[0];
- function filterValue(){return current().filter(Math.max(0,Math.min(1,Number(intensity.value)/100)));}
+ function filterValue(){return current().filter(1);}
  function applyEffect(){
   const f=filterValue();if(mediaType==="image")image.style.filter=f;else if(mediaType==="video")video.style.filter=f;
-  intensityValue.textContent=intensity.value+"%";
   $("laneCapcutEffectLabel").textContent=current().name.toLocaleUpperCase("bg");
   document.querySelectorAll(".lane-capcut-effect").forEach(b=>b.classList.toggle("active",b.dataset.effect===selectedEffect));
  }
@@ -7468,7 +7449,7 @@ function closeDanceStudioPreview(){
    const button=document.createElement("button");button.type="button";button.className="lane-capcut-effect"+(p.id===selectedEffect?" active":"");button.dataset.effect=p.id;
    const swatch=document.createElement("span");swatch.className="lane-capcut-effect-swatch";swatch.textContent=p.symbol;
    const name=document.createElement("strong");name.textContent=p.name;button.append(swatch,name);
-   button.addEventListener("click",()=>{selectedEffect=p.id;applyEffect();status.textContent="Приложен ефект: "+p.name+". Плъзни интензитета, за да го настроиш.";});
+   button.addEventListener("click",()=>{selectedEffect=p.id;applyEffect();status.textContent="Приложен ефект: "+p.name+". Можеш да преместиш и преоразмериш текста директно върху прегледа.";});
    list.append(button);
   });
  }
@@ -7487,7 +7468,7 @@ function closeDanceStudioPreview(){
   $("laneCapcutPreview").closest(".lane-capcut-workspace").classList.remove("has-media");
   if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl="";image.removeAttribute("src");video.pause();video.removeAttribute("src");video.load();
   image.hidden=true;video.hidden=true;empty.hidden=false;mediaType="";$("laneCapcutPlay").disabled=true;$("laneCapcutPlay").textContent="▶";
-  $("laneCapcutReset").disabled=true;intensity.disabled=true;exportButton.disabled=true;
+  $("laneCapcutReset").disabled=true;exportButton.disabled=true;
   $("laneCapcutMediaKind").textContent="НЯМА ИЗБРАН ФАЙЛ";$("laneCapcutClipName").textContent="＋ Добави снимка или видео";$("laneCapcutClip").classList.remove("has-media");
   $("laneCapcutSeek").disabled=true;setTimeline();
  }
@@ -7499,7 +7480,7 @@ function closeDanceStudioPreview(){
   clearMedia();mediaUrl=URL.createObjectURL(file);mediaType=isImage?"image":"video";empty.hidden=true;$("laneCapcutPreview").closest(".lane-capcut-workspace").classList.add("has-media");
   $("laneCapcutMediaKind").textContent=isImage?"СНИМКА":"ВИДЕО";
   $("laneCapcutClipName").textContent=file.name;$("laneCapcutClip").classList.add("has-media");
-  selectedEffect="original";intensity.value="100";intensity.disabled=false;exportButton.disabled=false;$("laneCapcutReset").disabled=false;
+  selectedEffect="original";exportButton.disabled=false;$("laneCapcutReset").disabled=false;
   if(isImage){
    image.hidden=false;image.onload=()=>{setClipThumbnail(image);status.textContent="Снимката е заредена. Избери ефект и настрой интензитета.";};image.onerror=()=>{status.textContent="Този формат не може да бъде визуализиран в браузъра. Опитай JPG или PNG.";};image.src=mediaUrl;
    $("laneCapcutPlay").disabled=true;$("laneCapcutSeek").disabled=true;
@@ -7514,7 +7495,7 @@ function closeDanceStudioPreview(){
  $("laneCapcutEmptyImport").addEventListener("click",()=>fileInput.click());
  fileInput.addEventListener("change",()=>loadFile(fileInput.files&&fileInput.files[0]));
  intensity.addEventListener("input",applyEffect);
- $("laneCapcutReset").addEventListener("click",()=>{selectedEffect="original";intensity.value="100";applyEffect();renderEffects();status.textContent="Ефектите са нулирани.";});
+ $("laneCapcutReset").addEventListener("click",()=>{selectedEffect="original";applyEffect();renderEffects();status.textContent="Ефектите са нулирани.";});
  document.querySelectorAll("[data-lane-capcat]").forEach(button=>button.addEventListener("click",()=>{
   category=button.dataset.laneCapcat;document.querySelectorAll("[data-lane-capcat]").forEach(b=>b.classList.toggle("active",b===button));renderEffects();
  }));
@@ -7529,7 +7510,7 @@ function closeDanceStudioPreview(){
  document.querySelectorAll("[data-lane-subtool]").forEach(button=>button.addEventListener("click",()=>{
   const tool=button.dataset.laneSubtool;document.querySelectorAll("[data-lane-subtool]").forEach(b=>b.classList.toggle("active",b===button));
   if(tool==="filters"){category="filters";document.querySelectorAll("[data-lane-capcat]").forEach(b=>b.classList.toggle("active",b.dataset.laneCapcat==="filters"));renderEffects();status.textContent="Избери филтър от лентата с ефекти.";}
-  else if(tool==="adjust"){$("laneCapcutIntensity").scrollIntoView({behavior:"smooth",block:"center"});status.textContent="Настрой силата на ефекта с плъзгача.";}
+  else if(tool==="adjust"){$("laneCapcutTextTrack").scrollIntoView({behavior:"smooth",block:"center"});status.textContent="Плъзни текста директно върху прегледа. Използвай златната дръжка, за да промениш размера му."; }
   else if(tool==="format"){const preview=$("laneCapcutPreview");preview.classList.toggle("square-format");status.textContent=preview.classList.contains("square-format")?"Формат 1:1":"Формат по подразбиране";}
   else status.textContent=tool==="stickers"?"Меню Стикери.":"Инструментът е видим в менюто, но функцията му още не е активирана.";
 }));
@@ -7572,48 +7553,79 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 })();
 </script>
 
+<style id="lane-capcut-direct-text-controls">
+#lane-capcut-effects .lane-capcut-intensity{display:none!important}
+#lane-capcut-effects .lane-capcut-text-overlay{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:max-content;max-width:86%;padding:9px 14px;border:1px solid #c5a15b;border-radius:9px;background:rgba(5,5,5,.88);color:#f0d99e;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:none;box-shadow:0 5px 18px #0009;pointer-events:auto;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}
+#lane-capcut-effects .lane-capcut-text-overlay[hidden]{display:none!important}
+#lane-capcut-effects .lane-capcut-text-resize{position:absolute;right:-10px;bottom:-10px;display:grid;place-items:center;width:25px;height:25px;border:1px solid #e1c174;border-radius:50%;background:#090909;color:#f0d99e;font-size:14px;line-height:1;box-shadow:0 2px 9px #000b;cursor:nwse-resize;touch-action:none}
+#lane-capcut-effects .lane-capcut-text-help{margin:8px 0 12px;color:#c7b78f;font-size:11px;line-height:1.5}
+#lane-capcut-effects .lane-capcut-text-dialog .lane-capcut-position-grid{display:none!important}
+</style>
 <script id="lane-capcut-functional-tools">
 (function(){
  "use strict";
  const $=id=>document.getElementById(id),root=$("lane-capcut-effects");if(!root)return;
  const audio=$("laneCapcutAudio"),audioInput=$("laneCapcutAudioFile"),overlayInput=$("laneCapcutOverlayFile"),preview=$("laneCapcutPreview");
- let audioContext=null,audioDestination=null,audioSource=null;
- function getAudioTrack(){if(!audio.src)return null;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!audioContext){audioContext=new AC();audioDestination=audioContext.createMediaStreamDestination();audioSource=audioContext.createMediaElementSource(audio);audioSource.connect(audioDestination);audioSource.connect(audioContext.destination);}if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});return audioDestination.stream.getAudioTracks()[0]||null;}catch(e){return null;}}
- window.__laneCapcutGetAudioTrack=getAudioTrack;
- const textOverlay=$("laneCapcutTextOverlay"),sticker=$("laneCapcutStickerOverlay"),overlayImage=$("laneCapcutOverlayImage");
- let audioUrl="",overlayUrl="",textValue="",stickerValue="",formatMode="original",textPosition="middle-center";
+ const textOverlay=$("laneCapcutTextOverlay"),textModal=$("laneCapcutTextModal"),textInput=$("laneCapcutTextInput");
+ const overlayImage=$("laneCapcutOverlayImage");
+ let audioContext=null,audioDestination=null,audioSource=null,audioUrl="",overlayUrl="";
+ let textValue="",textX=50,textY=50,textFontSize=30,dragState=null,formatMode="original";
  const status=msg=>{const el=$("laneCapcutStatus");if(el)el.textContent=msg;};
- const range=$("laneCapcutIntensity");function setRange(){if(range)range.style.setProperty("--lane-range",range.value+"%");}
- if(range){range.addEventListener("input",setRange);setRange();}
- const textModal=$("laneCapcutTextModal"),textInput=$("laneCapcutTextInput");
- const positionClasses=["top-left","top-center","top-right","middle-left","middle-center","middle-right","bottom-left","bottom-center","bottom-right"];
- function setTextPosition(position){
-  textPosition=positionClasses.includes(position)?position:"middle-center";
-  textOverlay.classList.remove(...positionClasses.map(p=>"pos-"+p));textOverlay.classList.add("pos-"+textPosition);
-  textModal.querySelectorAll("[data-text-position]").forEach(b=>b.classList.toggle("active",b.dataset.textPosition===textPosition));
+ function getAudioTrack(){
+  if(!audio||!audio.src)return null;
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!audioContext){audioContext=new AC();audioDestination=audioContext.createMediaStreamDestination();audioSource=audioContext.createMediaElementSource(audio);audioSource.connect(audioDestination);audioSource.connect(audioContext.destination);}if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});return audioDestination.stream.getAudioTracks()[0]||null;}catch(e){return null;}
+ }
+ window.__laneCapcutGetAudioTrack=getAudioTrack;
+ function updateTextGeometry(){
+  if(!textOverlay)return;
+  textOverlay.style.left=textX+"%";textOverlay.style.top=textY+"%";
+  const base=Math.max(16,Math.min(34,preview.clientWidth*.055));
+  if(!textFontSize||textFontSize<1)textFontSize=base;
+  textOverlay.style.fontSize=textFontSize+"px";
  }
  function setText(v){
-  textValue=v;textOverlay.textContent=v;textOverlay.hidden=!v;
+  textValue=v;textOverlay.replaceChildren();textOverlay.hidden=!v;
+  if(v){
+   const content=document.createElement("span");content.className="lane-capcut-text-content";content.textContent=v;
+   const handle=document.createElement("span");handle.className="lane-capcut-text-resize";handle.setAttribute("role","button");handle.setAttribute("aria-label","Промени размера на текста");handle.textContent="↘";
+   textOverlay.append(content,handle);updateTextGeometry();
+  }
   $("laneCapcutTextTrack").textContent=v?"ТЕКСТ: "+v.slice(0,34):"＋ Добави текст";
   $("laneCapcutTextTrack").classList.toggle("has-media",!!v);
   textOverlay.classList.toggle("has-text",!!v);
  }
- function openTextEditor(){
-  textInput.value=textValue;setTextPosition(textPosition);textModal.hidden=false;
-  window.setTimeout(()=>textInput.focus(),30);
- }
+ function openTextEditor(){textInput.value=textValue;textModal.hidden=false;window.setTimeout(()=>textInput.focus(),30);}
  function closeTextEditor(){textModal.hidden=true;}
  $("laneCapcutTextTrack").addEventListener("click",openTextEditor);
  $("laneCapcutTextClose").addEventListener("click",closeTextEditor);
  $("laneCapcutTextCancel").addEventListener("click",closeTextEditor);
  textModal.addEventListener("click",e=>{if(e.target===textModal)closeTextEditor();});
- textModal.querySelectorAll("[data-text-position]").forEach(b=>b.addEventListener("click",()=>setTextPosition(b.dataset.textPosition)));
  $("laneCapcutTextApply").addEventListener("click",()=>{
   setText(textInput.value.trim());closeTextEditor();
-  status(textValue?"Текстът е поставен на избраната позиция.":"Текстът е премахнат.");
+  status(textValue?"Текстът е поставен. Плъзни го на желаното място и използвай златната дръжка за размер.":"Текстът е премахнат.");
  });
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!textModal.hidden)closeTextEditor();});
- setTextPosition(textPosition);
+ textOverlay.addEventListener("pointerdown",e=>{
+  if(!textValue)return;
+  e.preventDefault();const resizing=!!e.target.closest(".lane-capcut-text-resize");
+  dragState={mode:resizing?"resize":"move",pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:textX,y:textY,font:textFontSize};
+  textOverlay.setPointerCapture(e.pointerId);
+ });
+ textOverlay.addEventListener("pointermove",e=>{
+  if(!dragState||dragState.pointerId!==e.pointerId)return;
+  const rect=preview.getBoundingClientRect(),dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
+  if(dragState.mode==="move"){
+   textX=Math.max(3,Math.min(97,dragState.x+dx/rect.width*100));
+   textY=Math.max(5,Math.min(95,dragState.y+dy/rect.height*100));
+   updateTextGeometry();
+  }else{
+   const max=Math.max(24,Math.min(100,preview.clientWidth*.18));
+   textFontSize=Math.max(14,Math.min(max,dragState.font+(dx+dy)*.12));
+   updateTextGeometry();
+  }
+ });
+ const stopDrag=e=>{if(dragState&&dragState.pointerId===e.pointerId){dragState=null;status("Позицията и размерът на текста са обновени.");}};
+ textOverlay.addEventListener("pointerup",stopDrag);textOverlay.addEventListener("pointercancel",stopDrag);
  function loadAudio(file){
   if(!file)return;if(!file.type.startsWith("audio/")){status("Избери аудио файл.");return;}
   if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(file);audio.src=audioUrl;audio.load();
@@ -7622,31 +7634,44 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  audioInput.addEventListener("change",()=>{loadAudio(audioInput.files&&audioInput.files[0]);audioInput.value="";});
  $("laneCapcutAudioTrack").addEventListener("click",()=>audioInput.click());
- function addSticker(){const choices=["✨","⭐","❤️","🔥","🌙","💫","🌸","⚡","🎬","🦋"];const v=prompt("Избери стикер: "+choices.join(" "),stickerValue||"✨");if(v===null)return;stickerValue=v.trim();sticker.textContent=stickerValue;sticker.hidden=!stickerValue;status(stickerValue?"Стикерът е добавен.":"Стикерът е премахнат.");}
  function addOverlay(file){if(!file)return;if(!file.type.startsWith("image/")){status("Избери изображение за наслагване.");return;}if(overlayUrl)URL.revokeObjectURL(overlayUrl);overlayUrl=URL.createObjectURL(file);overlayImage.src=overlayUrl;overlayImage.hidden=false;status("Изображението е добавено като наслагване.");}
  overlayInput.addEventListener("change",()=>{addOverlay(overlayInput.files&&overlayInput.files[0]);overlayInput.value="";});
- function format(){const v=prompt("Избери формат:\n1 — Оригинален\n2 — Портрет 9:16\n3 — Квадрат 1:1\n4 — Пейзаж 16:9","1");if(v===null)return;formatMode=({"1":"original","2":"portrait","3":"square","4":"landscape"})[v]||formatMode;preview.classList.remove("format-square","format-portrait","format-landscape");if(formatMode!=="original")preview.classList.add("format-"+formatMode);status("Форматът е променен.");}
- root.querySelectorAll("[data-lane-subtool]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.laneSubtool;if(t==="stickers")addSticker();if(t==="media"){status("Отварям AI Video Generator.");if(typeof window.openStudioSection==="function")window.openStudioSection("studio");}if(t==="avatar"){status("Отварям AI Image Generator.");if(typeof window.openStudioSection==="function")window.openStudioSection("imageStudio");}if(t==="format")format();}));
- root.querySelectorAll("[data-lane-tool]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.laneTool;if(t==="audio")audioInput.click();if(t==="text"||t==="captions")editText(t==="captions"?"Въведи надпис:":"Въведи текст:");if(t==="overlay")overlayInput.click();if(t==="edit"){const v=prompt("Редактиране:\n1 — Завърти надясно\n2 — Огледално\n3 — Нулирай","1");const el=$("laneCapcutImage").hidden?$("laneCapcutVideo"):$("laneCapcutImage");if(v==="1"){const n=(Number(el.dataset.rotation)||0)+90;el.dataset.rotation=n;el.style.transform="rotate("+n+"deg)";status("Медията е завъртяна.");}if(v==="2"){el.style.transform=el.style.transform.includes("scaleX(-1)")?"":"scaleX(-1)";status("Огледалният режим е променен.");}if(v==="3"){["laneCapcutImage","laneCapcutVideo"].forEach(id=>{const x=$(id);x.style.transform="";x.dataset.rotation="0";});status("Трансформацията е нулирана.");}}}));
+ function format(){
+  const v=prompt("Избери формат:\n1 — Оригинален\n2 — Портрет 9:16\n3 — Квадрат 1:1\n4 — Пейзаж 16:9","1");
+  if(v===null)return;formatMode=({"1":"original","2":"portrait","3":"square","4":"landscape"})[v]||formatMode;
+  preview.classList.remove("format-square","format-portrait","format-landscape");if(formatMode!=="original")preview.classList.add("format-"+formatMode);status("Форматът е променен.");
+ }
+ root.querySelectorAll("[data-lane-subtool]").forEach(b=>b.addEventListener("click",()=>{
+  const t=b.dataset.laneSubtool;
+  if(t==="adjust"){status("Плъзни текста директно върху прегледа. Дръпни златната дръжка в долния десен ъгъл, за да го увеличиш или намалиш.");}
+  if(t==="format")format();
+ }));
+ root.querySelectorAll("[data-lane-tool]").forEach(b=>b.addEventListener("click",()=>{
+  const t=b.dataset.laneTool;if(t==="audio")audioInput.click();
+  if(t==="text"||t==="captions")openTextEditor();
+  if(t==="overlay")overlayInput.click();
+ }));
  const vid=$("laneCapcutVideo"),play=$("laneCapcutPlay");
- if(vid&&play){vid.addEventListener("play",()=>{if(audio.src){audio.currentTime=Math.min(vid.currentTime||0,audio.duration||0);audio.play().catch(()=>{});}});vid.addEventListener("pause",()=>audio.pause());vid.addEventListener("seeking",()=>{if(audio.src&&Number.isFinite(audio.duration))audio.currentTime=Math.min(vid.currentTime,audio.duration);});}
+ if(vid&&play){
+  vid.addEventListener("play",()=>{if(audio.src){audio.currentTime=Math.min(vid.currentTime||0,audio.duration||0);audio.play().catch(()=>{});}});
+  vid.addEventListener("pause",()=>audio.pause());
+  vid.addEventListener("seeking",()=>{if(audio.src&&Number.isFinite(audio.duration))audio.currentTime=Math.min(vid.currentTime,audio.duration);});
+ }
  window.__laneCapcutDrawOverlays=function(ctx,w,h){
-  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.save();
   if(textValue){
-   const size=Math.max(18,Math.min(58,w*.055)),lines=textValue.split("\\n").slice(0,4),lineH=size*1.2;
-   const vertical=textPosition.startsWith("top")?h*.12:textPosition.startsWith("bottom")?h*.88:h*.5;
-   const horizontal=textPosition.endsWith("left")?w*.08:textPosition.endsWith("right")?w*.92:w*.5;
-   const align=textPosition.endsWith("left")?"left":textPosition.endsWith("right")?"right":"center";
-   ctx.font="900 "+size+"px Arial,sans-serif";ctx.textAlign=align;ctx.textBaseline="middle";
-   const maxLine=Math.max(1,...lines.map(line=>ctx.measureText(line).width)),pad=size*.34,boxW=Math.min(w*.86,maxLine+pad*2),boxH=lines.length*lineH+pad*1.4;
-   const boxX=align==="left"?horizontal-pad:align==="right"?horizontal-boxW+pad:horizontal-boxW/2;
-   const boxY=vertical-boxH/2;
-   ctx.fillStyle="rgba(5,5,5,.86)";ctx.strokeStyle="#c5a15b";ctx.lineWidth=Math.max(1,w*.0025);
+   const scale=w/Math.max(1,preview.clientWidth),size=Math.max(14,textFontSize*scale),lines=textValue.split("\\n").slice(0,6),lineH=size*1.2,pad=size*.34;
+   ctx.font="900 "+size+"px Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   const maxLine=Math.max(1,...lines.map(line=>ctx.measureText(line).width)),boxW=Math.min(w*.9,maxLine+pad*2),boxH=lines.length*lineH+pad*1.4;
+   const x=w*textX/100,y=h*textY/100,boxX=Math.max(0,Math.min(w-boxW,x-boxW/2)),boxY=Math.max(0,Math.min(h-boxH,y-boxH/2));
+   ctx.fillStyle="rgba(5,5,5,.88)";ctx.strokeStyle="#c5a15b";ctx.lineWidth=Math.max(1,w*.0025);
    ctx.beginPath();ctx.roundRect(boxX,boxY,boxW,boxH,Math.max(6,size*.16));ctx.fill();ctx.stroke();
-   ctx.fillStyle="#f0d99e";lines.forEach((line,i)=>{const x=align==="left"?horizontal:align==="right"?horizontal:horizontal;ctx.fillText(line,x,vertical+(i-(lines.length-1)/2)*lineH,boxW-pad*2);});
+   ctx.fillStyle="#f0d99e";lines.forEach((line,i)=>ctx.fillText(line,x,y+(i-(lines.length-1)/2)*lineH,boxW-pad*2));
   }
-  if(stickerValue){ctx.font=Math.min(100,w*.14)+"px sans-serif";ctx.fillStyle="#fff";ctx.fillText(stickerValue,w/2,h*.32);}
-  if(overlayImage.complete&&overlayImage.naturalWidth){const maxW=w*.42,maxH=h*.42,scale=Math.min(maxW/overlayImage.naturalWidth,maxH/overlayImage.naturalHeight);const ow=overlayImage.naturalWidth*scale,oh=overlayImage.naturalHeight*scale;ctx.drawImage(overlayImage,(w-ow)/2,(h-oh)/2,ow,oh);}
+  if(overlayImage&&overlayImage.complete&&overlayImage.naturalWidth){
+   const maxW=w*.42,maxH=h*.42,scale=Math.min(maxW/overlayImage.naturalWidth,maxH/overlayImage.naturalHeight),ow=overlayImage.naturalWidth*scale,oh=overlayImage.naturalHeight*scale;
+   ctx.drawImage(overlayImage,(w-ow)/2,(h-oh)/2,ow,oh);
+  }
   ctx.restore();
  };
  window.addEventListener("beforeunload",()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);if(overlayUrl)URL.revokeObjectURL(overlayUrl);});
