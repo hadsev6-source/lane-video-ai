@@ -2447,6 +2447,14 @@ body{background:#050505!important}
         <div class="lane-capcut-track-label">АУДИО</div><div class="lane-capcut-track-area lane-capcut-empty-track">＋ Добави аудио</div>
         <div class="lane-capcut-track-label">ТЕКСТ</div><div class="lane-capcut-track-area lane-capcut-empty-track">＋ Добави текст</div>
       </div>
+      <div class="lane-capcut-subtools" id="laneCapcutSubtools" aria-label="Инструменти за редактиране">
+        <button type="button" data-lane-subtool="filters"><span>◉</span>Филтри</button>
+        <button type="button" data-lane-subtool="adjust"><span>☷</span>Настройка</button>
+        <button type="button" data-lane-subtool="stickers"><span>◔</span>Стикери</button>
+        <button type="button" data-lane-subtool="media"><span>▣</span>AI медия</button>
+        <button type="button" data-lane-subtool="avatar"><span>▧</span>AI аватар</button>
+        <button type="button" data-lane-subtool="format"><span>□</span>Формат</button>
+      </div>
       <div class="lane-capcut-footer-tools">
         <button type="button" class="active" data-lane-tool="edit"><span>✂</span>Редактиране</button>
         <button type="button" data-lane-tool="audio"><span>♫</span>Аудио</button>
@@ -7266,7 +7274,82 @@ function closeDanceStudioPreview(){
  .lane-capcut-footer-tools button{flex-basis:61px}
 }
 </style>
-
+<style id="lane-capcut-gold-compact-overrides">
+.lane-capcut-section{max-width:980px;padding:clamp(22px,3vw,38px) 4%;color:#f2eee6}
+.lane-capcut-heading{align-items:center;margin-bottom:12px}
+.lane-capcut-eyebrow{color:#d8b66d;font-size:9px;letter-spacing:.16em;margin-bottom:5px}
+.lane-capcut-heading h2{font-size:clamp(20px,3vw,27px);letter-spacing:-.02em}
+.lane-capcut-heading h2 span{color:#d8b66d}
+.lane-capcut-heading p{margin-top:5px;font-size:12px;color:#a9a39a}
+.lane-capcut-import,.lane-capcut-export{padding:8px 11px;border:1px solid #9a783b;border-radius:7px;background:#090909;color:#e5c77e;font-size:11px;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff08;min-height:34px}
+.lane-capcut-import:hover,.lane-capcut-export:not(:disabled):hover{background:#211a0d;color:#ffe3a0;border-color:#d8b66d}
+.lane-capcut-workspace{border:1px solid #514126;border-radius:11px;background:#090909;box-shadow:0 10px 30px #0008}
+.lane-capcut-topbar{min-height:40px;padding:6px 10px;gap:9px;background:#101010;border-bottom:1px solid #352b1b}
+.lane-capcut-project{font-size:9px;letter-spacing:.08em}
+.lane-capcut-project i{width:6px;height:6px;background:#c7a45e;box-shadow:0 0 7px #c7a45e}
+.lane-capcut-media-kind{font-size:9px;color:#a99b7c}
+.lane-capcut-export{padding:6px 10px;min-height:29px;font-size:10px}
+.lane-capcut-preview-wrap{max-width:540px;padding:10px 12px 9px}
+.lane-capcut-preview{height:clamp(230px,48vw,450px);border:1px solid #28231a;border-radius:5px;background:#030303}
+.lane-capcut-preview-mark{top:7px;left:7px;border-color:#8f7445;color:#d9bd80;background:#000b;font-size:8px}
+.lane-capcut-empty{gap:7px}
+.lane-capcut-empty>span{width:42px;height:42px;border:1px solid #b18a48;border-radius:10px;color:#d8b66d;font-size:27px}
+.lane-capcut-empty strong{font-size:13px;color:#e8e1d3}
+.lane-capcut-empty small{font-size:9px;color:#948b7c}
+.lane-capcut-empty button{padding:7px 11px;border:1px solid #9a783b;border-radius:6px;background:#090909;color:#e5c77e;font-size:10px}
+.lane-capcut-preview-controls{min-height:34px;gap:8px;color:#aaa08e;font-size:10px}
+#laneCapcutPlay{width:25px;height:25px;border:1px solid #78613a;background:#111;color:#e4c47a;font-size:10px}
+#laneCapcutReset{padding:4px 7px;border:1px solid #514126;border-radius:5px;color:#d9bd80;font-size:9px;background:#0a0a0a}
+#laneCapcutEffectLabel{color:#d9bd80;font-size:9px}
+.lane-capcut-intensity{padding:9px 11px 6px;border:1px solid #4b3b22;border-radius:7px;background:#101010}
+.lane-capcut-slider-heading{margin-bottom:4px;font-size:10px;color:#ded6c8}
+.lane-capcut-slider-heading output{color:#e0bf76}
+.lane-capcut-intensity input{height:18px;accent-color:#c8a45c}
+.lane-capcut-slider-scale{font-size:8px;color:#847c6d}
+.lane-capcut-editor{padding:10px 10px 7px;border-top:1px solid #302719;background:#101010}
+.lane-capcut-effect-tabs{gap:5px;padding-bottom:8px}
+.lane-capcut-effect-tabs button{padding:6px 10px;border:1px solid #4b3d27;border-radius:16px;background:#090909;color:#b8ad98;font-size:10px}
+.lane-capcut-effect-tabs button.active{border-color:#b99756;background:#211a0d;color:#f0d99e}
+.lane-capcut-effects-list{gap:7px;padding:1px 1px 9px}
+.lane-capcut-effect{flex-basis:68px;gap:5px;padding:4px;border:1px solid #403725;border-radius:7px;background:#090909;color:#d7cdb9}
+.lane-capcut-effect.active{border:1px solid #c5a15b;background:#1a150c;box-shadow:0 0 8px #c5a15b20}
+.lane-capcut-effect-swatch{height:38px;border-radius:4px;background:linear-gradient(135deg,#171717,#4b412e);color:#d8b66d;font-size:17px}
+.lane-capcut-effect strong{font-size:9px}
+.lane-capcut-timeline-head{margin:8px 0 6px;color:#a99d87;font-size:8px}
+.lane-capcut-timeline-head strong{color:#e3d6b9}
+.lane-capcut-timeline{grid-template-columns:42px minmax(0,1fr);gap:5px 7px}
+.lane-capcut-track-label{font-size:8px;color:#a89570}
+.lane-capcut-track-area{min-height:29px;border-radius:4px;background:#191919}
+.lane-capcut-clip{min-height:29px;padding:0 7px;border:1px solid #806538;border-radius:4px;background:linear-gradient(90deg,#292216,#44351d);color:#e6d2a4;font-size:9px}
+.lane-capcut-clip.has-media{background-color:#282115;background-repeat:repeat-x;background-size:auto 100%;background-position:left center}
+.lane-capcut-empty-track{padding:0 8px;border-color:#3a3326;background:#141414;color:#8f846e;font-size:9px}
+.lane-capcut-track-area input{height:5px;accent-color:#c8a45c}
+.lane-capcut-subtools{display:flex;gap:4px;overflow-x:auto;padding:8px 0 9px;border-top:1px solid #2e281d;border-bottom:1px solid #2e281d;scrollbar-width:none}
+.lane-capcut-subtools button{flex:1 0 66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:49px;padding:5px 3px;border:1px solid transparent;border-radius:6px;background:#080808;color:#bfb39a;font-size:9px;white-space:nowrap;cursor:pointer}
+.lane-capcut-subtools button span{font-size:18px;line-height:1;color:#d8b66d}
+.lane-capcut-subtools button:active,.lane-capcut-subtools button.active{border-color:#8f7445;background:#1b160d;color:#f0d99e}
+.lane-capcut-footer-tools{justify-content:space-between;gap:3px;overflow-x:auto;margin:0 -3px;padding:8px 0 2px;border-top:0;scrollbar-width:none}
+.lane-capcut-footer-tools button{flex:1 0 54px;gap:4px;padding:4px 2px;border:1px solid transparent;border-radius:6px;background:#080808;color:#bdb29e;font-size:9px;white-space:nowrap}
+.lane-capcut-footer-tools button span{font-size:18px;color:#d8b66d}
+.lane-capcut-footer-tools button.active,.lane-capcut-footer-tools button.active span{color:#f0d99e}
+.lane-capcut-footer-tools button.active{border-color:#78613a;background:#1b160d}
+.lane-capcut-status{min-height:13px;margin:6px 2px 0;color:#9c907a;font-size:9px}
+.lane-capcut-workspace:not(.has-media) .lane-capcut-editor,.lane-capcut-workspace:not(.has-media) .lane-capcut-preview-controls,.lane-capcut-workspace:not(.has-media) .lane-capcut-intensity{display:none}
+.lane-capcut-workspace:not(.has-media) .lane-capcut-preview{height:230px}
+.lane-capcut-preview.square-format{height:auto;aspect-ratio:1/1;max-height:430px}
+@media(max-width:650px){
+ .lane-capcut-section{padding:22px 3%}
+ .lane-capcut-heading{gap:9px}
+ .lane-capcut-heading p{font-size:11px}
+ .lane-capcut-import{padding:7px 9px;font-size:10px;min-height:31px}
+ .lane-capcut-preview-wrap{padding:8px 8px 7px}
+ .lane-capcut-preview{height:min(58vh,410px);min-height:220px}
+ .lane-capcut-editor{padding:8px 7px 6px}
+ .lane-capcut-subtools button{flex-basis:62px;min-height:46px;font-size:8px}
+ .lane-capcut-footer-tools button{flex-basis:50px;font-size:8px}
+ .lane-capcut-footer-tools button span{font-size:17px}
+}
+</style>
 <script id="lane-capcut-effects-script">
 (function(){
  "use strict";
@@ -7361,7 +7444,14 @@ function closeDanceStudioPreview(){
  video.addEventListener("timeupdate",setTimeline);
  video.addEventListener("ended",()=>{$("laneCapcutPlay").textContent="▶";setTimeline();});
  $("laneCapcutSeek").addEventListener("input",()=>{if(mediaType==="video"&&Number.isFinite(video.duration))video.currentTime=Number($("laneCapcutSeek").value);});
- document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll("[data-lane-subtool]").forEach(button=>button.addEventListener("click",()=>{
+  const tool=button.dataset.laneSubtool;document.querySelectorAll("[data-lane-subtool]").forEach(b=>b.classList.toggle("active",b===button));
+  if(tool==="filters"){category="filters";document.querySelectorAll("[data-lane-capcat]").forEach(b=>b.classList.toggle("active",b.dataset.laneCapcat==="filters"));renderEffects();status.textContent="Избери филтър от лентата с ефекти.";}
+  else if(tool==="adjust"){$("laneCapcutIntensity").scrollIntoView({behavior:"smooth",block:"center"});status.textContent="Настрой силата на ефекта с плъзгача.";}
+  else if(tool==="format"){const preview=$("laneCapcutPreview");preview.classList.toggle("square-format");status.textContent=preview.classList.contains("square-format")?"Формат 1:1":"Формат по подразбиране";}
+  else status.textContent=tool==="stickers"?"Меню Стикери.":"Инструментът е видим в менюто, но функцията му още не е активирана.";
+}));
+document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventListener("click",()=>{
   activeTab=button.dataset.laneTool;document.querySelectorAll("[data-lane-tool]").forEach(b=>b.classList.toggle("active",b===button));
   if(activeTab==="effects"||activeTab==="edit"){document.querySelector(".lane-capcut-effect-tabs").scrollIntoView({behavior:"smooth",block:"nearest"});status.textContent=activeTab==="effects"?"Избери ефект от лентата по-горе.":"Редактирай клипа чрез ефекти и интензитет.";}
   else status.textContent="Инструментът "+button.textContent.trim()+" ще бъде добавен в следваща версия на редактора.";
