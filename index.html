@@ -7866,6 +7866,16 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!output||!output.blob||!output.blob.size){status.textContent="Първо експортирай готовия проект, за да го споделиш.";return;}
   const platform=event&&event.currentTarget&&event.currentTarget.dataset?event.currentTarget.dataset.share:"other";
   const file=new File([output.blob],output.name||"lane-ai-video.webm",{type:output.blob.type||"video/webm"});
+  // Instagram and TikTok should open their own sites directly, not the generic share sheet.
+  if(platform==="instagram"||platform==="tiktok"){
+   const target=platform==="instagram"?"https://www.instagram.com/":"https://www.tiktok.com/upload";
+   const destination=window.open(target,"_blank");
+   const downloadUrl=URL.createObjectURL(output.blob);
+   const a=document.createElement("a");a.href=downloadUrl;a.download=output.name||"lane-ai-video.webm";document.body.appendChild(a);a.click();a.remove();
+   status.textContent=destination?"Отворих "+(platform==="instagram"?"Instagram":"TikTok")+" в нов раздел и изтеглих готовия файл. Ако браузърът няма активна сесия, влез в акаунта си; след това прикачи файла и потвърди публикуването.":"Браузърът блокира новия раздел. Разреши изскачащите прозорци за този сайт; готовият файл е изтеглен.";
+   setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
+   return;
+  }
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    try{await navigator.share({files:[file],title:"LANE AI STUDIO",text:"Създадено с LANE AI STUDIO"});status.textContent="Избери приложението, в което да публикуваш готовия файл.";return;}
    catch(error){if(error&&error.name==="AbortError")return;console.warn("Native file share failed",error);}
