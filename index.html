@@ -7733,6 +7733,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    if(capture)capture.getAudioTracks().forEach(track=>stream.addTrack(track));
    if(window.__laneCapcutGetAudioTrack){const audioTrack=window.__laneCapcutGetAudioTrack();if(audioTrack)stream.addTrack(audioTrack);}
   }catch(e){}
+  if(audioContext&&audioContext.state==="suspended"){try{await audioContext.resume();}catch(e){}}
   const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
   let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(e){status.textContent="Неуспешно стартиране на видео експорта.";stream.getTracks().forEach(t=>t.stop());return;}
   const chunks=[];recording=true;exportButton.disabled=true;exportButton.textContent="Експортиране…";
@@ -7773,6 +7774,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   };
   const finish=()=>{
    if(!recording)return;recording=false;audio.pause();audioPreviewMode=false;cancelAnimationFrame(raf);
+   audio.removeEventListener("timeupdate",stopAtCut);
    if(recorder.state!=="inactive")recorder.stop();
   };
   const stopAtCut=()=>{if(audio.currentTime>=audioSourceEnd-.04)finish();};
@@ -7934,7 +7936,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  function updateAudioControls(){
   if(!audioDuration())return;
   $("laneCapcutAudioPanel").hidden=false;
-  $("laneCapcutAudioFileName").textContent=$("laneCapcutAudioTrack").textContent.replace(/^♫\\s*/,"");
+  $("laneCapcutAudioFileName").textContent=$("laneCapcutAudioTrack").textContent.slice(2);
   updateAudioEndFromVideo();drawAudioTimeline();
   if(mediaType==="image")$("laneCapcutPlay").disabled=false;
  }
@@ -7946,7 +7948,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   audioUrl=URL.createObjectURL(file);audioSourceStart=0;audioSourceEnd=0;audioTimelineStart=0;audioWaveBuffer=null;
   $("laneCapcutAudioTrack").textContent="♫ "+file.name;$("laneCapcutAudioTrack").classList.add("has-media");
   $("laneCapcutAudioPanel").hidden=false;$("laneCapcutAudioFileName").textContent=file.name;
-  $("laneCapcutAudioStartValue").textContent="00:00";$("laneCapcutAudioPreviewStatus")?.remove?.();
+  $("laneCapcutAudioStartValue").textContent="00:00";
   audio.preload="auto";
   const ready=()=>{
    if(!audioDuration())return;
