@@ -7899,7 +7899,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   }
   exportButton.click();
   status.textContent=platform==="other"?"Подготвям файла. След изтеглянето използвай менюто за споделяне на телефона.":"Отворих избраната платформа и подготвям файла. След изтеглянето го прикачи там ръчно.";
-
+ }
  if(shareFileButton)shareFileButton.addEventListener("click",shareExportedVideo);
  socialButtons.forEach(button=>button.addEventListener("click",shareExportedVideo));
  const saveFileButton=$("laneCapcutSaveFile");
