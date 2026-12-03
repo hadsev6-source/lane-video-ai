@@ -7659,14 +7659,25 @@ body.lane-capcut-editor-open{overflow:hidden!important}
    return;
   }
   if(mediaType==="image"&&audio.src){
-   if(audio.paused){
-    const state=window.__laneCapcutAudioState;
-    if(!audioStartConfirmed){status.textContent="Първо избери началото на песента и натисни „Потвърди началото“.";return;}
-    if(state)state.previewMode=true;
-    if(audio.currentTime<audioSourceStart-.04||audio.currentTime>=audioSourceEnd-.04)audio.currentTime=audioSourceStart;
-    if(state&&state.context&&state.context.state==="suspended")state.context.resume().catch(()=>{});
-    audio.play().then(()=>{$("laneCapcutPlay").textContent="Ⅱ";}).catch(()=>{if(state)state.previewMode=false;status.textContent="Браузърът не разреши възпроизвеждането на избрания откъс.";});
-   }else{audio.pause();if(window.__laneCapcutAudioState)window.__laneCapcutAudioState.previewMode=false;$("laneCapcutPlay").textContent="▶";}
+   const state=window.__laneCapcutAudioState;
+   if(!state||!state.startConfirmed){status.textContent="Първо избери началото на песента и натисни „Потвърди началото“.";return;}
+   if(!audio.paused){
+    audio.pause();state.previewMode=false;$("laneCapcutPlay").textContent="▶";return;
+   }
+   const start=state.sourceStart,end=state.sourceEnd;
+   if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){status.textContent="Избраният аудио откъс не е валиден.";return;}
+   state.previewMode=true;
+   const beginPlayback=async()=>{
+    try{
+     if(state.context&&state.context.state==="suspended")await state.context.resume();
+     await audio.play();$("laneCapcutPlay").textContent="Ⅱ";
+    }catch(error){state.previewMode=false;$("laneCapcutPlay").textContent="▶";status.textContent="Браузърът не разреши възпроизвеждането. Натисни отново ▶.";}
+   };
+   if(audio.currentTime<start-.04||audio.currentTime>=end-.04){
+    audio.pause();audio.currentTime=start;
+    if(Math.abs(audio.currentTime-start)<.03)beginPlayback();
+    else audio.addEventListener("seeked",beginPlayback,{once:true});
+   }else beginPlayback();
   }
  });
  video.addEventListener("timeupdate",()=>{setTimeline();syncAudioWithVideo();});
@@ -7884,6 +7895,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   $("laneCapcutTextTrack").textContent=v?"ТЕКСТ: "+v.slice(0,34):"＋ Добави текст";
   $("laneCapcutTextTrack").classList.toggle("has-media",!!v);
   textOverlay.classList.toggle("has-text",!!v);
+  preview.classList.toggle("lane-capcut-text-editing",!!v);
  }
  function openTextEditor(){textInput.value=textValue;textModal.hidden=false;window.setTimeout(()=>textInput.focus(),30);}
  function closeTextEditor(){textModal.hidden=true;}
@@ -7897,36 +7909,41 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  });
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!textModal.hidden)closeTextEditor();});
  const textPointers=new Map();let pinchState=null,moveState=null;
- textOverlay.addEventListener("pointerdown",e=>{
-  if(!textValue||e.target.classList.contains("lane-capcut-text-resize"))return;
-  e.preventDefault();textPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  try{textOverlay.setPointerCapture(e.pointerId);}catch(error){}
+ let resizeDrag=null;
+ preview.addEventListener("pointerdown",e=>{
+  if(!textValue||e.pointerType!=="touch")return;
+  textPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{preview.setPointerCapture(e.pointerId);}catch(error){}
   if(textPointers.size>=2){
+   e.preventDefault();
    const pts=Array.from(textPointers.values()),dx=pts[0].x-pts[1].x,dy=pts[0].y-pts[1].y;
    pinchState={distance:Math.max(1,Math.hypot(dx,dy)),font:textFontSize};moveState=null;
-  }else{moveState={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:textX,y:textY};pinchState=null;}
- });
- textOverlay.addEventListener("pointermove",e=>{
+  }else if(e.target===textOverlay||textOverlay.contains(e.target)){
+   e.preventDefault();
+   moveState={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:textX,y:textY};pinchState=null;
+  }
+ },{passive:false});
+ preview.addEventListener("pointermove",e=>{
   if(!textPointers.has(e.pointerId))return;
   textPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(textPointers.size>=2){
+   e.preventDefault();
    const pts=Array.from(textPointers.values()),dx=pts[0].x-pts[1].x,dy=pts[0].y-pts[1].y;
    if(!pinchState)pinchState={distance:Math.max(1,Math.hypot(dx,dy)),font:textFontSize};
    const distance=Math.max(1,Math.hypot(dx,dy));
-   textFontSize=Math.max(12,Math.min(140,pinchState.font*distance/pinchState.distance));updateTextGeometry();
+   textFontSize=Math.max(12,Math.min(180,pinchState.font*distance/pinchState.distance));updateTextGeometry();
   }else if(moveState&&moveState.pointerId===e.pointerId){
    const rect=preview.getBoundingClientRect();
    textX=Math.max(3,Math.min(97,moveState.x+(e.clientX-moveState.startX)/rect.width*100));
    textY=Math.max(5,Math.min(95,moveState.y+(e.clientY-moveState.startY)/rect.height*100));updateTextGeometry();
   }
- });
+ },{passive:false});
  const stopDrag=e=>{
   textPointers.delete(e.pointerId);
   if(textPointers.size===1){const [id,pt]=Array.from(textPointers.entries())[0];moveState={pointerId:id,startX:pt.x,startY:pt.y,x:textX,y:textY};pinchState=null;}
-  else if(!textPointers.size){moveState=null;pinchState=null;status("Позицията и размерът на текста са обновени.");}
+  else if(!textPointers.size){moveState=null;pinchState=null;}
  };
- textOverlay.addEventListener("pointerup",stopDrag);textOverlay.addEventListener("pointercancel",stopDrag);
- let resizeDrag=null;
+ preview.addEventListener("pointerup",stopDrag);preview.addEventListener("pointercancel",stopDrag);
  textOverlay.addEventListener("pointerdown",e=>{
   if(!e.target.classList.contains("lane-capcut-text-resize"))return;
   e.preventDefault();e.stopPropagation();resizeDrag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,font:textFontSize};
@@ -7935,9 +7952,9 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  textOverlay.addEventListener("pointermove",e=>{
   if(!resizeDrag||resizeDrag.pointerId!==e.pointerId)return;
   const scale=Math.max(.35,Math.min(3,1+((e.clientX-resizeDrag.startX)+(e.clientY-resizeDrag.startY))/150));
-  textFontSize=Math.max(12,Math.min(140,resizeDrag.font*scale));updateTextGeometry();
+  textFontSize=Math.max(12,Math.min(180,resizeDrag.font*scale));updateTextGeometry();
  });
- const stopResize=e=>{if(resizeDrag&&resizeDrag.pointerId===e.pointerId){resizeDrag=null;status("Размерът на текста е променен пропорционално.");}};
+ const stopResize=e=>{if(resizeDrag&&resizeDrag.pointerId===e.pointerId)resizeDrag=null;};
  textOverlay.addEventListener("pointerup",stopResize);textOverlay.addEventListener("pointercancel",stopResize);
  function audioDuration(){return Number.isFinite(audio.duration)?audio.duration:0;}
  function fmt(seconds){
@@ -8008,6 +8025,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   get sourceStart(){return audioSourceStart;},set sourceStart(value){audioSourceStart=value;},
   get sourceEnd(){return audioSourceEnd;},set sourceEnd(value){audioSourceEnd=value;},
   get previewMode(){return audioPreviewMode;},set previewMode(value){audioPreviewMode=!!value;},
+  get startConfirmed(){return audioStartConfirmed;},set startConfirmed(value){audioStartConfirmed=!!value;},
   get context(){return audioContext;}
  };
  window.__laneCapcutGetImageDuration=()=>imageClipDuration;
@@ -8072,7 +8090,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const audioPreviewToggle=$("laneCapcutAudioPreviewToggle"),audioPreviewSeek=$("laneCapcutAudioPreviewSeek");
  function updateAudioPreviewControls(){
   const total=audioDuration(),current=Math.min(total,audio.currentTime||0);
-  if(audioPreviewSeek&&total>0){audioPreviewSeek.min=String(audioStartConfirmed?audioSourceStart:0);audioPreviewSeek.max=String(total);audioPreviewSeek.value=String(current);}
+  if(audioPreviewSeek&&total>0){audioPreviewSeek.min=String(audioStartConfirmed?audioSourceStart:0);audioPreviewSeek.max=String(audioStartConfirmed?audioSourceEnd:total);audioPreviewSeek.value=String(current);}
   const currentLabel=$("laneCapcutAudioPreviewCurrent"),durationLabel=$("laneCapcutAudioPreviewDuration");
   if(currentLabel)currentLabel.textContent=fmt(current);
   if(durationLabel&&total>0)durationLabel.textContent=fmt(total);
@@ -8338,3 +8356,9 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 </body>
 </html>
 
+
+<style id="lane-capcut-mobile-pinch-fix">
+#lane-capcut-effects .lane-capcut-preview.lane-capcut-text-editing{touch-action:none!important}
+#lane-capcut-effects .lane-capcut-preview.lane-capcut-text-editing .lane-capcut-text-overlay{touch-action:none!important;pointer-events:auto!important}
+#lane-capcut-effects .lane-capcut-text-resize{width:34px!important;height:34px!important;right:-12px!important;bottom:-12px!important;font-size:19px!important;z-index:10!important}
+</style>
