@@ -804,22 +804,6 @@ hr,.divider { border-color:#80601e !important; }
 
 
 
-/* Per-user social account connections */
-.social-connect-panel{max-width:760px;margin:22px auto 0;padding:20px;border:1px solid #76552e;border-radius:14px;background:linear-gradient(145deg,#19130b,#080808);text-align:center}
-.social-connect-panel h3{margin:0 0 8px;color:#f5d77e}
-.social-connect-panel p{color:#cbbd9d;font-size:13px;line-height:1.55}
-.social-connect-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px 0}
-.social-connect-btn{border:1px solid #b98a37;border-radius:9px;padding:10px 15px;background:#201707;color:#ffe4a0;font-weight:700;cursor:pointer}
-.social-connect-btn:hover{background:#38240b}
-.social-connect-btn.secondary{background:#111;border-color:#55442c;color:#ddd}
-.social-connected-accounts{display:grid;gap:8px;margin-top:12px}
-.social-account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #49371f;border-radius:9px;background:#100d08;text-align:left}
-.social-account-row strong{color:#fff0c8;font-size:13px}
-.social-account-row small{display:block;color:#a99b7c;font-size:11px;margin-top:3px}
-.social-account-row button{border:1px solid #76552e;border-radius:7px;background:#1a1208;color:#e8c987;padding:6px 9px;cursor:pointer}
-.social-connect-note{font-size:11px!important;color:#9e927a!important;margin-top:14px}
-@media(max-width:600px){.social-connect-panel{padding:14px}.social-connect-btn{flex:1 1 42%;font-size:12px}.social-account-row{align-items:flex-start}}
-
 /* Clean, understated LANE AI STUDIO wordmark */
 header.site-header > div.logo {
   display:inline-flex !important;
@@ -2619,19 +2603,7 @@ body{background:#050505!important}
 
 <!-- Removed duplicate promotional studio cards; the functional studio workspaces remain below. -->
 
-<div id="studioWorkspaceModal" class="studio-workspace-modal" aria-hidden="true">
-  <div class="studio-workspace-dialog" role="dialog" aria-modal="true" aria-label="Studio workspace">
-    <div class="studio-workspace-toolbar"><strong id="studioWorkspaceTitle">LANE STUDIO</strong><button type="button" class="studio-workspace-close" onclick="closeStudioWorkspace()">CLOSE ✕</button></div>
-    <section class="section" id="musicGenerator">
-<details class="studio-accordion"><summary class="studio-strip-hidden">AI Music Generator</summary>
-<p class="section-description">Create a song concept with genre, mood, vocals, language, tempo and lyrics preferences.</p>
-<div class="panel">
-<div class="notice" id="songPricePreview" style="display:none" aria-live="polite"></div>
-<div class="field"><label for="songTitle">Song Title (Optional)</label><input id="songTitle" placeholder="Give your song a title"/></div>
-<div class="form-grid">
-<div class="field"><label for="songGenre">Music Genre / Style</label><select id="songGenre">
-<optgroup label="Pop &amp; Mainstream">
-<option>Pop</option><option>Dance Pop</option><option>Electropop</option><option>Synth Pop</option><option>K-Pop</option><option>J-Pop</option><option>Teen Pop</option><option>Indie Pop</option><option>Europop</option><option>Latin Pop</option>
+<div id="studioWorkspaceMod</option><option>Europop</option><option>Latin Pop</option>
 </optgroup>
 <optgroup label="Balkan &amp; Folk">
 <option>Bulgarian Pop-Folk</option><option>Traditional Bulgarian</option><option>Balkan Folk</option><option>Serbian Folk</option><option>Greek Music</option><option>Oriental</option><option>Arabesque</option><option>Turkish Pop</option><option>Romanian Manele</option>
@@ -3645,78 +3617,7 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         remove.addEventListener("click", async () => {
           if (!confirm("Disconnect " + account.account_name + " from your LANE account?")) return;
           try {
-            await socialOAuthRequest({ action: "disconnect", connectionId: account.id });
-            await refreshLaneSocialAccounts();
-          } catch (error) { setSocialConnectStatus(error?.message || "Could not disconnect account."); }
-        });
-        row.append(info, remove);
-        list.append(row);
-      });
-    } catch (error) {
-      setSocialConnectStatus(error?.message || "Sign in to view your connected accounts.");
-    }
-  }
-  window.connectLaneSocial = connectLaneSocial;
-  window.refreshLaneSocialAccounts = refreshLaneSocialAccounts;
-  if (new URLSearchParams(location.search).has("social_connected")) {
-    const provider = new URLSearchParams(location.search).get("social_connected");
-    setTimeout(() => {
-      setSocialConnectStatus("Successfully connected " + (provider || "social") + ". Loading your accounts...");
-      refreshLaneSocialAccounts();
-      history.replaceState({}, "", location.pathname + location.hash);
-    }, 500);
-  } else if (new URLSearchParams(location.search).has("social_error")) {
-    const message = new URLSearchParams(location.search).get("social_message") || "The connection could not be completed.";
-    setTimeout(() => setSocialConnectStatus(message), 500);
-  }
-  window.laneDancerReferencePhoto = null;
-  let currentFiles = [];
-  let currentVideoFiles = [];
-  let currentImageFiles = [];
-  let currentAudioUrl = null;
-  let deletingFile = false;
-
-  let laneActivityTimer = null;
-  let laneActivityBusy = false;
-  let laneActivitySeen = new Set();
-  async function refreshLaneGenerationActivity(){
-    // Do not rebuild My Files on a timer: replacing media elements while
-    // a video is playing interrupts playback on mobile browsers.
-    if(!currentUser || laneActivityBusy) return;
-    laneActivityBusy = true;
-    try {
-      // Library data is refreshed only on open, explicit Refresh, or after
-      // a successful delete/generation action.
-    } finally { laneActivityBusy=false; }
-  }
-  function startLaneGenerationActivity(){
-    if(laneActivityTimer) clearInterval(laneActivityTimer);
-    refreshLaneGenerationActivity();
-    laneActivityTimer=setInterval(refreshLaneGenerationActivity,20000);
-  }
-
-
-
-
-  function setLaneGenerationProgress(container,label,complete=false){
-    if(!container)return;
-    let node=container.querySelector(":scope > .lane-generation-progress");
-    if(!node){node=document.createElement("div");node.className="lane-generation-progress";node.innerHTML='<span class="lane-progress-label"></span><span class="lane-progress-track"><span class="lane-progress-fill"></span></span><span class="lane-progress-check" aria-label="Complete">✓</span>';container.prepend(node);}
-    node.querySelector(".lane-progress-label").textContent=complete?"DONE":(label||"PROCESSING");
-    node.classList.toggle("is-complete",!!complete);
-  }
-
-
-  function openLaneSettings(){
-    if(!currentUser){alert("Please sign in first.");document.getElementById("support")?.scrollIntoView({behavior:"smooth"});return;}
-    const modal=document.getElementById("laneAccountModal"),heading=document.getElementById("laneAccountModalTitle"),body=document.getElementById("laneAccountModalBody");
-    heading.textContent="ACCOUNT SETTINGS";
-    const email=document.createElement("p");email.textContent="Signed in as: "+(currentUser.email||"");
-    const reset=document.createElement("button");reset.className="secondary-btn";reset.textContent="SEND PASSWORD RESET EMAIL";reset.onclick=async()=>{const {error}=await supabaseClient.auth.resetPasswordForEmail(currentUser.email,{redirectTo:SITE_URL});alert(error?"Could not send reset email: "+error.message:"Password reset email sent.");};
-    const signout=document.createElement("button");signout.className="danger-btn";signout.textContent="SIGN OUT";signout.onclick=async()=>{closeAccountHistory();await signOut();};
-    body.replaceChildren(email,reset,signout);modal.classList.add("open");
-  }
-  async function loadLaneNotifications(){
+            await socialOAuthRequest({ action: "disconnect", connectionId: acotifications(){
     const panel=document.getElementById("laneNotifications");if(!panel)return;
     if(!currentUser){panel.innerHTML="<strong>NOTIFICATIONS</strong><p>Sign in to view account activity.</p>";return;}
     panel.innerHTML="<strong>NOTIFICATIONS</strong><p>Loading recent activity...</p>";
@@ -4620,12 +4521,6 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
     if (revision !== authRenderRevision) return;
     currentUser = session?.user || null;
-    if (currentUser) refreshLaneSocialAccounts();
-    else {
-      const socialList = document.getElementById("socialConnectedAccounts");
-      if (socialList) socialList.replaceChildren();
-      setSocialConnectStatus("Sign in to connect your social accounts.");
-    }
 
     if (typeof updateLanePricingMode === "function") updateLanePricingMode();
     if (typeof updateDancePrice === "function") updateDancePrice();
