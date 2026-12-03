@@ -7853,25 +7853,38 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   catch(error){audio.removeEventListener("timeupdate",stopAtCut);finish();status("Браузърът блокира възпроизвеждането на аудиото при експорт.");}
  }
  const shareFileButton=$("laneCapcutShareFile"),saveFileButton=$("laneCapcutSaveFile");
+ const socialButtons=document.querySelectorAll("#lane-capcut-effects .lane-capcut-social");
+ // Keep the controls tappable on mobile; the first tap starts export if needed.
+ if(shareFileButton)shareFileButton.disabled=false;
+ if(saveFileButton)saveFileButton.disabled=false;
+ socialButtons.forEach(button=>button.disabled=false);
+ function startExportIfNeeded(action){
+  if(window.__laneCapcutLastExport)return false;
+  if(exportButton.disabled){status("Експортът вече се изпълнява. Изчакай да приключи и натисни бутона отново.");return true;}
+  status("Стартирам експорта. След като файлът се създаде, натисни бутона отново, за да "+action+".");
+  exportButton.click();
+  return true;
+ }
  function saveExportedFile(){
   const exported=window.__laneCapcutLastExport;
-  if(!exported){status("Първо експортирай готовото видео.");return;}
+  if(!exported){startExportIfNeeded("запазиш файла");return;}
   downloadBlob(exported.blob,exported.name);
   status("Започна запазване на "+exported.name+". Провери папка Downloads / Изтегляния на устройството.");
  }
  if(saveFileButton)saveFileButton.addEventListener("click",saveExportedFile);
  async function shareExportedVideo(){
   const exported=window.__laneCapcutLastExport;
-  if(!exported){status("Първо натисни „Експортирай“, за да създадеш готовия видеофайл.");return;}
+  if(!exported){startExportIfNeeded("споделиш готовия файл");return;}
   const file=new File([exported.blob],exported.name,{type:exported.type});
   try{
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    await navigator.share({files:[file]});status("Готовият видеофайл е предаден на менюто за споделяне. Избери WhatsApp, Facebook, TikTok, Instagram или друго приложение.");
-   }else status("Този браузър не позволява изпращане на видеофайл директно. Отвори Downloads/Галерия и прикачи експортираното видео в избраното приложение.");
+    await navigator.share({files:[file],title:"LANE AI STUDIO"});
+    status("Файлът е предаден на менюто за споделяне. Избери приложение.");
+   }else status("Този браузър не поддържа директно споделяне на файл. Файлът е в Downloads / Изтегляния и можеш да го прикачиш оттам.");
   }catch(error){if(error&&error.name!=="AbortError")status("Неуспешно споделяне: "+error.message);}
  }
  if(shareFileButton)shareFileButton.addEventListener("click",shareExportedVideo);
- document.querySelectorAll("#lane-capcut-effects .lane-capcut-social").forEach(button=>button.addEventListener("click",shareExportedVideo));
+ socialButtons.forEach(button=>button.addEventListener("click",shareExportedVideo));
  exportButton.addEventListener("click",()=>{if(mediaType==="image"&&audio.src)exportImageWithAudio();else if(mediaType==="image")exportPhoto();else if(mediaType==="video")exportVideo();});
  renderEffects();setTimeline();
 })();
