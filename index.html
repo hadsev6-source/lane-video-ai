@@ -8089,8 +8089,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   const total=audioDuration(),track=$("laneCapcutAudioTimeline");
   if(!track||!total)return;
   updateAudioEndFromVideo();
-  const start=audioStartConfirmed?0:Math.max(0,Math.min(1,audioSourceStart/total));
-  const end=audioStartConfirmed?1:Math.max(start,Math.min(1,audioSourceEnd/total));
+  const start=Math.max(0,Math.min(1,audioSourceStart/total));
+  const end=Math.max(start,Math.min(1,audioSourceEnd/total));
   const current=Math.max(audioSourceStart,Math.min(audioSourceEnd||total,audio.currentTime||0));
   const now=audioStartConfirmed?Math.max(0,Math.min(1,(current-audioSourceStart)/Math.max(.05,audioSourceEnd-audioSourceStart))):Math.max(0,Math.min(1,current/total));
   $("laneCapcutAudioCutRegion").style.left=(start*100)+"%";
