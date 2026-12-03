@@ -7865,6 +7865,13 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   audioUrl=URL.createObjectURL(file);audio.pause();audio.src=audioUrl;audio.load();
   previewAudio=new Audio();
   previewAudio.preload="auto";previewAudio.src=audioUrl;previewAudio.load();
+  previewAudio.addEventListener("timeupdate",()=>{
+   if(audioPreviewMode&&previewAudio.currentTime>=audioSourceEnd-.05){
+    previewAudio.pause();previewAudio.currentTime=audioSourceEnd;
+    stopAudioPreview("Край на избрания откъс.");
+   }
+  });
+  previewAudio.addEventListener("ended",()=>stopAudioPreview("Край на песента."));
   audioSourceStart=0;audioSourceEnd=0;audioTimelineStart=0;
   audioPreviewMode=false;audio.volume=1;audio.muted=false;
   $("laneCapcutAudioPreviewPlay").disabled=true;
@@ -7933,15 +7940,6 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    console.warn("Standalone audio preview failed:",error);
   });
  });
- if(previewAudio){
-  previewAudio.addEventListener("timeupdate",()=>{
-   if(audioPreviewMode&&previewAudio.currentTime>=audioSourceEnd-.05){
-    previewAudio.pause();previewAudio.currentTime=audioSourceEnd;
-    stopAudioPreview("Край на избрания откъс.");
-   }
-  });
-  previewAudio.addEventListener("ended",()=>stopAudioPreview("Край на песента."));
- }
  function selectedVideoClipDuration(){
   const videoElement=$("laneCapcutVideo");
   if(videoElement&&Number.isFinite(videoElement.duration)&&videoElement.duration>0){
