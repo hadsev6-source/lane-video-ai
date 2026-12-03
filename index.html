@@ -2452,13 +2452,13 @@ body{background:#050505!important}
         <div class="lane-capcut-audio-track-wrap">
           <button type="button" id="laneCapcutAudioTrack" class="lane-capcut-track-area lane-capcut-empty-track">＋ Добави аудио</button>
           <div id="laneCapcutAudioPanel" class="lane-capcut-audio-panel" hidden>
-            <canvas id="laneCapcutAudioWaveform" height="72" aria-label="Натисни и плъзни върху вълната, за да избереш аудио откъс"></canvas>
-            <div class="lane-capcut-audio-preview-row"><button type="button" id="laneCapcutAudioPreviewPlay" disabled aria-label="Прослушай музиката">▶ Прослушай</button><span id="laneCapcutAudioPreviewStatus">Качи песен, за да я чуеш</span></div>
-            <div class="lane-capcut-audio-start-control">
-              <label for="laneCapcutAudioStartSlider">НАЧАЛО НА МУЗИКАТА <output id="laneCapcutAudioStartValue">00:00</output></label>
-              <input id="laneCapcutAudioStartSlider" type="range" min="0" max="1" step="0.1" value="0" disabled aria-label="Плъзни, за да избереш от коя секунда да започне музиката">
+            <div class="lane-capcut-audio-player-wrap">
+              <label for="laneCapcutAudioPreviewElement">ПУСНИ ПЕСЕНТА И ПЛЪЗНИ ДО МОМЕНТА ЗА ОТРЯЗВАНЕ</label>
+              <audio id="laneCapcutAudioPreviewElement" controls preload="metadata" playsinline></audio>
+              <div class="lane-capcut-audio-selected-start">НАЧАЛО НА МУЗИКАТА <output id="laneCapcutAudioStartValue">00:00</output></div>
+              <span id="laneCapcutAudioPreviewStatus">Качи песен, за да я чуеш</span>
             </div>
-            <div class="lane-capcut-audio-hint">Плъзни, за да избереш началния момент. Музиката ще продължи автоматично до края на видеоклипа.</div>
+            <div class="lane-capcut-audio-hint">Пусни песента. Когато стигнеш до желания момент, натисни пауза или премести лентата — началото се запомня автоматично. Музиката се отрязва според дължината на видеото.</div>
           </div>
         </div>
         <div class="lane-capcut-track-label">ТЕКСТ</div><button type="button" id="laneCapcutTextTrack" class="lane-capcut-track-area lane-capcut-empty-track">＋ Добави текст</button>
@@ -7769,7 +7769,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const textOverlay=$("laneCapcutTextOverlay"),textModal=$("laneCapcutTextModal"),textInput=$("laneCapcutTextInput");
  const overlayImage=$("laneCapcutOverlayImage");
  let audioContext=null,audioDestination=null,audioSource=null,audioUrl="",overlayUrl="";
- let audioSourceStart=0,audioSourceEnd=0,audioTimelineStart=0,audioDecodeContext=null,audioWaveBuffer=null,audioPreviewSource=null,previewAudio=null;
+ let audioSourceStart=0,audioSourceEnd=0,audioTimelineStart=0,audioDecodeContext=null,audioWaveBuffer=null,audioPreviewSource=null,previewAudio=$("laneCapcutAudioPreviewElement");
  let textValue="",textX=50,textY=50,textFontSize=30,dragState=null,formatMode="original";
  const status=msg=>{const el=$("laneCapcutStatus");if(el)el.textContent=msg;};
  function getAudioTrack(){
@@ -7847,30 +7847,22 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  function updateAudioControls(){
   const duration=audioDuration();if(!duration)return;
   $("laneCapcutAudioPanel").hidden=false;
-  $("laneCapcutAudioPreviewPlay").disabled=false;
-  const startSlider=$("laneCapcutAudioStartSlider");
-  startSlider.disabled=false;
-  startSlider.max=String(Math.max(0,duration-.1));
-  startSlider.value=String(audioSourceStart);
   $("laneCapcutAudioStartValue").textContent=fmt(audioSourceStart);
   $("laneCapcutAudioDuration").textContent=fmt(duration);
-  if(audioWaveBuffer)drawAudioWaveform(audioWaveBuffer);
  }
  async function loadAudio(file){
   if(!file)return;
   if(!file.type.startsWith("audio/")&&!/\.(mp3|wav|m4a|aac|ogg|opus|webm)$/i.test(file.name)){
    status("Избери аудио файл.");return;
   }
-  if(audioPreviewMode)stopAudioPreview();
+  if(previewAudio){previewAudio.pause();previewAudio.removeAttribute("src");previewAudio.load();}
   if(audioUrl)URL.revokeObjectURL(audioUrl);
-  if(previewAudio){previewAudio.pause();previewAudio.removeAttribute("src");previewAudio.load();previewAudio=null;}
   audioWaveBuffer=null;
+  audioPreviewMode=false;
   audioUrl=URL.createObjectURL(file);
   audioSourceStart=0;audioSourceEnd=0;audioTimelineStart=0;
   audioPreviewMode=false;
   audio.volume=1;audio.muted=false;
-  $("laneCapcutAudioPreviewPlay").disabled=true;
-  $("laneCapcutAudioPreviewPlay").textContent="▶ Прослушай";
   $("laneCapcutAudioPreviewStatus").textContent="Зареждане на песента…";
   $("laneCapcutAudioTrack").textContent="♫ "+file.name;
   $("laneCapcutAudioTrack").classList.add("has-media");
@@ -7885,19 +7877,18 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    metadataReady=true;
    audioSourceStart=Math.max(0,Math.min(audioSourceStart,duration-.05));
    audioSourceEnd=Math.min(duration,audioSourceStart+selectedVideoClipDuration());
-   $("laneCapcutAudioPreviewPlay").disabled=false;
    $("laneCapcutAudioPreviewStatus").textContent="Песента е готова за прослушване";
    updateAudioControls();
    status("Песента е заредена. Натисни „Прослушай“.");
   };
   const loadError=()=>{
-   $("laneCapcutAudioPreviewPlay").disabled=true;
    $("laneCapcutAudioPreviewStatus").textContent="Файлът не може да бъде прочетен. Опитай MP3 или WAV.";
    status("Неуспешно зареждане на аудиофайла.");
   };
 
-  previewAudio=new Audio();
-  previewAudio.preload="auto";
+  previewAudio=$("laneCapcutAudioPreviewElement");
+  previewAudio.preload="metadata";
+  previewAudio.controls=true;
   previewAudio.playsInline=true;
   previewAudio.addEventListener("loadedmetadata",markReady);
   previewAudio.addEventListener("canplay",markReady);
@@ -7943,40 +7934,34 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  $("laneCapcutAudioTrack").addEventListener("click",()=>audioInput.click());
  const audioPreviewButton=$("laneCapcutAudioPreviewPlay");
  let audioPreviewMode=false;
- function stopAudioPreview(message){
-  if(!audioPreviewMode)return;
-  audioPreviewMode=false;
-  if(audioPreviewSource){try{audioPreviewSource.onended=null;audioPreviewSource.stop();}catch(e){}try{audioPreviewSource.disconnect();}catch(e){}audioPreviewSource=null;}
-  if(previewAudio)previewAudio.pause();
-  audioPreviewButton.textContent="▶ Прослушай";
-  if(message)$("laneCapcutAudioPreviewStatus").textContent=message;
- }
- audioPreviewButton.addEventListener("click",()=>{
-  if(!previewAudio||!audioUrl){$("laneCapcutAudioPreviewStatus").textContent="Избери песен първо.";return;}
-  if(audioPreviewMode){stopAudioPreview("Прослушването е спряно.");return;}
-  const duration=Number.isFinite(previewAudio.duration)?previewAudio.duration:audioDuration();
-  if(!duration||!Number.isFinite(duration)){
-   $("laneCapcutAudioPreviewStatus").textContent="Песента още се зарежда.";
-   return;
-  }
-  updateAudioEndFromVideo();
-  if(audioSourceEnd<=audioSourceStart){
-   audioSourceEnd=duration;
-   if(audioSourceStart>=duration)audioSourceStart=0;
-  }
-  if(vid&&!vid.paused)vid.pause();
-  previewAudio.pause();
-  previewAudio.volume=1;previewAudio.muted=false;
-  try{previewAudio.currentTime=audioSourceStart;}catch(e){}
+ let audioPreviewMode=false;
+ previewAudio.addEventListener("play",()=>{
   audioPreviewMode=true;
-  audioPreviewButton.textContent="Ⅱ Спри";
-  $("laneCapcutAudioPreviewStatus").textContent="Прослушване от "+fmt(audioSourceStart);
-  const playPromise=previewAudio.play();
-  if(playPromise&&typeof playPromise.catch==="function")playPromise.catch(error=>{
-   audioPreviewMode=false;audioPreviewButton.textContent="▶ Прослушай";
-   $("laneCapcutAudioPreviewStatus").textContent="Неуспешно пускане: "+(error&&error.name==="NotAllowedError"?"докосни отново бутона за звук.":"провери аудиофайла.");
-   console.warn("Audio preview playback error:",error);
-  });
+  if(vid&&!vid.paused)vid.pause();
+  $("laneCapcutAudioPreviewStatus").textContent="Песента се възпроизвежда";
+ });
+ previewAudio.addEventListener("pause",()=>{
+  if(audioPreviewMode){
+   audioSourceStart=Math.max(0,Math.min(previewAudio.currentTime||0,Math.max(0,audioDuration()-.05)));
+   updateAudioEndFromVideo();
+   audioPreviewMode=false;
+   updateAudioControls();
+   $("laneCapcutAudioPreviewStatus").textContent="Избран момент: "+fmt(audioSourceStart);
+  }
+ });
+ previewAudio.addEventListener("seeked",()=>{
+  if(previewAudio.paused&&Number.isFinite(previewAudio.currentTime)){
+   audioSourceStart=Math.max(0,Math.min(previewAudio.currentTime,Math.max(0,audioDuration()-.05)));
+   updateAudioEndFromVideo();
+   updateAudioControls();
+   $("laneCapcutAudioPreviewStatus").textContent="Избран момент: "+fmt(audioSourceStart);
+  }
+ });
+ previewAudio.addEventListener("ended",()=>{
+  audioPreviewMode=false;
+  audioSourceStart=0;
+  updateAudioControls();
+  $("laneCapcutAudioPreviewStatus").textContent="Край на песента";
  });
  function selectedVideoClipDuration(){
   const videoElement=$("laneCapcutVideo");
@@ -8007,22 +7992,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   updateAudioControls();
   if(vid&&!vid.paused)syncAudioWithVideo();
  }
- $("laneCapcutAudioStartSlider").addEventListener("input",()=>chooseAudioStart(Number($("laneCapcutAudioStartSlider").value)||0));
- const waveform=$("laneCapcutAudioWaveform");
- let waveformPointerDown=false;
- function chooseAudioFromWaveform(e){
-  const total=audioDuration();if(!total||!waveform)return;
-  const rect=waveform.getBoundingClientRect();
-  const x=Math.max(0,Math.min(rect.width,e.clientX-rect.left));
-  chooseAudioStart(x/Math.max(1,rect.width)*total);
- }
- waveform.addEventListener("pointerdown",e=>{
-  if(!audioWaveBuffer)return;
-  waveformPointerDown=true;waveform.setPointerCapture(e.pointerId);chooseAudioFromWaveform(e);
- });
- waveform.addEventListener("pointermove",e=>{if(waveformPointerDown)chooseAudioFromWaveform(e);});
- waveform.addEventListener("pointerup",()=>{waveformPointerDown=false;});
- waveform.addEventListener("pointercancel",()=>{waveformPointerDown=false;});
+
  function addOverlay(file){if(!file)return;if(!file.type.startsWith("image/")){status("Избери изображение за наслагване.");return;}if(overlayUrl)URL.revokeObjectURL(overlayUrl);overlayUrl=URL.createObjectURL(file);overlayImage.src=overlayUrl;overlayImage.hidden=false;status("Изображението е добавено като наслагване.");}
  overlayInput.addEventListener("change",()=>{addOverlay(overlayInput.files&&overlayInput.files[0]);overlayInput.value="";});
  function format(){
@@ -8168,6 +8138,17 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 <style id="lane-capcut-audio-waveform-trim-fix">
 #lane-capcut-effects #laneCapcutAudioWaveform{cursor:crosshair!important;touch-action:none!important;pointer-events:auto!important}
 #lane-capcut-effects .lane-capcut-audio-start-control input[type=range]{touch-action:pan-y!important;pointer-events:auto!important}
+</style>
+<style id="lane-capcut-native-audio-player-ui">
+#lane-capcut-effects .lane-capcut-audio-panel{display:block!important;padding:14px!important;border:1px solid #80663a!important;border-radius:12px!important;background:#0b0a08!important}
+#lane-capcut-effects .lane-capcut-audio-player-wrap{display:grid;gap:12px;min-width:0}
+#lane-capcut-effects .lane-capcut-audio-player-wrap>label{color:#d8c59a;font-size:11px;font-weight:800;line-height:1.5}
+#lane-capcut-effects #laneCapcutAudioPreviewElement{display:block;width:100%;max-width:100%;min-height:48px;color-scheme:dark;accent-color:#d8b66d}
+#lane-capcut-effects .lane-capcut-audio-selected-start{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#cbb98e;font-size:11px;font-weight:800}
+#lane-capcut-effects #laneCapcutAudioStartValue{color:#f0d99e;font-variant-numeric:tabular-nums}
+#lane-capcut-effects #laneCapcutAudioPreviewStatus{color:#c6b68f;font-size:11px;line-height:1.4}
+#lane-capcut-effects .lane-capcut-audio-hint{display:block;margin-top:12px;color:#95886f;font-size:11px;line-height:1.5}
+#lane-capcut-effects #laneCapcutAudioWaveform,#lane-capcut-effects #laneCapcutAudioPreviewPlay,#lane-capcut-effects #laneCapcutAudioStartSlider{display:none!important}
 </style>
 </body>
 </html>
