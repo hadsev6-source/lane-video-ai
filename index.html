@@ -7674,9 +7674,10 @@ body.lane-capcut-editor-open{overflow:hidden!important}
     }catch(error){state.previewMode=false;$("laneCapcutPlay").textContent="▶";status.textContent="Браузърът не разреши възпроизвеждането. Натисни отново ▶.";}
    };
    if(audio.currentTime<start-.04||audio.currentTime>=end-.04){
-    audio.pause();audio.currentTime=start;
-    if(Math.abs(audio.currentTime-start)<.03)beginPlayback();
-    else audio.addEventListener("seeked",beginPlayback,{once:true});
+    audio.pause();
+    const onSeeked=()=>{audio.removeEventListener("seeked",onSeeked);beginPlayback();};
+    audio.addEventListener("seeked",onSeeked);
+    audio.currentTime=start;
    }else beginPlayback();
   }
  });
@@ -7911,7 +7912,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const textPointers=new Map();let pinchState=null,moveState=null;
  let resizeDrag=null;
  preview.addEventListener("pointerdown",e=>{
-  if(!textValue||e.pointerType!=="touch")return;
+  if(!textValue||e.pointerType!=="touch"||e.target.closest(".lane-capcut-text-resize"))return;
   textPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{preview.setPointerCapture(e.pointerId);}catch(error){}
   if(textPointers.size>=2){
