@@ -7922,6 +7922,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   status.textContent="Създавам видеофайла. Изтеглянето ще започне автоматично след експорта.";
   exportButton.click();
  });
+ exportButton.addEventListener("click",()=>{if(mediaType==="image"&&audio.src)exportImageWithAudio();else if(mediaType==="image")exportPhoto();else if(mediaType==="video")exportVideo();});
 
  renderEffects();setTimeline();
 })();
