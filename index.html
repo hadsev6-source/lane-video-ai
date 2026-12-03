@@ -2580,19 +2580,6 @@ body{background:#050505!important}
     <div class="share-status" id="laneShareStatus" aria-live="polite"></div>
   </div>
 
-    <div id="social-accounts" class="social-connect-panel" aria-live="polite">
-      <h3>CONNECT YOUR SOCIAL ACCOUNTS</h3>
-      <p>Connect your own pages and profiles. Only you can see and manage the accounts linked to your LANE account.</p>
-      <div class="social-connect-actions">
-        <button type="button" class="social-connect-btn" onclick="connectLaneSocial('facebook')">Facebook + Instagram</button>
-        <button type="button" class="social-connect-btn" onclick="connectLaneSocial('tiktok')">TikTok</button>
-        <button type="button" class="social-connect-btn" onclick="connectLaneSocial('youtube')">YouTube</button>
-        <button type="button" class="social-connect-btn secondary" onclick="refreshLaneSocialAccounts()">Refresh accounts</button>
-      </div>
-      <div id="socialConnectStatus" class="share-status" role="status">Sign in to connect your social accounts.</div>
-      <div id="socialConnectedAccounts" class="social-connected-accounts"></div>
-      <p class="social-connect-note">Your authorization is stored securely for your account. You can disconnect any profile at any time. Direct publishing becomes available after the platform apps and permissions are configured.</p>
-    </div>
 </section>
 
 
@@ -2603,7 +2590,19 @@ body{background:#050505!important}
 
 <!-- Removed duplicate promotional studio cards; the functional studio workspaces remain below. -->
 
-<div id="studioWorkspaceMod</option><option>Europop</option><option>Latin Pop</option>
+<div id="studioWorkspaceModal" class="studio-workspace-modal" aria-hidden="true">
+  <div class="studio-workspace-dialog" role="dialog" aria-modal="true" aria-label="Studio workspace">
+    <div class="studio-workspace-toolbar"><strong id="studioWorkspaceTitle">LANE STUDIO</strong><button type="button" class="studio-workspace-close" onclick="closeStudioWorkspace()">CLOSE ✕</button></div>
+    <section class="section" id="musicGenerator">
+<details class="studio-accordion"><summary class="studio-strip-hidden">AI Music Generator</summary>
+<p class="section-description">Create a song concept with genre, mood, vocals, language, tempo and lyrics preferences.</p>
+<div class="panel">
+<div class="notice" id="songPricePreview" style="display:none" aria-live="polite"></div>
+<div class="field"><label for="songTitle">Song Title (Optional)</label><input id="songTitle" placeholder="Give your song a title"/></div>
+<div class="form-grid">
+<div class="field"><label for="songGenre">Music Genre / Style</label><select id="songGenre">
+<optgroup label="Pop &amp; Mainstream">
+<option>Pop</option><option>Dance Pop</option><option>Electropop</option><option>Synth Pop</option><option>K-Pop</option><option>J-Pop</option><option>Teen Pop</option><option>Indie Pop</option><option>Europop</option><option>Latin Pop</option>
 </optgroup>
 <optgroup label="Balkan &amp; Folk">
 <option>Bulgarian Pop-Folk</option><option>Traditional Bulgarian</option><option>Balkan Folk</option><option>Serbian Folk</option><option>Greek Music</option><option>Oriental</option><option>Arabesque</option><option>Turkish Pop</option><option>Romanian Manele</option>
@@ -3563,61 +3562,54 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
   let currentUser = null;
 
-  const SOCIAL_OAUTH_URL = SUPABASE_URL + "/functions/v1/social-oauth";
-  function setSocialConnectStatus(message) {
-    const node = document.getElementById("socialConnectStatus");
-    if (node) node.textContent = message;
-  }
-  async function socialOAuthRequest(payload) {
-    const { data } = await supabaseClient.auth.getSession();
-    const token = data?.session?.access_token;
-    if (!token) throw new Error("Please sign in to your LANE account first.");
-    const response = await fetch(SOCIAL_OAUTH_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": SUPABASE_KEY },
-      body: JSON.stringify(payload)
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Social account request failed.");
-    return result;
-  }
-  async function connectLaneSocial(provider) {
+  window.laneDancerReferencePhoto = null;
+  let currentFiles = [];
+  let currentVideoFiles = [];
+  let currentImageFiles = [];
+  let currentAudioUrl = null;
+  let deletingFile = false;
+
+  let laneActivityTimer = null;
+  let laneActivityBusy = false;
+  let laneActivitySeen = new Set();
+  async function refreshLaneGenerationActivity(){
+    // Do not rebuild My Files on a timer: replacing media elements while
+    // a video is playing interrupts playback on mobile browsers.
+    if(!currentUser || laneActivityBusy) return;
+    laneActivityBusy = true;
     try {
-      setSocialConnectStatus("Preparing secure connection...");
-      const result = await socialOAuthRequest({ action: "connect", provider });
-      if (!result.url) throw new Error("The platform did not return an authorization link.");
-      window.location.assign(result.url);
-    } catch (error) {
-      setSocialConnectStatus(error?.message || "Could not start social account connection.");
-    }
+      // Library data is refreshed only on open, explicit Refresh, or after
+      // a successful delete/generation action.
+    } finally { laneActivityBusy=false; }
   }
-  async function refreshLaneSocialAccounts() {
-    const list = document.getElementById("socialConnectedAccounts");
-    if (!list) return;
-    try {
-      const result = await socialOAuthRequest({ action: "status" });
-      list.replaceChildren();
-      if (!result.accounts?.length) {
-        setSocialConnectStatus("No social accounts connected yet. Choose a platform above to connect yours.");
-        return;
-      }
-      setSocialConnectStatus(result.accounts.length + " account(s) connected to your LANE profile.");
-      result.accounts.forEach(account => {
-        const row = document.createElement("div");
-        row.className = "social-account-row";
-        const info = document.createElement("div");
-        const title = document.createElement("strong");
-        title.textContent = account.account_name;
-        const detail = document.createElement("small");
-        detail.textContent = account.provider.toUpperCase() + " · " + account.account_type;
-        info.append(title, detail);
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "Disconnect";
-        remove.addEventListener("click", async () => {
-          if (!confirm("Disconnect " + account.account_name + " from your LANE account?")) return;
-          try {
-            await socialOAuthRequest({ action: "disconnect", connectionId: acotifications(){
+  function startLaneGenerationActivity(){
+    if(laneActivityTimer) clearInterval(laneActivityTimer);
+    refreshLaneGenerationActivity();
+    laneActivityTimer=setInterval(refreshLaneGenerationActivity,20000);
+  }
+
+
+
+
+  function setLaneGenerationProgress(container,label,complete=false){
+    if(!container)return;
+    let node=container.querySelector(":scope > .lane-generation-progress");
+    if(!node){node=document.createElement("div");node.className="lane-generation-progress";node.innerHTML='<span class="lane-progress-label"></span><span class="lane-progress-track"><span class="lane-progress-fill"></span></span><span class="lane-progress-check" aria-label="Complete">✓</span>';container.prepend(node);}
+    node.querySelector(".lane-progress-label").textContent=complete?"DONE":(label||"PROCESSING");
+    node.classList.toggle("is-complete",!!complete);
+  }
+
+
+  function openLaneSettings(){
+    if(!currentUser){alert("Please sign in first.");document.getElementById("support")?.scrollIntoView({behavior:"smooth"});return;}
+    const modal=document.getElementById("laneAccountModal"),heading=document.getElementById("laneAccountModalTitle"),body=document.getElementById("laneAccountModalBody");
+    heading.textContent="ACCOUNT SETTINGS";
+    const email=document.createElement("p");email.textContent="Signed in as: "+(currentUser.email||"");
+    const reset=document.createElement("button");reset.className="secondary-btn";reset.textContent="SEND PASSWORD RESET EMAIL";reset.onclick=async()=>{const {error}=await supabaseClient.auth.resetPasswordForEmail(currentUser.email,{redirectTo:SITE_URL});alert(error?"Could not send reset email: "+error.message:"Password reset email sent.");};
+    const signout=document.createElement("button");signout.className="danger-btn";signout.textContent="SIGN OUT";signout.onclick=async()=>{closeAccountHistory();await signOut();};
+    body.replaceChildren(email,reset,signout);modal.classList.add("open");
+  }
+  async function loadLaneNotifications(){
     const panel=document.getElementById("laneNotifications");if(!panel)return;
     if(!currentUser){panel.innerHTML="<strong>NOTIFICATIONS</strong><p>Sign in to view account activity.</p>";return;}
     panel.innerHTML="<strong>NOTIFICATIONS</strong><p>Loading recent activity...</p>";
