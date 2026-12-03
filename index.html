@@ -2416,7 +2416,15 @@ body{background:#050505!important}
     <div class="lane-capcut-topbar">
       <span class="lane-capcut-project"><i></i> МОЯТ ПРОЕКТ</span>
       <span class="lane-capcut-media-kind" id="laneCapcutMediaKind">НЯМА ИЗБРАН ФАЙЛ</span>
-      <button type="button" class="lane-capcut-export" id="laneCapcutExport" disabled>Експортирай ↗</button>
+      <button type="button" class="lane-capcut-export" id="laneCapcutExport" disabled>Експортирай и сподели ↗</button>
+    </div>
+    <div class="lane-capcut-sharebar" aria-label="Споделяне в социални мрежи">
+      <button type="button" class="lane-capcut-share-file" id="laneCapcutShareFile" disabled aria-label="Сподели експортирания файл" title="Сподели видеофайла"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 13v7h16v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Сподели файл</span></button>
+      <span class="lane-capcut-share-divider">Сподели в:</span>
+      <button type="button" class="lane-capcut-social" data-share="whatsapp" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.4-4.7A8.5 8.5 0 1 1 20.5 11.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 7.8c.3-.5.6-.5.9-.5h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .6.6 1 1.4 1.8 2.4 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-1.8.6-1-.2-2.2-.7-3.5-1.8-1.1-.9-1.9-2.1-2.3-3.1-.4-1-.1-2.1.3-2.8Z" fill="currentColor"/></svg></button>
+      <button type="button" class="lane-capcut-social" data-share="facebook" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H8v3h2.6v8H14Z" fill="currentColor"/></svg></button>
+      <button type="button" class="lane-capcut-social" data-share="telegram" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.2 16-6.1-4.5-3.1 3 .5-5.2L18 6.1 7 12.2 3 10.8 21 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+      <button type="button" class="lane-capcut-social" data-share="x" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4.8l11.2 18h-4.8L4 3Zm0 18 6.8-8M13.2 11 20 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div class="lane-capcut-preview-wrap">
       <div class="lane-capcut-preview" id="laneCapcutPreview">
@@ -7755,6 +7763,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   else status.textContent="Инструментът "+button.textContent.trim()+" ще бъде добавен в следваща версия на редактора.";
  }));
  function downloadBlob(blob,name){
+  window.__laneCapcutLastExport={blob,name,type:blob.type||"application/octet-stream"};
+  const shareFileButton=$("laneCapcutShareFile");if(shareFileButton)shareFileButton.disabled=false;
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
  function exportPhoto(){
@@ -7831,6 +7841,24 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   try{await audio.play();status("Записвам снимката с музикален фон…");}
   catch(error){audio.removeEventListener("timeupdate",stopAtCut);finish();status("Браузърът блокира възпроизвеждането на аудиото при експорт.");}
  }
+ const shareFileButton=$("laneCapcutShareFile");
+ if(shareFileButton)shareFileButton.addEventListener("click",async()=>{
+  const exported=window.__laneCapcutLastExport;
+  if(!exported){status("Първо експортирай проекта, за да споделиш готовия файл.");return;}
+  const file=new File([exported.blob],exported.name,{type:exported.type});
+  try{
+   if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+    await navigator.share({files:[file],title:"LANE AI VIDEO",text:"Създадено с LANE AI VIDEO STUDIO"});status("Файлът е предаден за споделяне.");
+   }else if(navigator.share){
+    await navigator.share({title:"LANE AI VIDEO",text:"Виж проекта в LANE AI VIDEO STUDIO",url:location.href});
+   }else status("Този браузър не поддържа директно споделяне на файл. Използвай изтегления файл от галерията/Downloads.");
+  }catch(error){if(error&&error.name!=="AbortError")status("Неуспешно споделяне: "+error.message);}
+ });
+ document.querySelectorAll("#lane-capcut-effects .lane-capcut-social").forEach(button=>button.addEventListener("click",()=>{
+  const page=encodeURIComponent(location.href),message=encodeURIComponent("Виж моето видео, създадено с LANE AI VIDEO STUDIO");
+  const urls={whatsapp:"https://wa.me/?text="+message+"%20"+page,facebook:"https://www.facebook.com/sharer/sharer.php?u="+page,telegram:"https://t.me/share/url?url="+page+"&text="+message,x:"https://twitter.com/intent/tweet?url="+page+"&text="+message};
+  const url=urls[button.dataset.share];if(url)window.open(url,"_blank","noopener,noreferrer");
+ }));
  exportButton.addEventListener("click",()=>{if(mediaType==="image"&&audio.src)exportImageWithAudio();else if(mediaType==="image")exportPhoto();else if(mediaType==="video")exportVideo();});
  renderEffects();setTimeline();
 })();
@@ -8370,4 +8398,13 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 <style id="lane-capcut-confirm-start-visible">
 #lane-capcut-effects #laneCapcutAudioConfirmStart{display:block!important;width:100%!important;min-height:48px!important;margin:14px 0!important;padding:12px 16px!important;border:1px solid #d8b66d!important;border-radius:10px!important;background:#17130a!important;color:#f0d18a!important;font-size:16px!important;font-weight:800!important;cursor:pointer!important}
 #lane-capcut-effects #laneCapcutAudioConfirmStart:disabled{opacity:.9!important;color:#b9a16d!important;cursor:default!important}
+</style><style id="lane-capcut-social-share-styles">
+#lane-capcut-effects .lane-capcut-sharebar{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:10px 14px;background:#111;border-bottom:1px solid #303030}
+#lane-capcut-effects .lane-capcut-sharebar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:40px;padding:8px 11px;border:1px solid #80683e;border-radius:9px;background:#15120d;color:#f0d18a;cursor:pointer}
+#lane-capcut-effects .lane-capcut-sharebar button:disabled{opacity:.35;cursor:not-allowed}
+#lane-capcut-effects .lane-capcut-sharebar svg{width:21px;height:21px;display:block}
+#lane-capcut-effects .lane-capcut-share-file{font-weight:800}
+#lane-capcut-effects .lane-capcut-share-divider{font-size:12px;color:#b9aa89}
+#lane-capcut-effects .lane-capcut-social:hover:not(:disabled),#lane-capcut-effects .lane-capcut-share-file:hover:not(:disabled){background:#302515;border-color:#e3bd70}
+@media(max-width:520px){#lane-capcut-effects .lane-capcut-topbar{flex-wrap:wrap}#lane-capcut-effects .lane-capcut-export{font-size:12px;padding:9px 10px}#lane-capcut-effects .lane-capcut-sharebar{justify-content:flex-start}#lane-capcut-effects .lane-capcut-share-divider{width:100%;order:2}#lane-capcut-effects .lane-capcut-social{order:3}}
 </style>
