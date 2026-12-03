@@ -7671,6 +7671,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
  video.addEventListener("timeupdate",()=>{setTimeline();syncAudioWithVideo();});
  audio.addEventListener("timeupdate",()=>{if(mediaType==="image")setTimeline();});
  audio.addEventListener("pause",()=>{if(mediaType==="image")setTimeline();});
+ audio.addEventListener("ended",()=>{if(mediaType==="image")$("laneCapcutPlay").textContent="▶";if(mediaType==="image")setTimeline();});
  video.addEventListener("ended",()=>{$("laneCapcutPlay").textContent="▶";audio.pause();setTimeline();});
  $("laneCapcutSeek").addEventListener("input",()=>{
   const value=Math.max(0,Number($("laneCapcutSeek").value)||0);
