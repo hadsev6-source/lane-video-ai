@@ -803,6 +803,23 @@ hr,.divider { border-color:#80601e !important; }
 
 
 
+
+/* Per-user social account connections */
+.social-connect-panel{max-width:760px;margin:22px auto 0;padding:20px;border:1px solid #76552e;border-radius:14px;background:linear-gradient(145deg,#19130b,#080808);text-align:center}
+.social-connect-panel h3{margin:0 0 8px;color:#f5d77e}
+.social-connect-panel p{color:#cbbd9d;font-size:13px;line-height:1.55}
+.social-connect-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px 0}
+.social-connect-btn{border:1px solid #b98a37;border-radius:9px;padding:10px 15px;background:#201707;color:#ffe4a0;font-weight:700;cursor:pointer}
+.social-connect-btn:hover{background:#38240b}
+.social-connect-btn.secondary{background:#111;border-color:#55442c;color:#ddd}
+.social-connected-accounts{display:grid;gap:8px;margin-top:12px}
+.social-account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #49371f;border-radius:9px;background:#100d08;text-align:left}
+.social-account-row strong{color:#fff0c8;font-size:13px}
+.social-account-row small{display:block;color:#a99b7c;font-size:11px;margin-top:3px}
+.social-account-row button{border:1px solid #76552e;border-radius:7px;background:#1a1208;color:#e8c987;padding:6px 9px;cursor:pointer}
+.social-connect-note{font-size:11px!important;color:#9e927a!important;margin-top:14px}
+@media(max-width:600px){.social-connect-panel{padding:14px}.social-connect-btn{flex:1 1 42%;font-size:12px}.social-account-row{align-items:flex-start}}
+
 /* Clean, understated LANE AI STUDIO wordmark */
 header.site-header > div.logo {
   display:inline-flex !important;
@@ -2578,6 +2595,20 @@ body{background:#050505!important}
     </div>
     <div class="share-status" id="laneShareStatus" aria-live="polite"></div>
   </div>
+
+    <div id="social-accounts" class="social-connect-panel" aria-live="polite">
+      <h3>CONNECT YOUR SOCIAL ACCOUNTS</h3>
+      <p>Connect your own pages and profiles. Only you can see and manage the accounts linked to your LANE account.</p>
+      <div class="social-connect-actions">
+        <button type="button" class="social-connect-btn" onclick="connectLaneSocial('facebook')">Facebook + Instagram</button>
+        <button type="button" class="social-connect-btn" onclick="connectLaneSocial('tiktok')">TikTok</button>
+        <button type="button" class="social-connect-btn" onclick="connectLaneSocial('youtube')">YouTube</button>
+        <button type="button" class="social-connect-btn secondary" onclick="refreshLaneSocialAccounts()">Refresh accounts</button>
+      </div>
+      <div id="socialConnectStatus" class="share-status" role="status">Sign in to connect your social accounts.</div>
+      <div id="socialConnectedAccounts" class="social-connected-accounts"></div>
+      <p class="social-connect-note">Your authorization is stored securely for your account. You can disconnect any profile at any time. Direct publishing becomes available after the platform apps and permissions are configured.</p>
+    </div>
 </section>
 
 
@@ -3557,7 +3588,87 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
     }
   );
 
+
   let currentUser = null;
+
+  const SOCIAL_OAUTH_URL = SUPABASE_URL + "/functions/v1/social-oauth";
+  function setSocialConnectStatus(message) {
+    const node = document.getElementById("socialConnectStatus");
+    if (node) node.textContent = message;
+  }
+  async function socialOAuthRequest(payload) {
+    const { data } = await supabaseClient.auth.getSession();
+    const token = data?.session?.access_token;
+    if (!token) throw new Error("Please sign in to your LANE account first.");
+    const response = await fetch(SOCIAL_OAUTH_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": SUPABASE_KEY },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Social account request failed.");
+    return result;
+  }
+  async function connectLaneSocial(provider) {
+    try {
+      setSocialConnectStatus("Preparing secure connection...");
+      const result = await socialOAuthRequest({ action: "connect", provider });
+      if (!result.url) throw new Error("The platform did not return an authorization link.");
+      window.location.assign(result.url);
+    } catch (error) {
+      setSocialConnectStatus(error?.message || "Could not start social account connection.");
+    }
+  }
+  async function refreshLaneSocialAccounts() {
+    const list = document.getElementById("socialConnectedAccounts");
+    if (!list) return;
+    try {
+      const result = await socialOAuthRequest({ action: "status" });
+      list.replaceChildren();
+      if (!result.accounts?.length) {
+        setSocialConnectStatus("No social accounts connected yet. Choose a platform above to connect yours.");
+        return;
+      }
+      setSocialConnectStatus(result.accounts.length + " account(s) connected to your LANE profile.");
+      result.accounts.forEach(account => {
+        const row = document.createElement("div");
+        row.className = "social-account-row";
+        const info = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = account.account_name;
+        const detail = document.createElement("small");
+        detail.textContent = account.provider.toUpperCase() + " · " + account.account_type;
+        info.append(title, detail);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Disconnect";
+        remove.addEventListener("click", async () => {
+          if (!confirm("Disconnect " + account.account_name + " from your LANE account?")) return;
+          try {
+            await socialOAuthRequest({ action: "disconnect", connectionId: account.id });
+            await refreshLaneSocialAccounts();
+          } catch (error) { setSocialConnectStatus(error?.message || "Could not disconnect account."); }
+        });
+        row.append(info, remove);
+        list.append(row);
+      });
+    } catch (error) {
+      setSocialConnectStatus(error?.message || "Sign in to view your connected accounts.");
+    }
+  }
+  window.connectLaneSocial = connectLaneSocial;
+  window.refreshLaneSocialAccounts = refreshLaneSocialAccounts;
+  if (new URLSearchParams(location.search).has("social_connected")) {
+    const provider = new URLSearchParams(location.search).get("social_connected");
+    setTimeout(() => {
+      setSocialConnectStatus("Successfully connected " + (provider || "social") + ". Loading your accounts...");
+      refreshLaneSocialAccounts();
+      history.replaceState({}, "", location.pathname + location.hash);
+    }, 500);
+  } else if (new URLSearchParams(location.search).has("social_error")) {
+    const message = new URLSearchParams(location.search).get("social_message") || "The connection could not be completed.";
+    setTimeout(() => setSocialConnectStatus(message), 500);
+  }
   window.laneDancerReferencePhoto = null;
   let currentFiles = [];
   let currentVideoFiles = [];
