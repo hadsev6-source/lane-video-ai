@@ -5504,13 +5504,25 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
         }
       };
 
+      const shareControls = createSocialShareControls(async () => {
+        const { data: signed, error: signedError } = await supabaseClient.storage
+          .from("user-songs")
+          .createSignedUrl(audioPath, 3600);
+        if (signedError || !signed?.signedUrl) throw new Error(signedError?.message || "No audio share link was returned.");
+        const lowerName = file.name.toLowerCase();
+        const audioType = lowerName.endsWith(".wav") ? "audio/wav" :
+          lowerName.endsWith(".m4a") ? "audio/mp4" :
+          lowerName.endsWith(".ogg") ? "audio/ogg" : "audio/mpeg";
+        return { url: signed.signedUrl, name: file.name, type: audioType, title: "LANE AI audio" };
+      });
+
       const deleteButton = document.createElement("button");
       deleteButton.className = "danger-btn";
       deleteButton.textContent = "DELETE";
       deleteButton.onclick = () => deleteSong(file.name);
 
       createLibrarySelectCheckbox(row, "audio", file.name);
-      actions.append(phoneButton, deleteButton);
+      actions.append(phoneButton, shareControls, deleteButton);
       details.append(player, actions);
       row.appendChild(details);
       list.appendChild(row);
