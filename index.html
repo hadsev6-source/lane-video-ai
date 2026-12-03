@@ -2467,7 +2467,10 @@ body{background:#050505!important}
               <span id="laneCapcutAudioFileName">АУДИО ПИСТА</span>
               <output id="laneCapcutAudioStartValue">00:00</output>
             </div>
-            <div class="lane-capcut-audio-timeline" id="laneCapcutAudioTimeline" role="slider" tabindex="0" aria-label="Избери началния момент от песента">
+            <div class="lane-capcut-audio-preview-controls">
+              <button type="button" id="laneCapcutAudioPreviewToggle" disabled>▶ Прослушай избрания откъс</button>
+            </div>
+            <div class="lane-capcut-audio-timeline" id="laneCapcutAudioTimeline" role="slider" tabindex="0" aria-label="Избери началния и крайния момент на откъса">
               <canvas id="laneCapcutAudioTimelineWaveform" height="76"></canvas>
               <div class="lane-capcut-audio-cut-region" id="laneCapcutAudioCutRegion"></div>
               <div class="lane-capcut-audio-start-marker" id="laneCapcutAudioStartMarker" aria-label="Дръпни за начало"></div>
@@ -2478,19 +2481,13 @@ body{background:#050505!important}
               <span>НАЧАЛО НА ОТРЯЗАНИЯ ОТКЪС</span>
               <output id="laneCapcutAudioCutRange">00:00 – 00:00</output>
             </div>
-            <button type="button" id="laneCapcutAudioConfirmStart" disabled>✓ Потвърди избрания момент</button>
+            <button type="button" id="laneCapcutAudioConfirmStart" disabled>✓ Потвърди избраната част</button>
             <label class="lane-capcut-audio-end-control" for="laneCapcutAudioEnd">
               <span>КРАЙ НА АУДИОТО <output id="laneCapcutAudioEndValue">00:30</output></span>
               <input id="laneCapcutAudioEnd" type="range" min="0" max="1" step="0.1" value="1" disabled aria-label="Избери до коя секунда да продължи аудиото">
               <small>Плъзни до секундата, на която музиката да спре. Видеото може да продължи без музика.</small>
             </label>
-            <div class="lane-capcut-audio-preview-controls">
-              <div class="lane-capcut-audio-preview-buttons">
-                <button type="button" id="laneCapcutAudioPreviewToggle" disabled>▶ Прослушай избрания откъс</button>
-              </div>
-
-            </div>
-            <div class="lane-capcut-audio-hint">Плъзни двете златни дръжки върху вълната, за да избереш начало и край. Прослушай само маркирания откъс.</div>
+            <div class="lane-capcut-audio-hint">Плъзни двете златни дръжки върху вълната, за да избереш началото и дължината. Неизбраните части се затъмняват. Прослушай откъса преди потвърждение.</div>
           </div>
         </div>
         <div class="lane-capcut-track-label">ТЕКСТ</div><button type="button" id="laneCapcutTextTrack" class="lane-capcut-track-area lane-capcut-empty-track">＋ Добави текст</button>
@@ -8107,7 +8104,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   $("laneCapcutAudioFileName").textContent=$("laneCapcutAudioTrack").textContent.slice(2);
   const seek=null,toggle=$("laneCapcutAudioPreviewToggle"),fullToggle=null;
   if(seek){seek.disabled=audioStartConfirmed;seek.min=String(audioStartConfirmed?audioSourceStart:(audioPreviewMode?audioSourceStart:0));seek.max=String(audioStartConfirmed?audioSourceEnd:(audioPreviewMode?audioSourceEnd:total));seek.value=String(audio.currentTime||0);}
-  if(audioConfirmStart){audioConfirmStart.hidden=false;audioConfirmStart.disabled=audioStartConfirmed;audioConfirmStart.textContent=audioStartConfirmed?"✓ Избраният момент е потвърден":"✓ Потвърди избрания момент";}
+  if(audioConfirmStart){audioConfirmStart.hidden=false;audioConfirmStart.disabled=audioStartConfirmed;audioConfirmStart.textContent=audioStartConfirmed?"✓ Избраната част е потвърдена":"✓ Потвърди избрания момент";}
   if(toggle)toggle.disabled=false;
 
   $("laneCapcutAudioPreviewDuration").textContent=fmt(total);
@@ -8123,7 +8120,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!file)return;
   if(!file.type.startsWith("audio/")&&!/\\.(mp3|wav|m4a|aac|ogg|opus|webm)$/i.test(file.name)){status("Избери аудио файл.");return;}
   audio.pause();audioPreviewMode=false;audioFullPreviewMode=false;audioStartConfirmed=false;audioEndManuallySet=false;
-  const confirmButton=$("laneCapcutAudioConfirmStart");if(confirmButton){confirmButton.hidden=false;confirmButton.disabled=true;confirmButton.textContent="✓ Потвърди началото";}
+  const confirmButton=$("laneCapcutAudioConfirmStart");if(confirmButton){confirmButton.hidden=false;confirmButton.disabled=true;confirmButton.textContent="✓ Потвърди избраната част";}
   if(audioUrl)URL.revokeObjectURL(audioUrl);
   audioUrl=URL.createObjectURL(file);audioSourceStart=0;audioSourceEnd=0;audioTimelineStart=0;audioWaveBuffer=null;
   $("laneCapcutAudioTrack").textContent="♫ "+file.name;$("laneCapcutAudioTrack").classList.add("has-media");
@@ -8445,6 +8442,12 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 #lane-capcut-effects #laneCapcutAudioConfirmStart[hidden]{display:none!important}
 #lane-capcut-effects #laneCapcutAudioTimelineWaveform{position:absolute;inset:0;width:100%;height:76px;pointer-events:none}
 #lane-capcut-effects .lane-capcut-audio-cut-region{position:absolute;top:0;bottom:0;background:#d8b66d22;border-left:1px solid #d8b66d66;border-right:1px solid #d8b66d66;pointer-events:none}
+#lane-capcut-effects .lane-capcut-audio-cut-region{background:rgba(216,182,109,.22);box-shadow:0 0 0 9999px rgba(0,0,0,.62);border-left:2px solid #f0d99e;border-right:2px solid #f0d99e;z-index:3;pointer-events:none}
+#lane-capcut-effects .lane-capcut-audio-preview-controls{display:flex;justify-content:flex-start;margin:8px 0 12px}
+#lane-capcut-effects #laneCapcutAudioPreviewToggle{min-height:44px;padding:10px 18px;border:1px solid #d8b66d;border-radius:10px;background:#1a1409;color:#f0d99e;font-weight:800;cursor:pointer}
+#lane-capcut-effects #laneCapcutAudioConfirmStart{font-size:clamp(15px,3.8vw,20px);min-height:58px}
+#lane-capcut-effects .lane-capcut-sharebar button:disabled{opacity:1;filter:none;cursor:pointer}
+
 #lane-capcut-effects .lane-capcut-audio-start-marker{position:absolute;top:0;bottom:0;width:3px;background:#fff0bd;box-shadow:0 0 7px #f0d99e;pointer-events:none;z-index:2}
 #lane-capcut-effects .lane-capcut-audio-start-marker,#lane-capcut-effects .lane-capcut-audio-end-marker{position:absolute;top:0;bottom:0;width:5px;background:#fff0bd;box-shadow:0 0 8px #f0d99e;pointer-events:auto;z-index:5;cursor:ew-resize;touch-action:none}
 #lane-capcut-effects .lane-capcut-audio-start-marker:after,#lane-capcut-effects .lane-capcut-audio-end-marker:after{content:"";position:absolute;left:50%;top:50%;width:24px;height:40px;transform:translate(-50%,-50%);border:2px solid #fff0bd;border-radius:8px;background:#d8b66d;box-shadow:0 2px 8px #000b}
