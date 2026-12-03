@@ -7894,6 +7894,10 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const stopDrag=e=>{if(dragState&&dragState.pointerId===e.pointerId){dragState=null;status("Позицията и размерът на текста са обновени.");}};
  textOverlay.addEventListener("pointerup",stopDrag);textOverlay.addEventListener("pointercancel",stopDrag);
  function audioDuration(){return Number.isFinite(audio.duration)?audio.duration:0;}
+ function fmt(seconds){
+  const value=Math.max(0,Number(seconds)||0),minutes=Math.floor(value/60),remaining=Math.floor(value%60);
+  return String(minutes).padStart(2,"0")+":"+String(remaining).padStart(2,"0");
+ }
  function selectedVideoClipDuration(){
   const videoElement=$("laneCapcutVideo"),imageElement=$("laneCapcutImage");
   if(videoElement&&!videoElement.hidden&&Number.isFinite(videoElement.duration)&&videoElement.duration>0){
