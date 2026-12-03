@@ -6,7 +6,7 @@
 - OAuth state records are stored in `public.social_oauth_states`.
 - Both tables have RLS enabled. Table privileges are revoked from `anon` and `authenticated`; only `service_role` can access them.
 - OAuth tokens are encrypted by the `social-oauth` Supabase Edge Function with AES-256-GCM before being stored.
-- The frontend shows each signed-in user's connected Facebook Pages, linked Instagram professional accounts, TikTok profile, and YouTube channel.
+- The frontend connection panel is committed to the main branch; production rollout is pending the Vercel deployment quota reset. Once deployed, signed-in users will see their own Facebook Pages, linked Instagram professional accounts, TikTok profile, and YouTube channel.
 - Users can disconnect an account. No user's account list is shared with another user.
 
 ## Required Supabase Edge Function secrets
@@ -56,4 +56,4 @@ Register this exact callback URL in each platform's developer console:
 
 ## Important
 
-The OAuth connection and account-listing foundation is deployed. Direct video publishing is a separate API workflow and is not yet enabled. It must be completed and tested per platform, including media URL handling, privacy settings, API review, rate limits, and platform-specific publishing status. Until then, the existing share sheet remains the manual sharing fallback.
+The Supabase OAuth connection and account-listing backend is deployed. The website panel is committed to GitHub but has not reached production yet because the Vercel daily deployment limit was reached. Direct video publishing is a separate API workflow and is not yet enabled. It must be completed and tested per platform, including media URL handling, privacy settings, API review, rate limits, and platform-specific publishing status. Until then, the existing share sheet remains the manual sharing fallback.
