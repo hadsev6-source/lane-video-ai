@@ -7898,7 +7898,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!textModal.hidden)closeTextEditor();});
  const textPointers=new Map();let pinchState=null,moveState=null;
  textOverlay.addEventListener("pointerdown",e=>{
-  if(!textValue)return;
+  if(!textValue||e.target.classList.contains("lane-capcut-text-resize"))return;
   e.preventDefault();textPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{textOverlay.setPointerCapture(e.pointerId);}catch(error){}
   if(textPointers.size>=2){
