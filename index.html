@@ -7863,28 +7863,33 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  const shareFileButton=$("laneCapcutShareFile");
  const socialButtons=Array.from(document.querySelectorAll("#lane-capcut-effects .lane-capcut-social"));
- function shareExportedVideo(event){
+ async function shareExportedVideo(event){
   const platform=event&&event.currentTarget&&event.currentTarget.dataset?event.currentTarget.dataset.share:"other";
-  const targets={
-   facebook:"https://www.facebook.com/",
-   instagram:"https://www.instagram.com/",
-   tiktok:"https://www.tiktok.com/upload",
-   whatsapp:"https://web.whatsapp.com/",
-   telegram:"https://t.me/share/url?url="+encodeURIComponent(location.href)+"&text="+encodeURIComponent("Моето видео от LANE AI STUDIO"),
-   x:"https://twitter.com/intent/tweet?text="+encodeURIComponent("Моето видео от LANE AI STUDIO")+"&url="+encodeURIComponent(location.href)
-  };
   if(!mediaType||!((mediaType==="image"&&image.naturalWidth)||(mediaType==="video"&&video.videoWidth))){
    status.textContent="Първо добави снимка или видео в редактора.";return;
   }
   if(recording||exportButton.disabled){status.textContent="Експортът вече се изпълнява. Изчакай файла да се подготви.";return;}
-  // Open the requested service synchronously in the tap gesture (avoids mobile popup blocking).
-  if(platform!=="other"&&targets[platform])window.open(targets[platform],"_blank","noopener,noreferrer");
-  if(platform==="other"&&window.__laneCapcutLastExport&&navigator.share){
-   const out=window.__laneCapcutLastExport;
-   try{const file=new File([out.blob],out.name||"lane-ai-export.webm",{type:out.type||out.blob.type});if(!navigator.canShare||navigator.canShare({files:[file]})){navigator.share({files:[file],title:"LANE AI STUDIO"}).catch(()=>{});return;}}catch(error){}
+  const out=window.__laneCapcutLastExport;
+  if(out&&out.blob&&navigator.share&&navigator.canShare){
+   try{
+    const file=new File([out.blob],out.name||"lane-ai-export.webm",{type:out.type||out.blob.type||"application/octet-stream"});
+    if(navigator.canShare({files:[file]})){
+     await navigator.share({files:[file],title:"LANE AI STUDIO",text:"Създадено с LANE AI STUDIO"});
+     status.textContent="Файлът е предаден на избраното приложение. Завърши споделянето там.";
+     return;
+    }
+   }catch(error){
+    if(error&&error.name==="AbortError"){status.textContent="Споделянето е отменено.";return;}
+    status.textContent="Телефонът не поддържа директно споделяне на този файл. Запази го и го прикачи в избраното приложение.";
+    return;
+   }
+  }
+  if(out&&out.blob&&!navigator.share){
+   status.textContent="Този браузър не поддържа меню за споделяне на файлове. Използвай „Запази във файловете“, после прикачи файла в "+(platform==="other"?"желаното приложение":platform)+".";
+   return;
   }
   exportButton.click();
-  status.textContent=platform==="other"?"Подготвям текущата редакция за споделяне. Файлът ще бъде изтеглен; избери приложение от менюто за споделяне.":"Отворих избраната платформа и подготвям текущата редакция. Файлът ще се изтегли автоматично — прикачи го там и потвърди публикуването.";
+  status.textContent="Първо подготвям редактирания файл. След като изтеглянето приключи, натисни отново същата иконка — ще се отвори системното меню за споделяне, откъдето избери приложението и акаунта си.";
  }
  if(shareFileButton)shareFileButton.addEventListener("click",shareExportedVideo);
  socialButtons.forEach(button=>button.addEventListener("click",shareExportedVideo));
