@@ -7600,25 +7600,30 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   $("laneCapcutMediaKind").textContent="НЯМА ИЗБРАН ФАЙЛ";$("laneCapcutClipName").textContent="＋ Добави снимка или видео";$("laneCapcutClip").classList.remove("has-media");
   $("laneCapcutSeek").disabled=true;setTimeline();
  }
+ function setShareControlsReady(ready){
+  const share=$("laneCapcutShareFile"),save=$("laneCapcutSaveFile");
+  if(share)share.disabled=!ready;
+  if(save)save.disabled=!ready;
+  document.querySelectorAll("#lane-capcut-effects .lane-capcut-social").forEach(button=>button.disabled=!ready);
+ }
  function loadFile(file){
   if(!file)return;
   const isImage=file.type.startsWith("image/"),isVideo=file.type.startsWith("video/");
   if(!isImage&&!isVideo){status.textContent="Избери изображение или видео файл.";return;}
   if(file.size>250*1024*1024){status.textContent="Файлът е твърде голям. Максималният размер е 250 MB.";return;}
   clearMedia();window.__laneCapcutLastExport=null;
-  const oldShare=$("laneCapcutShareFile"),oldSave=$("laneCapcutSaveFile");if(oldShare)oldShare.disabled=true;if(oldSave)oldSave.disabled=true;
-  document.querySelectorAll("#lane-capcut-effects .lane-capcut-social").forEach(button=>button.disabled=true);
+  setShareControlsReady(false);
   mediaUrl=URL.createObjectURL(file);mediaType=isImage?"image":"video";trimStart=0;trimEnd=0;empty.hidden=true;$("laneCapcutPreview").closest(".lane-capcut-workspace").classList.add("has-media");
   $("laneCapcutMediaKind").textContent=isImage?"СНИМКА":"ВИДЕО";
   $("laneCapcutClipName").textContent=file.name;$("laneCapcutClip").classList.add("has-media");
   selectedEffect="original";exportButton.disabled=false;$("laneCapcutReset").disabled=false;
   if(isImage){
-   image.hidden=false;image.style.display="block";image.onload=()=>{setClipThumbnail(image);if(typeof window.__laneCapcutImageSelected==="function")window.__laneCapcutImageSelected();setTimeline();status.textContent="Снимката е заредена. Можеш да редактираш и експортираш.";};image.onerror=()=>{status.textContent="Този формат не може да бъде визуализиран в браузъра. Опитай JPG или PNG.";};image.src=mediaUrl;
+   image.hidden=false;image.style.display="block";image.onload=()=>{setClipThumbnail(image);if(typeof window.__laneCapcutImageSelected==="function")window.__laneCapcutImageSelected();setTimeline();setShareControlsReady(true);status.textContent="Снимката е заредена. Можеш да редактираш и споделяш.";};image.onerror=()=>{status.textContent="Този формат не може да бъде визуализиран в браузъра. Опитай JPG или PNG.";};image.src=mediaUrl;
    if(typeof image.decode==="function")image.decode().then(()=>{if(image.src===mediaUrl&&image.naturalWidth){setClipThumbnail(image);setTimeline();}}).catch(()=>{});
    $("laneCapcutPlay").disabled=!audio.src;$("laneCapcutSeek").disabled=true;
   }else{
    video.hidden=false;video.src=mediaUrl;video.load();$("laneCapcutPlay").disabled=false;$("laneCapcutSeek").disabled=false;
-   video.onloadedmetadata=()=>{trimStart=0;trimEnd=video.duration;setClipThumbnail(video);setTimeline();if(audio.src&&window.__laneCapcutUpdateAudioEndFromVideo)window.__laneCapcutUpdateAudioEndFromVideo();status.textContent="Видеото е заредено. Плъзни маркера за позиция или настрой началото и края.";};
+   video.onloadedmetadata=()=>{trimStart=0;trimEnd=video.duration;setClipThumbnail(video);setTimeline();setShareControlsReady(true);if(audio.src&&window.__laneCapcutUpdateAudioEndFromVideo)window.__laneCapcutUpdateAudioEndFromVideo();status.textContent="Видеото е заредено. Можеш да редактираш и споделяш.";};
    video.onerror=()=>{status.textContent="Видеото не може да бъде отворено. Опитай MP4, MOV или WEBM.";};
   }
   applyEffect();renderEffects();setTimeline();fileInput.value="";window.openLaneEditorStandalone();
@@ -7648,13 +7653,13 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   selectedEffect="original";exportButton.disabled=false;$("laneCapcutReset").disabled=false;
   if(isImage){
    image.crossOrigin="anonymous";image.hidden=false;
-   image.onload=()=>{setClipThumbnail(image);if(typeof window.__laneCapcutImageSelected==="function")window.__laneCapcutImageSelected();setTimeline();status.textContent="Снимката от My Files е заредена в редактора.";};
+   image.onload=()=>{setClipThumbnail(image);if(typeof window.__laneCapcutImageSelected==="function")window.__laneCapcutImageSelected();setTimeline();setShareControlsReady(true);status.textContent="Снимката от My Files е заредена в редактора.";};
    image.onerror=()=>{status.textContent="Неуспешно зареждане на снимката от My Files.";};
    $("laneCapcutPlay").disabled=!audio.src;$("laneCapcutSeek").disabled=true;image.src=url;
   }else{
    video.crossOrigin="anonymous";video.hidden=false;video.src=url;video.load();
    $("laneCapcutPlay").disabled=false;$("laneCapcutSeek").disabled=false;
-   video.onloadedmetadata=()=>{trimStart=0;trimEnd=video.duration;setClipThumbnail(video);setTimeline();if(audio.src&&window.__laneCapcutUpdateAudioEndFromVideo)window.__laneCapcutUpdateAudioEndFromVideo();status.textContent="Видеото от My Files е заредено. Настрой началото и края на откъса.";};
+   video.onloadedmetadata=()=>{trimStart=0;trimEnd=video.duration;setClipThumbnail(video);setTimeline();setShareControlsReady(true);if(audio.src&&window.__laneCapcutUpdateAudioEndFromVideo)window.__laneCapcutUpdateAudioEndFromVideo();status.textContent="Видеото от My Files е заредено. Настрой началото и края на откъса.";};
    video.onerror=()=>{status.textContent="Неуспешно зареждане на видеото от My Files.";};
   }
   applyEffect();renderEffects();setTimeline();window.openLaneEditorStandalone();
@@ -7868,19 +7873,23 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    telegram:"https://t.me/share/url?url="+encodeURIComponent(location.href)+"&text="+encodeURIComponent("Моето видео от LANE AI STUDIO"),
    x:"https://twitter.com/intent/tweet?text="+encodeURIComponent("Моето видео от LANE AI STUDIO")+"&url="+encodeURIComponent(location.href)
   };
-  // Open the chosen service immediately from the tap, then render the current edit as a fresh file.
-  if(platform!=="other"&&targets[platform])window.open(targets[platform],"_blank","noopener,noreferrer");
   if(!mediaType||!((mediaType==="image"&&image.naturalWidth)||(mediaType==="video"&&video.videoWidth))){
    status.textContent="Първо добави снимка или видео в редактора.";return;
   }
   if(recording||exportButton.disabled){status.textContent="Експортът вече се изпълнява. Изчакай файла да се подготви.";return;}
+  // Open the requested service synchronously in the tap gesture (avoids mobile popup blocking).
+  if(platform!=="other"&&targets[platform])window.open(targets[platform],"_blank","noopener,noreferrer");
+  if(platform==="other"&&window.__laneCapcutLastExport&&navigator.share){
+   const out=window.__laneCapcutLastExport;
+   try{const file=new File([out.blob],out.name||"lane-ai-export.webm",{type:out.type||out.blob.type});if(!navigator.canShare||navigator.canShare({files:[file]})){navigator.share({files:[file],title:"LANE AI STUDIO"}).catch(()=>{});return;}}catch(error){}
+  }
   exportButton.click();
-  status.textContent="Подготвям текущата редакция за споделяне. Файлът ще се изтегли автоматично; прикачи го в отворената платформа и потвърди публикуването.";
+  status.textContent=platform==="other"?"Подготвям текущата редакция за споделяне. Файлът ще бъде изтеглен; избери приложение от менюто за споделяне.":"Отворих избраната платформа и подготвям текущата редакция. Файлът ще се изтегли автоматично — прикачи го там и потвърди публикуването.";
  }
  if(shareFileButton)shareFileButton.addEventListener("click",shareExportedVideo);
  socialButtons.forEach(button=>button.addEventListener("click",shareExportedVideo));
  const saveFileButton=$("laneCapcutSaveFile");
- if(saveFileButton)saveFileButton.addEventListener("click",()=>{if(!mediaType||!((mediaType==="image"&&image.naturalWidth)||(mediaType==="video"&&video.videoWidth))){status.textContent="Първо добави снимка или видео.";return;}if(recording||exportButton.disabled){status.textContent="Изчакай текущия експорт да приключи.";return;}exportButton.click();status.textContent="Подготвям текущата редакция и ще я запазя във файловете.";});
+ if(saveFileButton)saveFileButton.addEventListener("click",()=>{if(!mediaType||!((mediaType==="image"&&image.naturalWidth)||(mediaType==="video"&&video.videoWidth))){status.textContent="Първо добави снимка или видео.";return;}if(recording||exportButton.disabled){status.textContent="Изчакай текущия експорт да приключи.";return;}exportButton.click();status.textContent="Подготвям текущата редакция за запазване във файловете.";});
  exportButton.addEventListener("click",()=>{if(mediaType==="image"&&audio.src)exportImageWithAudio();else if(mediaType==="image")exportPhoto();else if(mediaType==="video")exportVideo();});
  renderEffects();setTimeline();
 })();
