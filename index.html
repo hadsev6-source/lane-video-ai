@@ -7913,6 +7913,18 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  if(shareFileButton)shareFileButton.addEventListener("click",shareExportedVideo);
  socialButtons.forEach(button=>button.addEventListener("click",shareExportedVideo));
+ // Any editor change invalidates the previous render so users never share an older file.
+ const invalidatePreviousExport=event=>{
+  if(event.target&&event.target.closest&&event.target.closest(".lane-capcut-sharebar"))return;
+  window.__laneCapcutLastExport=null;
+ };
+ root.addEventListener("input",invalidatePreviousExport,true);
+ root.addEventListener("change",invalidatePreviousExport,true);
+ root.addEventListener("click",event=>{
+  if(event.target&&event.target.closest&&event.target.closest(".lane-capcut-sharebar"))return;
+  if(event.target&&event.target.id==="laneCapcutExport")return;
+  window.__laneCapcutLastExport=null;
+ },true);
  const saveFileButton=$("laneCapcutSaveFile");
  if(saveFileButton)saveFileButton.addEventListener("click",()=>{
   if(!mediaType||!((mediaType==="image"&&image.naturalWidth)||(mediaType==="video"&&video.videoWidth))){status.textContent="Първо добави снимка или видео.";return;}
