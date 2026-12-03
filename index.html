@@ -7987,12 +7987,12 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   const seek=$("laneCapcutAudioPreviewSeek"),toggle=$("laneCapcutAudioPreviewToggle");
   if(seek){seek.disabled=false;seek.min="0";seek.max=String(total);seek.value=String(audio.currentTime||0);}
   if(audioConfirmStart)audioConfirmStart.hidden=true;audioStartConfirmed=false;
-  const imageElement=$("laneCapcutImage");if(imageElement&&!imageElement.hidden)imageClipDuration=total;
   if(toggle)toggle.disabled=false;
   $("laneCapcutAudioPreviewDuration").textContent=fmt(total);
-  updateAudioEndFromVideo();drawAudioTimeline();
   const imageElement=$("laneCapcutImage");
-  if(imageElement&&!imageElement.hidden){imageClipDuration=total;$("laneCapcutPlay").disabled=false;if(typeof window.__laneCapcutRefreshTimeline==="function")window.__laneCapcutRefreshTimeline();}
+  if(imageElement&&!imageElement.hidden)imageClipDuration=total;
+  updateAudioEndFromVideo();drawAudioTimeline();
+  if(imageElement&&!imageElement.hidden){$("laneCapcutPlay").disabled=false;if(typeof window.__laneCapcutRefreshTimeline==="function")window.__laneCapcutRefreshTimeline();}
  }
  async function loadAudio(file){
   if(!file)return;
