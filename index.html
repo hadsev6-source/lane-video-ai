@@ -7572,7 +7572,9 @@ body.lane-capcut-editor-open{overflow:hidden!important}
    if(playhead)playhead.style.left=(duration?playTime/duration*100:0)+"%";
   }
   $("laneCapcutTimelineHint").textContent=mediaType==="video"?"Плъзни позицията или настрой началото и края на клипа":mediaType==="image"?"Снимка · статичен кадър":"Добави медия, за да започнеш";
-  if(audioDuration())updateAudioTimelineMarkers();
+  if(typeof window.__laneCapcutAudioDuration==="function"&&window.__laneCapcutAudioDuration()>0&&typeof window.__laneCapcutUpdateAudioTimelineMarkers==="function"){
+   window.__laneCapcutUpdateAudioTimelineMarkers();
+  }
  }
  function clearMedia(){
   $("laneCapcutPreview").closest(".lane-capcut-workspace").classList.remove("has-media");
@@ -7948,6 +7950,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   $("laneCapcutAudioStartValue").textContent=fmt(audioSourceStart);
   $("laneCapcutAudioCutRange").textContent=fmt(audioSourceStart)+" – "+fmt(audioSourceEnd);
  }
+ window.__laneCapcutAudioDuration=audioDuration;
+ window.__laneCapcutUpdateAudioTimelineMarkers=updateAudioTimelineMarkers;
  function updateAudioControls(){
   const total=audioDuration();if(!total)return;
   $("laneCapcutAudioPanel").hidden=false;
@@ -8023,7 +8027,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const audioTimeline=$("laneCapcutAudioTimeline");
  function chooseAudioStartFromPointer(e){
   const total=audioDuration();if(!total||!audioTimeline)return;
-  if(mediaType==="video"&&!video.paused)video.pause();
+  const activeVideo=$("laneCapcutVideo");
+  if(activeVideo&&!activeVideo.hidden&&!activeVideo.paused)activeVideo.pause();
   if(!audio.paused)audio.pause();
   audioPreviewMode=false;$("laneCapcutPlay").textContent="▶";
   const rect=audioTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
