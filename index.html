@@ -2466,6 +2466,7 @@ body{background:#050505!important}
               <span>НАЧАЛО НА ОТРЯЗАНИЯ ОТКЪС</span>
               <output id="laneCapcutAudioCutRange">00:00 – 00:00</output>
             </div>
+            <button type="button" id="laneCapcutAudioConfirmStart" hidden>✓ Потвърди началото</button>
             <div class="lane-capcut-audio-preview-controls">
               <button type="button" id="laneCapcutAudioPreviewToggle" disabled>▶ Прослушай песента</button>
               <label class="lane-capcut-audio-seek-wrap" for="laneCapcutAudioPreviewSeek">
@@ -7546,9 +7547,11 @@ body.lane-capcut-editor-open{overflow:hidden!important}
  window.__laneCapcutGetTrimStart=()=>trimStart;
  window.__laneCapcutGetTrimEnd=()=>trimEnd;
  function setTimeline(){
-  const duration=mediaType==="video"&&Number.isFinite(video.duration)?video.duration:0;
+  const imageDuration=mediaType==="image"&&audio.src&&typeof window.__laneCapcutGetImageDuration==="function"?window.__laneCapcutGetImageDuration():0;
+  const duration=mediaType==="video"&&Number.isFinite(video.duration)?video.duration:imageDuration;
+  const imageCurrent=mediaType==="image"&&audio.src&&window.__laneCapcutAudioState?Math.max(0,(audio.currentTime||0)-window.__laneCapcutAudioState.sourceStart):0;
   $("laneCapcutDuration").textContent=fmt(duration);
-  $("laneCapcutCurrentTime").textContent=fmt(mediaType==="video"?video.currentTime:0);
+  $("laneCapcutCurrentTime").textContent=fmt(mediaType==="video"?video.currentTime:imageCurrent);
   const seek=$("laneCapcutSeek");seek.max=String(Math.max(1,duration));seek.value=String(mediaType==="video"?video.currentTime:0);
   const trimControls=$("laneCapcutTrimControls"),startInput=$("laneCapcutTrimStart"),endInput=$("laneCapcutTrimEnd");
   if(trimControls)trimControls.hidden=mediaType!=="video";
@@ -7594,7 +7597,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   $("laneCapcutClipName").textContent=file.name;$("laneCapcutClip").classList.add("has-media");
   selectedEffect="original";exportButton.disabled=false;$("laneCapcutReset").disabled=false;
   if(isImage){
-   image.hidden=false;image.style.display="block";image.onload=()=>{setClipThumbnail(image);setTimeline();status.textContent="Снимката е заредена. Можеш да редактираш и експортираш.";};image.onerror=()=>{status.textContent="Този формат не може да бъде визуализиран в браузъра. Опитай JPG или PNG.";};image.src=mediaUrl;
+   image.hidden=false;image.style.display="block";image.onload=()=>{setClipThumbnail(image);if(typeof window.__laneCapcutImageSelected==="function")window.__laneCapcutImageSelected();setTimeline();status.textContent="Снимката е заредена. Можеш да редактираш и експортираш.";};image.onerror=()=>{status.textContent="Този формат не може да бъде визуализиран в браузъра. Опитай JPG или PNG.";};image.src=mediaUrl;
    if(typeof image.decode==="function")image.decode().then(()=>{if(image.src===mediaUrl&&image.naturalWidth){setClipThumbnail(image);setTimeline();}}).catch(()=>{});
    $("laneCapcutPlay").disabled=!audio.src;$("laneCapcutSeek").disabled=true;
   }else{
@@ -7629,7 +7632,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   selectedEffect="original";exportButton.disabled=false;$("laneCapcutReset").disabled=false;
   if(isImage){
    image.crossOrigin="anonymous";image.hidden=false;
-   image.onload=()=>{setClipThumbnail(image);setTimeline();status.textContent="Снимката от My Files е заредена в редактора.";};
+   image.onload=()=>{setClipThumbnail(image);if(typeof window.__laneCapcutImageSelected==="function")window.__laneCapcutImageSelected();setTimeline();status.textContent="Снимката от My Files е заредена в редактора.";};
    image.onerror=()=>{status.textContent="Неуспешно зареждане на снимката от My Files.";};
    $("laneCapcutPlay").disabled=!audio.src;$("laneCapcutSeek").disabled=true;image.src=url;
   }else{
@@ -7657,6 +7660,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   if(mediaType==="image"&&audio.src){
    if(audio.paused){
     const state=window.__laneCapcutAudioState;
+    if(!audioStartConfirmed){status.textContent="Първо избери началото на песента и натисни „Потвърди началото“.";return;}
     if(window.__laneCapcutUpdateAudioEndFromVideo)window.__laneCapcutUpdateAudioEndFromVideo();
     audio.currentTime=state?state.sourceStart:0;if(state)state.previewMode=true;
     if(state&&state.context&&state.context.state==="suspended")state.context.resume().catch(()=>{});
@@ -7665,6 +7669,8 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   }
  });
  video.addEventListener("timeupdate",()=>{setTimeline();syncAudioWithVideo();});
+ audio.addEventListener("timeupdate",()=>{if(mediaType==="image")setTimeline();});
+ audio.addEventListener("pause",()=>{if(mediaType==="image")setTimeline();});
  video.addEventListener("ended",()=>{$("laneCapcutPlay").textContent="▶";audio.pause();setTimeline();});
  $("laneCapcutSeek").addEventListener("input",()=>{if(mediaType==="video"&&Number.isFinite(video.duration))video.currentTime=Math.max(trimStart,Math.min(trimEnd,Number($("laneCapcutSeek").value)));});
  const clipTrack=$("laneCapcutClip");let clipPointer=null;
@@ -7843,7 +7849,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const textOverlay=$("laneCapcutTextOverlay"),textModal=$("laneCapcutTextModal"),textInput=$("laneCapcutTextInput");
  const overlayImage=$("laneCapcutOverlayImage");
  let audioContext=null,audioDestination=null,audioSource=null,audioUrl="",overlayUrl="",audioWaveBuffer=null;
- let audioSourceStart=0,audioSourceEnd=0,audioTimelineStart=0,audioPreviewMode=false,imageClipDuration=10;
+ let audioSourceStart=0,audioSourceEnd=0,audioTimelineStart=0,audioPreviewMode=false,imageClipDuration=10,audioStartConfirmed=false;
  let textValue="",textX=50,textY=50,textFontSize=30,dragState=null,formatMode="original";
  const status=msg=>{const el=$("laneCapcutStatus");if(el)el.textContent=msg;};
  function getAudioTrack(){
@@ -7963,22 +7969,36 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   get previewMode(){return audioPreviewMode;},set previewMode(value){audioPreviewMode=!!value;},
   get context(){return audioContext;}
  };
+ window.__laneCapcutGetImageDuration=()=>imageClipDuration;
+ window.__laneCapcutRefreshTimeline=()=>{
+  const imageElement=$("laneCapcutImage");
+  if(imageElement&&!imageElement.hidden){
+   $("laneCapcutDuration").textContent=fmt(imageClipDuration);
+   $("laneCapcutCurrentTime").textContent=fmt(Math.max(0,(audio.currentTime||0)-audioSourceStart));
+  }
+ };
+ window.__laneCapcutImageSelected=()=>{
+  if(audioDuration()>0){imageClipDuration=audioDuration();updateAudioEndFromVideo();updateAudioTimelineMarkers();}
+ };
  function updateAudioControls(){
   const total=audioDuration();if(!total)return;
   $("laneCapcutAudioPanel").hidden=false;
   $("laneCapcutAudioFileName").textContent=$("laneCapcutAudioTrack").textContent.slice(2);
   const seek=$("laneCapcutAudioPreviewSeek"),toggle=$("laneCapcutAudioPreviewToggle");
   if(seek){seek.disabled=false;seek.min="0";seek.max=String(total);seek.value=String(audio.currentTime||0);}
+  if(audioConfirmStart)audioConfirmStart.hidden=true;audioStartConfirmed=false;
+  const imageElement=$("laneCapcutImage");if(imageElement&&!imageElement.hidden)imageClipDuration=total;
   if(toggle)toggle.disabled=false;
   $("laneCapcutAudioPreviewDuration").textContent=fmt(total);
   updateAudioEndFromVideo();drawAudioTimeline();
   const imageElement=$("laneCapcutImage");
-  if(imageElement&&!imageElement.hidden)$("laneCapcutPlay").disabled=false;
+  if(imageElement&&!imageElement.hidden){imageClipDuration=total;$("laneCapcutPlay").disabled=false;if(typeof window.__laneCapcutRefreshTimeline==="function")window.__laneCapcutRefreshTimeline();}
  }
  async function loadAudio(file){
   if(!file)return;
   if(!file.type.startsWith("audio/")&&!/\\.(mp3|wav|m4a|aac|ogg|opus|webm)$/i.test(file.name)){status("Избери аудио файл.");return;}
-  audio.pause();audioPreviewMode=false;
+  audio.pause();audioPreviewMode=false;audioStartConfirmed=false;
+  const confirmButton=$("laneCapcutAudioConfirmStart");if(confirmButton)confirmButton.hidden=true;
   if(audioUrl)URL.revokeObjectURL(audioUrl);
   audioUrl=URL.createObjectURL(file);audioSourceStart=0;audioSourceEnd=0;audioTimelineStart=0;audioWaveBuffer=null;
   $("laneCapcutAudioTrack").textContent="♫ "+file.name;$("laneCapcutAudioTrack").classList.add("has-media");
@@ -8036,6 +8056,18 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  audio.addEventListener("play",updateAudioPreviewControls);
  audio.addEventListener("pause",updateAudioPreviewControls);
  const audioTimeline=$("laneCapcutAudioTimeline");
+ const audioConfirmStart=$("laneCapcutAudioConfirmStart");
+ if(audioConfirmStart)audioConfirmStart.addEventListener("click",()=>{
+  const total=audioDuration();if(!total)return;
+  audioStartConfirmed=true;
+  const imageElement=$("laneCapcutImage");
+  if(imageElement&&!imageElement.hidden)imageClipDuration=Math.max(.1,total-audioSourceStart);
+  updateAudioEndFromVideo();audio.pause();audio.currentTime=audioSourceStart;
+  audioPreviewMode=false;$("laneCapcutPlay").textContent="▶";
+  audioConfirmStart.hidden=true;
+  if(typeof window.__laneCapcutRefreshTimeline==="function")window.__laneCapcutRefreshTimeline();
+  status("Началото е потвърдено: "+fmt(audioSourceStart)+". Дължина на снимката и музиката: "+fmt(audioSourceEnd-audioSourceStart)+". Натисни ▶ за преглед.");
+ });
  function chooseAudioStartFromPointer(e){
   const total=audioDuration();if(!total||!audioTimeline)return;
   const activeVideo=$("laneCapcutVideo");
@@ -8044,9 +8076,11 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   audioPreviewMode=false;$("laneCapcutPlay").textContent="▶";
   const rect=audioTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
   audioSourceStart=Math.min(Math.max(0,total-.05),ratio*total);
+  audioStartConfirmed=false;
+  const confirmButton=$("laneCapcutAudioConfirmStart");if(confirmButton)confirmButton.hidden=false;
   updateAudioEndFromVideo();audio.currentTime=audioSourceStart;
   updateAudioTimelineMarkers();
-  status("Начало на музиката: "+fmt(audioSourceStart)+". Пусни основния преглед, за да чуеш откъса.");
+  status("Избрано начало: "+fmt(audioSourceStart)+". Натисни „Потвърди началото“, за да фиксираш откъса.");
  }
  let audioTrackPointer=null;
  audioTimeline.addEventListener("pointerdown",e=>{
@@ -8060,6 +8094,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!audioDuration()||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
   e.preventDefault();const step=e.shiftKey?10:1;
   audioSourceStart=e.key==="Home"?0:e.key==="End"?Math.max(0,audioDuration()-.1):Math.max(0,Math.min(audioDuration()-.1,audioSourceStart+(e.key==="ArrowRight"?step:-step)));
+  audioStartConfirmed=false;const confirmButton=$("laneCapcutAudioConfirmStart");if(confirmButton)confirmButton.hidden=false;
   updateAudioEndFromVideo();audio.currentTime=audioSourceStart;updateAudioTimelineMarkers();
  });
  audio.addEventListener("timeupdate",()=>{
@@ -8241,6 +8276,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 #lane-capcut-effects .lane-capcut-audio-timeline-head output,#lane-capcut-effects .lane-capcut-audio-timeline-foot output{color:#f0d99e;font-variant-numeric:tabular-nums;white-space:nowrap}
 #lane-capcut-effects .lane-capcut-audio-timeline{position:relative;display:block;width:100%;height:76px;margin:9px 0;overflow:hidden;border:1px solid #80663a;border-radius:7px;background:#17130d;touch-action:none;cursor:crosshair;outline:none}
 #lane-capcut-effects .lane-capcut-audio-timeline:focus-visible{box-shadow:0 0 0 2px #e5c77e}
+#lane-capcut-effects #laneCapcutAudioConfirmStart{display:block;width:100%;min-height:42px;margin:9px 0 4px;padding:9px 12px;border:1px solid #c5a15b;border-radius:8px;background:#2a210f;color:#f5dc9b;font-size:12px;font-weight:900;letter-spacing:.02em}
+#lane-capcut-effects #laneCapcutAudioConfirmStart[hidden]{display:none!important}
 #lane-capcut-effects #laneCapcutAudioTimelineWaveform{position:absolute;inset:0;width:100%;height:76px;pointer-events:none}
 #lane-capcut-effects .lane-capcut-audio-cut-region{position:absolute;top:0;bottom:0;background:#d8b66d22;border-left:1px solid #d8b66d66;border-right:1px solid #d8b66d66;pointer-events:none}
 #lane-capcut-effects .lane-capcut-audio-start-marker{position:absolute;top:0;bottom:0;width:3px;background:#fff0bd;box-shadow:0 0 7px #f0d99e;pointer-events:none;z-index:2}
