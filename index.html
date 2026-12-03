@@ -7893,13 +7893,6 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   previewAudio.addEventListener("loadedmetadata",markReady);
   previewAudio.addEventListener("canplay",markReady);
   previewAudio.addEventListener("error",loadError);
-  previewAudio.addEventListener("timeupdate",()=>{
-   if(audioPreviewMode&&previewAudio.currentTime>=audioSourceEnd-.05){
-    previewAudio.pause();
-    try{previewAudio.currentTime=audioSourceEnd;}catch(e){}
-    stopAudioPreview("Край на избрания откъс.");
-   }
-  });
   previewAudio.addEventListener("ended",()=>stopAudioPreview("Край на песента."));
 
   audio.onloadedmetadata=markReady;
@@ -7932,8 +7925,6 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  audioInput.addEventListener("change",()=>{loadAudio(audioInput.files&&audioInput.files[0]);audioInput.value="";});
  $("laneCapcutAudioTrack").addEventListener("click",()=>audioInput.click());
- const audioPreviewButton=$("laneCapcutAudioPreviewPlay");
- let audioPreviewMode=false;
  let audioPreviewMode=false;
  previewAudio.addEventListener("play",()=>{
   audioPreviewMode=true;
@@ -7978,21 +7969,6 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!Number.isFinite(total)||total<=0)return;
   audioSourceEnd=Math.min(total,audioSourceStart+selectedVideoClipDuration());
  }
- function chooseAudioStart(seconds){
-  const total=audioDuration();if(!total)return;
-  audioSourceStart=Math.max(0,Math.min(total-.05,seconds));
-  updateAudioEndFromVideo();
-  $("laneCapcutAudioStartSlider").value=String(audioSourceStart);
-  $("laneCapcutAudioStartValue").textContent=fmt(audioSourceStart);
-  if(audioPreviewMode)stopAudioPreview("Началото е променено. Натисни „Прослушай“.");
-  if(previewAudio&&Number.isFinite(previewAudio.duration)){
-   try{previewAudio.currentTime=audioSourceStart;}catch(e){}
-  }
-  if(audio.src&&Number.isFinite(audio.duration)&&(audio.currentTime<audioSourceStart||audio.currentTime>audioSourceEnd))audio.currentTime=audioSourceStart;
-  updateAudioControls();
-  if(vid&&!vid.paused)syncAudioWithVideo();
- }
-
  function addOverlay(file){if(!file)return;if(!file.type.startsWith("image/")){status("Избери изображение за наслагване.");return;}if(overlayUrl)URL.revokeObjectURL(overlayUrl);overlayUrl=URL.createObjectURL(file);overlayImage.src=overlayUrl;overlayImage.hidden=false;status("Изображението е добавено като наслагване.");}
  overlayInput.addEventListener("change",()=>{addOverlay(overlayInput.files&&overlayInput.files[0]);overlayInput.value="";});
  function format(){
