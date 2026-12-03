@@ -7845,23 +7845,18 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   catch(error){audio.removeEventListener("timeupdate",stopAtCut);finish();status("Браузърът блокира възпроизвеждането на аудиото при експорт.");}
  }
  const shareFileButton=$("laneCapcutShareFile");
- if(shareFileButton)shareFileButton.addEventListener("click",async()=>{
+ async function shareExportedVideo(){
   const exported=window.__laneCapcutLastExport;
-  if(!exported){status("Първо експортирай проекта, за да споделиш готовия файл.");return;}
+  if(!exported){status("Първо натисни „Експортирай“, за да създадеш готовия видеофайл.");return;}
   const file=new File([exported.blob],exported.name,{type:exported.type});
   try{
-   if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
-    await navigator.share({files:[file],title:"LANE AI VIDEO",text:"Създадено с LANE AI VIDEO STUDIO"});status("Файлът е предаден за споделяне.");
-   }else if(navigator.share){
-    await navigator.share({title:"LANE AI VIDEO",text:"Виж проекта в LANE AI VIDEO STUDIO",url:location.href});
-   }else status("Този браузър не поддържа директно споделяне на файл. Използвай изтегления файл от галерията/Downloads.");
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file]});status("Избраният файл е предаден на менюто за споделяне.");
+   }else status("Този браузър не позволява изпращане на видеофайл директно. Отвори Downloads/Галерия и прикачи експортираното видео в избраното приложение.");
   }catch(error){if(error&&error.name!=="AbortError")status("Неуспешно споделяне: "+error.message);}
- });
- document.querySelectorAll("#lane-capcut-effects .lane-capcut-social").forEach(button=>button.addEventListener("click",()=>{
-  const page=encodeURIComponent(location.href),message=encodeURIComponent("Виж моето видео, създадено с LANE AI VIDEO STUDIO");
-  const urls={whatsapp:"https://wa.me/?text="+message+"%20"+page,facebook:"https://www.facebook.com/sharer/sharer.php?u="+page,telegram:"https://t.me/share/url?url="+page+"&text="+message,x:"https://twitter.com/intent/tweet?url="+page+"&text="+message};
-  const url=urls[button.dataset.share];if(url)window.open(url,"_blank","noopener,noreferrer");
- }));
+ }
+ if(shareFileButton)shareFileButton.addEventListener("click",shareExportedVideo);
+ document.querySelectorAll("#lane-capcut-effects .lane-capcut-social").forEach(button=>button.addEventListener("click",shareExportedVideo));
  exportButton.addEventListener("click",()=>{if(mediaType==="image"&&audio.src)exportImageWithAudio();else if(mediaType==="image")exportPhoto();else if(mediaType==="video")exportVideo();});
  renderEffects();setTimeline();
 })();
@@ -7899,7 +7894,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const textOverlay=$("laneCapcutTextOverlay"),textModal=$("laneCapcutTextModal"),textInput=$("laneCapcutTextInput");
  const overlayImage=$("laneCapcutOverlayImage");
  let audioContext=null,audioDestination=null,audioSource=null,audioUrl="",overlayUrl="",audioWaveBuffer=null;
- let audioSourceStart=0,audioSourceEnd=0,audioTimelineStart=0,audioPreviewMode=false,audioFullPreviewMode=false,imageClipDuration=10,audioStartConfirmed=false;
+ let audioSourceStart=0,audioSourceEnd=0,audioTimelineStart=0,audioPreviewMode=false,audioFullPreviewMode=false,audioRangeMode="full",imageClipDuration=10,audioStartConfirmed=false;
  let textValue="",textX=50,textY=50,textFontSize=30,dragState=null,formatMode="original";
  const status=msg=>{const el=$("laneCapcutStatus");if(el)el.textContent=msg;};
  function getAudioTrack(){
@@ -8125,11 +8120,11 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const audioPreviewToggle=$("laneCapcutAudioPreviewToggle"),audioFullToggle=$("laneCapcutAudioFullToggle"),audioPreviewSeek=$("laneCapcutAudioPreviewSeek");
  function updateAudioPreviewControls(){
   const total=audioDuration(),current=Math.min(total,audio.currentTime||0);
-  const min=audioPreviewMode?audioSourceStart:0,max=audioPreviewMode?Math.max(audioSourceStart+.05,audioSourceEnd):total;
+  const min=audioRangeMode==="cut"?audioSourceStart:0,max=audioRangeMode==="cut"?Math.max(audioSourceStart+.05,audioSourceEnd):total;
   if(audioPreviewSeek&&total>0){audioPreviewSeek.min=String(min);audioPreviewSeek.max=String(max);audioPreviewSeek.value=String(Math.max(min,Math.min(max,current)));}
   const currentLabel=$("laneCapcutAudioPreviewCurrent"),durationLabel=$("laneCapcutAudioPreviewDuration");
   if(currentLabel)currentLabel.textContent=fmt(current);
-  if(durationLabel&&total>0)durationLabel.textContent=audioPreviewMode?fmt(max):fmt(total);
+  if(durationLabel&&total>0)durationLabel.textContent=audioRangeMode==="cut"?fmt(max):fmt(total);
   if(audioPreviewToggle)audioPreviewToggle.textContent=!audio.paused&&audioPreviewMode?"Ⅱ Пауза":"▶ Preview на избрания откъс";
   if(audioFullToggle)audioFullToggle.textContent=!audio.paused&&audioFullPreviewMode?"Ⅱ Пауза":"▶ Цялата песен";
  }
@@ -8137,7 +8132,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!audio.src||!audioDuration())return;
   const isCut=mode==="cut",sameMode=isCut?audioPreviewMode:audioFullPreviewMode;
   if(!audio.paused&&sameMode){audio.pause();updateAudioPreviewControls();return;}
-  audio.pause();audioPreviewMode=isCut;audioFullPreviewMode=!isCut;
+  audio.pause();audioPreviewMode=isCut;audioFullPreviewMode=!isCut;audioRangeMode=isCut?"cut":"full";
   const total=audioDuration();updateAudioEndFromVideo();
   const min=isCut?audioSourceStart:0,max=isCut?audioSourceEnd:total;
   const current=Number(audio.currentTime)||0;
@@ -8153,7 +8148,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  if(audioFullToggle)audioFullToggle.addEventListener("click",()=>startAudioListening("full"));
  if(audioPreviewSeek)audioPreviewSeek.addEventListener("input",()=>{
   if(!audioDuration())return;
-  const min=audioPreviewMode?audioSourceStart:0,max=audioPreviewMode?audioSourceEnd:audioDuration();
+  const min=audioRangeMode==="cut"?audioSourceStart:0,max=audioRangeMode==="cut"?audioSourceEnd:audioDuration();
   audio.currentTime=Math.max(min,Math.min(max,Number(audioPreviewSeek.value)||0));
   updateAudioPreviewControls();updateAudioTimelineMarkers();
  });
@@ -8164,7 +8159,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const audioConfirmStart=$("laneCapcutAudioConfirmStart");
  if(audioConfirmStart)audioConfirmStart.addEventListener("click",()=>{
   const total=audioDuration();if(!total)return;
-  audioStartConfirmed=true;
+  audioStartConfirmed=true;audioRangeMode="cut";
   const imageElement=$("laneCapcutImage");
   if(imageElement&&!imageElement.hidden)imageClipDuration=Math.max(.1,total-audioSourceStart);
   updateAudioEndFromVideo();audio.pause();audio.currentTime=audioSourceStart;audioPreviewMode=false;
@@ -8182,7 +8177,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   const activeVideo=$("laneCapcutVideo");
   if(activeVideo&&!activeVideo.hidden&&!activeVideo.paused)activeVideo.pause();
   if(!audio.paused)audio.pause();
-  audioPreviewMode=false;audioFullPreviewMode=false;$("laneCapcutPlay").textContent="▶";
+  audioPreviewMode=false;audioFullPreviewMode=false;audioRangeMode="full";$("laneCapcutPlay").textContent="▶";
   if(audioConfirmStart){audioConfirmStart.hidden=false;audioConfirmStart.disabled=false;audioConfirmStart.textContent="✓ Потвърди началото";}
   const rect=audioTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
   audioSourceStart=Math.min(Math.max(0,total-.05),ratio*total);
