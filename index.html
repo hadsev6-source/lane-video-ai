@@ -7870,7 +7870,10 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   $("laneCapcutAudioTrack").classList.add("has-media");
   $("laneCapcutAudioPanel").hidden=false;
   audio.onloadedmetadata=()=>{
-   if(!audioWaveBuffer){audioSourceStart=0;audioSourceEnd=audio.duration;updateAudioControls();}
+   if(!audioWaveBuffer){audioSourceStart=0;audioSourceEnd=audio.duration;}
+   updateAudioControls();
+   $("laneCapcutAudioPreviewStatus").textContent="Песента е готова за прослушване";
+   status("Песента е заредена. Натисни „Прослушай“.");
   };
   try{
    const AC=window.AudioContext||window.webkitAudioContext;
@@ -7884,9 +7887,15 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    $("laneCapcutAudioPreviewStatus").textContent="Песента е готова за прослушване";
    status("Песента е заредена. Натисни „Прослушай“.");
   }catch(error){
-   console.warn("Could not decode audio:",error);
-   $("laneCapcutAudioPreviewStatus").textContent="Неуспешно зареждане на аудиото";
-   status("Браузърът не успя да прочете аудио файла. Опитай MP3 или WAV.");
+   console.warn("Waveform decoding unavailable; native audio playback remains enabled:",error);
+   audioWaveBuffer=null;
+   if(Number.isFinite(audio.duration)&&audio.duration>0){
+    audioSourceStart=Math.min(audioSourceStart,audio.duration-.1);
+    audioSourceEnd=audio.duration;
+    updateAudioControls();
+    $("laneCapcutAudioPreviewStatus").textContent="Готово за прослушване";
+    status("Песента може да се прослуша. Плъзни, за да избереш началото.");
+   }
   }
  }
  audioInput.addEventListener("change",()=>{loadAudio(audioInput.files&&audioInput.files[0]);audioInput.value="";});
@@ -7902,35 +7911,33 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(message)$("laneCapcutAudioPreviewStatus").textContent=message;
  }
  audioPreviewButton.addEventListener("click",()=>{
-  if(!audioWaveBuffer||!audioDecodeContext)return;
+  if(!audio||!audio.src||!Number.isFinite(audio.duration)){ $("laneCapcutAudioPreviewStatus").textContent="Изчакай песента да се зареди.";return;}
   if(audioPreviewMode){stopAudioPreview("Прослушването е спряно.");return;}
   updateAudioEndFromVideo();
-  const duration=Math.max(0,Math.min(audioWaveBuffer.duration-audioSourceStart,audioSourceEnd-audioSourceStart));
-  if(duration<=0){$("laneCapcutAudioPreviewStatus").textContent="Избери начален момент преди края на песента.";return;}
+  if(audioSourceEnd<=audioSourceStart){$("laneCapcutAudioPreviewStatus").textContent="Избери начален момент преди края на песента.";return;}
   if(vid&&!vid.paused)vid.pause();
   audio.volume=1;audio.muted=false;
   audioPreviewMode=true;
   audioPreviewButton.textContent="Ⅱ Спри";
   $("laneCapcutAudioPreviewStatus").textContent="Прослушване от "+fmt(audioSourceStart);
-  try{
-   const source=audioDecodeContext.createBufferSource();
-   source.buffer=audioWaveBuffer;source.connect(audioDecodeContext.destination);
-   audioPreviewSource=source;
-   source.onended=()=>{
-    if(audioPreviewSource!==source)return;
-    try{source.disconnect();}catch(e){}
-    audioPreviewSource=null;audioPreviewMode=false;
-    audioPreviewButton.textContent="▶ Прослушай";
-    $("laneCapcutAudioPreviewStatus").textContent="Край на избрания откъс.";
-   };
-   if(audioDecodeContext.state==="suspended")audioDecodeContext.resume().catch(()=>{});
-   source.start(0,audioSourceStart,duration);
-  }catch(error){
-   stopAudioPreview("Неуспешно пускане. Опитай отново.");
-   console.warn("Audio preview failed:",error);
+  audio.pause();
+  try{audio.currentTime=audioSourceStart;}catch(e){}
+  if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+  if(audioDecodeContext&&audioDecodeContext.state==="suspended")audioDecodeContext.resume().catch(()=>{});
+  const playPromise=audio.play();
+  if(playPromise&&typeof playPromise.catch==="function")playPromise.catch(error=>{
+   audioPreviewMode=false;audioPreviewButton.textContent="▶ Прослушай";
+   $("laneCapcutAudioPreviewStatus").textContent="Браузърът блокира звука. Натисни отново „Прослушай“.";
+   console.warn("Native audio playback failed:",error);
+  });
+ });
+ audio.addEventListener("timeupdate",()=>{
+  if(audioPreviewMode&&audio.currentTime>=audioSourceEnd-.05){
+   audio.pause();audio.currentTime=audioSourceEnd;
+   stopAudioPreview("Край на избрания откъс.");
   }
  });
- audio.addEventListener("ended",()=>{if(!audioPreviewSource)stopAudioPreview("Край на песента.");});
+ audio.addEventListener("ended",()=>stopAudioPreview("Край на песента."));
  function selectedVideoClipDuration(){
   const videoElement=$("laneCapcutVideo");
   if(videoElement&&Number.isFinite(videoElement.duration)&&videoElement.duration>0){
