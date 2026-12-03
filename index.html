@@ -7769,7 +7769,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const textOverlay=$("laneCapcutTextOverlay"),textModal=$("laneCapcutTextModal"),textInput=$("laneCapcutTextInput");
  const overlayImage=$("laneCapcutOverlayImage");
  let audioContext=null,audioDestination=null,audioSource=null,audioUrl="",overlayUrl="";
- let audioSourceStart=0,audioSourceEnd=0,audioTimelineStart=0,audioDecodeContext=null,audioWaveBuffer=null,audioPreviewSource=null,previewAudio=$("laneCapcutAudioPreviewElement");
+ let audioSourceStart=0,audioSourceEnd=0,audioTimelineStart=0,previewAudio=$("laneCapcutAudioPreviewElement");
  let textValue="",textX=50,textY=50,textFontSize=30,dragState=null,formatMode="original";
  const status=msg=>{const el=$("laneCapcutStatus");if(el)el.textContent=msg;};
  function getAudioTrack(){
@@ -7825,24 +7825,6 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  });
  const stopDrag=e=>{if(dragState&&dragState.pointerId===e.pointerId){dragState=null;status("Позицията и размерът на текста са обновени.");}};
  textOverlay.addEventListener("pointerup",stopDrag);textOverlay.addEventListener("pointercancel",stopDrag);
- function drawAudioWaveform(buffer){
-  const canvas=$("laneCapcutAudioWaveform");if(!canvas||!buffer)return;
-  const width=Math.max(300,Math.floor(canvas.clientWidth*2)),height=144;
-  canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,width,height);
-  const data=buffer.getChannelData(0),step=Math.max(1,Math.floor(data.length/width));
-  const mid=height/2,bar=Math.max(1,width/Math.floor(width/3));
-  ctx.fillStyle="#c8a45c";
-  for(let x=0;x<width;x+=bar){
-   let peak=0;const end=Math.min(data.length,(x+bar)*step);
-   for(let k=x*step;k<end;k++)peak=Math.max(peak,Math.abs(data[k]));
-   const h=Math.max(2,peak*mid*.92);ctx.fillRect(x,mid-h,Math.max(1,bar-1),h*2);
-  }
-  ctx.strokeStyle="#f0d99e";ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(width,mid);ctx.stroke();ctx.globalAlpha=1;
-  const total=buffer.duration||0,markerX=total?Math.max(0,Math.min(width,audioSourceStart/total*width)):0;
-  ctx.strokeStyle="#fff0bd";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(markerX,8);ctx.lineTo(markerX,height-8);ctx.stroke();
-  ctx.fillStyle="#fff0bd";ctx.beginPath();ctx.arc(markerX,8,5,0,Math.PI*2);ctx.fill();
- }
  function audioDuration(){return audioWaveBuffer?audioWaveBuffer.duration:(previewAudio&&Number.isFinite(previewAudio.duration)?previewAudio.duration:(Number.isFinite(audio.duration)?audio.duration:0));}
  function updateAudioControls(){
   const duration=audioDuration();if(!duration)return;
@@ -7893,7 +7875,10 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   previewAudio.addEventListener("loadedmetadata",markReady);
   previewAudio.addEventListener("canplay",markReady);
   previewAudio.addEventListener("error",loadError);
-  previewAudio.addEventListener("ended",()=>stopAudioPreview("Край на песента."));
+  previewAudio.addEventListener("ended",()=>{
+   audioPreviewMode=false;
+   $("laneCapcutAudioPreviewStatus").textContent="Край на песента";
+  });
 
   audio.onloadedmetadata=markReady;
   audio.oncanplay=markReady;
@@ -7903,23 +7888,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   audio.load();
   previewAudio.load();
 
-  // Decode the waveform separately; playback does not wait for this step.
-  try{
-   const AC=window.AudioContext||window.webkitAudioContext;
-   if(AC){
-    if(audioDecodeContext)await audioDecodeContext.close().catch(()=>{});
-    audioDecodeContext=new AC();
-    const decoded=await audioDecodeContext.decodeAudioData(await file.arrayBuffer());
-    if(audioUrl!==previewAudio.src&&previewAudio.src!==audioUrl)return;
-    audioWaveBuffer=decoded;
-    if(!metadataReady)markReady();
-    updateAudioControls();
-   }
-  }catch(error){
-   console.warn("Waveform decode unavailable; audio preview remains available:",error);
-   audioWaveBuffer=null;
-   markReady();
-  }
+  // The visible native player handles playback and seeking directly; no waveform decoding is needed.
   // Some mobile browsers have already loaded metadata by the time load() returns.
   if(previewAudio.readyState>=1||audio.readyState>=1)markReady();
  }
