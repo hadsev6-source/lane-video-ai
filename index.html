@@ -2466,7 +2466,7 @@ body{background:#050505!important}
               <span>НАЧАЛО НА ОТРЯЗАНИЯ ОТКЪС</span>
               <output id="laneCapcutAudioCutRange">00:00 – 00:00</output>
             </div>
-            <button type="button" id="laneCapcutAudioConfirmStart" hidden>✓ Потвърди началото</button>
+            <button type="button" id="laneCapcutAudioConfirmStart" disabled>✓ Потвърди началото</button>
             <div class="lane-capcut-audio-preview-controls">
               <button type="button" id="laneCapcutAudioPreviewToggle" disabled>▶ Прослушай песента</button>
               <label class="lane-capcut-audio-seek-wrap" for="laneCapcutAudioPreviewSeek">
@@ -8046,7 +8046,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   $("laneCapcutAudioFileName").textContent=$("laneCapcutAudioTrack").textContent.slice(2);
   const seek=$("laneCapcutAudioPreviewSeek"),toggle=$("laneCapcutAudioPreviewToggle");
   if(seek){seek.disabled=false;seek.min=String(audioStartConfirmed?audioSourceStart:0);seek.max=String(total);seek.value=String(audio.currentTime||0);}
-  if(audioConfirmStart)audioConfirmStart.hidden=audioStartConfirmed;
+  if(audioConfirmStart){audioConfirmStart.hidden=false;audioConfirmStart.disabled=audioStartConfirmed;audioConfirmStart.textContent=audioStartConfirmed?"✓ Началото е потвърдено":"✓ Потвърди началото";}
   if(toggle)toggle.disabled=false;
   $("laneCapcutAudioPreviewDuration").textContent=fmt(total);
   const imageElement=$("laneCapcutImage");
@@ -8123,11 +8123,11 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   const imageElement=$("laneCapcutImage");
   if(imageElement&&!imageElement.hidden)imageClipDuration=Math.max(.1,total-audioSourceStart);
   updateAudioEndFromVideo();audio.pause();audio.currentTime=audioSourceStart;audioPreviewMode=false;
-  $("laneCapcutPlay").textContent="▶";audioConfirmStart.hidden=true;
+  $("laneCapcutPlay").textContent="▶";audioConfirmStart.hidden=false;audioConfirmStart.disabled=true;audioConfirmStart.textContent="✓ Началото е потвърдено";
   if(audioPreviewSeek){audioPreviewSeek.min=String(audioSourceStart);audioPreviewSeek.max=String(total);audioPreviewSeek.value=String(audioSourceStart);}
   const previewControls=$("laneCapcutAudioPreviewToggle")?.closest(".lane-capcut-audio-preview-controls");
   if(previewControls)previewControls.hidden=true;
-  audioTimeline.style.pointerEvents="none";audioTimeline.setAttribute("aria-disabled","true");
+  audioTimeline.style.pointerEvents="auto";audioTimeline.setAttribute("aria-disabled","false");
   drawAudioTimeline();updateAudioTimelineMarkers();
   if(typeof window.__laneCapcutRefreshTimeline==="function")window.__laneCapcutRefreshTimeline();
   status("Одобрено! Аудио пистата вече показва само избрания откъс от "+fmt(audioSourceStart)+" до "+fmt(audioSourceEnd)+". Малкият бутон ▶ под снимката възпроизвежда точно този откъс.");
@@ -8138,6 +8138,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(activeVideo&&!activeVideo.hidden&&!activeVideo.paused)activeVideo.pause();
   if(!audio.paused)audio.pause();
   audioPreviewMode=false;$("laneCapcutPlay").textContent="▶";
+  if(audioConfirmStart){audioConfirmStart.hidden=false;audioConfirmStart.disabled=false;audioConfirmStart.textContent="✓ Потвърди началото";}
   const rect=audioTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
   audioSourceStart=Math.min(Math.max(0,total-.05),ratio*total);
   audioStartConfirmed=false;
@@ -8148,8 +8149,10 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  let audioTrackPointer=null;
  audioTimeline.addEventListener("pointerdown",e=>{
-  if(!audioDuration()||audioStartConfirmed)return;
-  e.preventDefault();audioTrackPointer=e.pointerId;audioTimeline.setPointerCapture(e.pointerId);chooseAudioStartFromPointer(e);
+  if(!audioDuration())return;
+  e.preventDefault();
+  if(audioStartConfirmed){audioStartConfirmed=false;audioTimeline.style.pointerEvents="auto";audioTimeline.setAttribute("aria-disabled","false");}
+  audioTrackPointer=e.pointerId;audioTimeline.setPointerCapture(e.pointerId);chooseAudioStartFromPointer(e);
  });
  audioTimeline.addEventListener("pointermove",e=>{if(audioTrackPointer===e.pointerId)chooseAudioStartFromPointer(e);});
  const endAudioTrackPointer=e=>{if(audioTrackPointer===e.pointerId)audioTrackPointer=null;};
@@ -8362,4 +8365,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 #lane-capcut-effects .lane-capcut-preview.lane-capcut-text-editing{touch-action:none!important}
 #lane-capcut-effects .lane-capcut-preview.lane-capcut-text-editing .lane-capcut-text-overlay{touch-action:none!important;pointer-events:auto!important}
 #lane-capcut-effects .lane-capcut-text-resize{width:34px!important;height:34px!important;right:-12px!important;bottom:-12px!important;font-size:19px!important;z-index:10!important}
+</style>
+<style id="lane-capcut-confirm-start-visible">
+#lane-capcut-effects #laneCapcutAudioConfirmStart{display:block!important;width:100%!important;min-height:48px!important;margin:14px 0!important;padding:12px 16px!important;border:1px solid #d8b66d!important;border-radius:10px!important;background:#17130a!important;color:#f0d18a!important;font-size:16px!important;font-weight:800!important;cursor:pointer!important}
+#lane-capcut-effects #laneCapcutAudioConfirmStart:disabled{opacity:.9!important;color:#b9a16d!important;cursor:default!important}
 </style>
