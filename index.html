@@ -7813,75 +7813,44 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  async function exportImageWithAudio(){
   const sharedAudioState=window.__laneCapcutAudioState;
+  const fail=message=>{status(message);exportButton.disabled=false;exportButton.textContent="Експортирай ↗";};
   if(!window.MediaRecorder||!image.naturalWidth||!audio.src||typeof window.__laneCapcutAudioDuration!=="function"||!window.__laneCapcutAudioDuration()||!sharedAudioState){
-   status("Зареди снимка и песен, за да експортираш видео с музика.");return;
+   fail("Зареди снимка и аудио, след което избери и потвърди началото на песента.");return;
   }
-  if(window.__laneCapcutUpdateAudioEndFromVideo)window.__laneCapcutUpdateAudioEndFromVideo();
-  const length=Math.max(.1,sharedAudioState.sourceEnd-sharedAudioState.sourceStart);
-  const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-  const ctx=canvas.getContext("2d"),stream=canvas.captureStream(30);
+  if(!sharedAudioState.startConfirmed){fail("Първо избери началото на песента и натисни „Потвърди началото“.");return;}
+  const sourceStart=Number(sharedAudioState.sourceStart)||0,sourceEnd=Number(sharedAudioState.sourceEnd)||0,length=sourceEnd-sourceStart;
+  if(!Number.isFinite(length)||length<0.2){fail("Избраният аудио откъс е твърде кратък или невалиден.");return;}
   const audioTrack=window.__laneCapcutGetAudioTrack&&window.__laneCapcutGetAudioTrack();
-  if(!audioTrack){status("Браузърът не поддържа запис на аудиото. Опитай Chrome.");stream.getTracks().forEach(t=>t.stop());return;}
-  if(sharedAudioState.context&&sharedAudioState.context.state==="suspended"){try{await sharedAudioState.context.resume();}catch(e){}}
-  stream.addTrack(audioTrack);
+  if(!audioTrack){fail("Не успях да подготвя аудиото за видео експорта. Презареди страницата и опитай отново.");return;}
+  const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+  const ctx=canvas.getContext("2d");if(!ctx){fail("Браузърът не успя да създаде видео платното.");return;}
+  const stream=canvas.captureStream(30);stream.addTrack(audioTrack);
   const mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
-  let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(e){status("Неуспешно стартиране на видео експорта.");stream.getTracks().forEach(t=>t.stop());return;}
-  const chunks=[];recording=true;exportButton.disabled=true;exportButton.textContent="Експортиране…";
-  const draw=()=>{
-   if(!recording)return;
-   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=filterValue();ctx.drawImage(image,0,0,canvas.width,canvas.height);ctx.filter="none";
-   if(window.__laneCapcutDrawOverlays)window.__laneCapcutDrawOverlays(ctx,canvas.width,canvas.height);
-   raf=requestAnimationFrame(draw);
-  };
-  const finish=()=>{
-   if(!recording)return;recording=false;audio.pause();sharedAudioState.previewMode=false;cancelAnimationFrame(raf);
-   audio.removeEventListener("timeupdate",stopAtCut);
-   if(recorder.state!=="inactive")recorder.stop();
-  };
-  const stopAtCut=()=>{if(audio.currentTime>=sharedAudioState.sourceEnd-.04)finish();};
+  let recorder;
+  try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}
+  catch(error){stream.getTracks().forEach(track=>{if(track!==audioTrack)track.stop();});fail("Този браузър не поддържа запис на видео с аудио. Опитай с актуален Chrome.");return;}
+  const chunks=[];let finished=false,raf=0,stopTimer=null,stopAtCut=null;
+  const finish=()=>{if(finished)return;finished=true;recording=false;audio.pause();sharedAudioState.previewMode=false;if(stopTimer)clearTimeout(stopTimer);if(stopAtCut)audio.removeEventListener("timeupdate",stopAtCut);cancelAnimationFrame(raf);if(recorder.state!=="inactive")recorder.stop();};
+  const draw=()=>{if(finished)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=filterValue();ctx.drawImage(image,0,0,canvas.width,canvas.height);ctx.filter="none";if(window.__laneCapcutDrawOverlays)window.__laneCapcutDrawOverlays(ctx,canvas.width,canvas.height);raf=requestAnimationFrame(draw);};
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-  recorder.onstop=()=>{
-   stream.getTracks().forEach(t=>t.stop());exportButton.disabled=false;exportButton.textContent="Експортирай ↗";$("laneCapcutPlay").textContent="▶";
-   if(chunks.length){const outputBlob=new Blob(chunks,{type:recorder.mimeType||"video/webm"}),extension=outputBlob.type.includes("mp4")?"mp4":"webm";downloadBlob(outputBlob,"lane-ai-photo-music."+extension);status("Снимката и музиката са експортирани като видео.");}
-   else status("Не беше създаден видео файл.");
-  };
-  audio.pause();audio.currentTime=sharedAudioState.sourceStart;
-  await new Promise(resolve=>{if(Math.abs(audio.currentTime-sharedAudioState.sourceStart)<.03)resolve();else audio.addEventListener("seeked",resolve,{once:true});});
-  audio.addEventListener("timeupdate",stopAtCut);
-  recorder.start(250);draw();
-  try{await audio.play();status("Записвам снимката с музикален фон…");}
-  catch(error){audio.removeEventListener("timeupdate",stopAtCut);finish();status("Браузърът блокира възпроизвеждането на аудиото при експорт.");}
- }
- const shareFileButton=$("laneCapcutShareFile"),saveFileButton=$("laneCapcutSaveFile");
- const socialButtons=document.querySelectorAll("#lane-capcut-effects .lane-capcut-social");
- // Keep the controls tappable on mobile; the first tap starts export if needed.
- if(shareFileButton)shareFileButton.disabled=false;
- if(saveFileButton)saveFileButton.disabled=false;
- socialButtons.forEach(button=>button.disabled=false);
- function startExportIfNeeded(action){
-  if(window.__laneCapcutLastExport)return false;
-  if(exportButton.disabled){status("Експортът вече се изпълнява. Изчакай да приключи и натисни бутона отново.");return true;}
-  status("Стартирам експорта. След като файлът се създаде, натисни бутона отново, за да "+action+".");
-  exportButton.click();
-  return true;
- }
- function saveExportedFile(){
-  const exported=window.__laneCapcutLastExport;
-  if(!exported){startExportIfNeeded("запазиш файла");return;}
-  downloadBlob(exported.blob,exported.name);
-  status("Започна запазване на "+exported.name+". Провери папка Downloads / Изтегляния на устройството.");
- }
- if(saveFileButton)saveFileButton.addEventListener("click",saveExportedFile);
- async function shareExportedVideo(){
-  const exported=window.__laneCapcutLastExport;
-  if(!exported){startExportIfNeeded("споделиш готовия файл");return;}
-  const file=new File([exported.blob],exported.name,{type:exported.type});
+  recorder.onerror=()=>{finish();fail("Възникна грешка при записването на видеото.");};
+  recorder.onstop=()=>{stream.getTracks().forEach(track=>track.stop());exportButton.disabled=false;exportButton.textContent="Експортирай ↗";$("laneCapcutPlay").textContent="▶";if(chunks.length){const outputBlob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});if(!outputBlob.size){fail("Полученият видеофайл е празен. Опитай отново.");return;}const extension=outputBlob.type.includes("mp4")?"mp4":"webm";downloadBlob(outputBlob,"lane-ai-photo-music."+extension);status("Готово! Снимката, ефектите, текстът и избраната музика са записани във видео. Файлът се изтегля.");}else fail("Не беше създаден видео файл. Провери разрешенията на браузъра и опитай отново.");};
+  recording=true;exportButton.disabled=true;exportButton.textContent="Експортиране…";
   try{
-   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    await navigator.share({files:[file],title:"LANE AI STUDIO"});
-    status("Файлът е предаден на менюто за споделяне. Избери приложение.");
-   }else status("Този браузър не поддържа директно споделяне на файл. Файлът е в Downloads / Изтегляния и можеш да го прикачиш оттам.");
-  }catch(error){if(error&&error.name!=="AbortError")status("Неуспешно споделяне: "+error.message);}
+   audio.pause();audio.currentTime=sourceStart;
+   // Call play directly in the button gesture, before awaiting anything, for mobile Chrome.
+   const playPromise=audio.play();
+   recorder.start(250);draw();
+   const context=sharedAudioState.context;if(context&&context.state==="suspended")await context.resume();
+   await playPromise;
+   status("Създавам видео от снимката, текста и музиката…");
+   stopAtCut=()=>{if(recording&&audio.currentTime>=sourceEnd-.04)finish();};
+   audio.addEventListener("timeupdate",stopAtCut);
+   stopTimer=setTimeout(finish,Math.ceil(length*1000)+1500);
+  }catch(error){
+   finish();
+   fail(error&&error.name==="NotAllowedError"?"Chrome блокира възпроизвеждането на аудиото. Натисни „Експортирай“ отново и разреши възпроизвеждането.":"Не успях да стартирам видео експорта: "+(error.message||"неизвестна грешка"));
+  }
  }
  if(shareFileButton)shareFileButton.addEventListener("click",shareExportedVideo);
  socialButtons.forEach(button=>button.addEventListener("click",shareExportedVideo));
