@@ -7547,9 +7547,10 @@ body.lane-capcut-editor-open{overflow:hidden!important}
  window.__laneCapcutGetTrimStart=()=>trimStart;
  window.__laneCapcutGetTrimEnd=()=>trimEnd;
  function setTimeline(){
-  const imageDuration=mediaType==="image"&&audio.src&&Number.isFinite(audio.duration)?audio.duration:0;
+  const sourceStart=mediaType==="image"&&window.__laneCapcutAudioState?window.__laneCapcutAudioState.sourceStart:0;
+  const imageDuration=mediaType==="image"&&audio.src&&Number.isFinite(audio.duration)?Math.max(0,audio.duration-(window.__laneCapcutAudioState?sourceStart:0)):0;
   const duration=mediaType==="video"&&Number.isFinite(video.duration)?video.duration:imageDuration;
-  const imageCurrent=mediaType==="image"&&audio.src?Math.max(0,Math.min(imageDuration,audio.currentTime||0)):0;
+  const imageCurrent=mediaType==="image"&&audio.src?Math.max(0,Math.min(imageDuration,(audio.currentTime||0)-sourceStart)):0;
   $("laneCapcutDuration").textContent=fmt(duration);
   $("laneCapcutCurrentTime").textContent=fmt(mediaType==="video"?video.currentTime:imageCurrent);
   const seek=$("laneCapcutSeek");seek.disabled=!(mediaType==="video"||mediaType==="image"&&audio.src);seek.max=String(Math.max(1,duration));seek.value=String(mediaType==="video"?video.currentTime:imageCurrent);
@@ -7676,7 +7677,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
  $("laneCapcutSeek").addEventListener("input",()=>{
   const value=Math.max(0,Number($("laneCapcutSeek").value)||0);
   if(mediaType==="video"&&Number.isFinite(video.duration))video.currentTime=Math.max(trimStart,Math.min(trimEnd,value));
-  else if(mediaType==="image"&&audio.src&&Number.isFinite(audio.duration)){audio.currentTime=Math.max(0,Math.min(audio.duration,value));if(window.__laneCapcutAudioState)window.__laneCapcutAudioState.previewMode=false;}
+  else if(mediaType==="image"&&audio.src&&Number.isFinite(audio.duration)){const start=window.__laneCapcutAudioState?window.__laneCapcutAudioState.sourceStart:0;audio.currentTime=Math.max(start,Math.min(audio.duration,start+value));if(window.__laneCapcutAudioState)window.__laneCapcutAudioState.previewMode=false;}
   setTimeline();
  });
  const clipTrack=$("laneCapcutClip");let clipPointer=null;
@@ -7971,7 +7972,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!track||!total)return;
   updateAudioEndFromVideo();
   const start=Math.max(0,Math.min(1,audioSourceStart/total)),end=Math.max(start,Math.min(1,audioSourceEnd/total));
-  const now=Math.max(0,Math.min(1,(audio.currentTime||0)/total));
+  const current=Math.max(audioSourceStart,Math.min(audioSourceEnd||total,audio.currentTime||0));
+  const now=Math.max(0,Math.min(1,current/total));
   $("laneCapcutAudioCutRegion").style.left=(start*100)+"%";
   $("laneCapcutAudioCutRegion").style.width=((end-start)*100)+"%";
   $("laneCapcutAudioStartMarker").style.left=(start*100)+"%";
@@ -8050,7 +8052,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const audioPreviewToggle=$("laneCapcutAudioPreviewToggle"),audioPreviewSeek=$("laneCapcutAudioPreviewSeek");
  function updateAudioPreviewControls(){
   const total=audioDuration(),current=Math.min(total,audio.currentTime||0);
-  if(audioPreviewSeek&&total>0)audioPreviewSeek.value=String(current);
+  if(audioPreviewSeek&&total>0){audioPreviewSeek.min=String(audioStartConfirmed?audioSourceStart:0);audioPreviewSeek.max=String(total);audioPreviewSeek.value=String(current);}
   const currentLabel=$("laneCapcutAudioPreviewCurrent"),durationLabel=$("laneCapcutAudioPreviewDuration");
   if(currentLabel)currentLabel.textContent=fmt(current);
   if(durationLabel&&total>0)durationLabel.textContent=fmt(total);
@@ -8060,7 +8062,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!audio.src||!audioDuration())return;
   if(audio.paused){
    audioPreviewMode=false;
-   if(audio.currentTime>=audioDuration()-.05)audio.currentTime=0;
+   if(!audioStartConfirmed||audio.currentTime<audioSourceStart||audio.currentTime>=audioDuration()-.05)audio.currentTime=audioStartConfirmed?audioSourceStart:0;
    try{if(audioContext&&audioContext.state==="suspended")await audioContext.resume();await audio.play();}
    catch(error){status("Браузърът не разреши прослушването. Натисни отново бутона.");}
   }else audio.pause();
@@ -8068,7 +8070,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  });
  if(audioPreviewSeek)audioPreviewSeek.addEventListener("input",()=>{
   if(!audioDuration())return;
-  audioPreviewMode=false;audio.currentTime=Math.max(0,Math.min(audioDuration(),Number(audioPreviewSeek.value)||0));
+  audioPreviewMode=false;audio.currentTime=Math.max(audioStartConfirmed?audioSourceStart:0,Math.min(audioDuration(),Number(audioPreviewSeek.value)||0));
   updateAudioPreviewControls();updateAudioTimelineMarkers();
  });
  audio.addEventListener("timeupdate",updateAudioPreviewControls);
@@ -8084,8 +8086,10 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   updateAudioEndFromVideo();audio.pause();audio.currentTime=audioSourceStart;
   audioPreviewMode=false;$("laneCapcutPlay").textContent="▶";
   audioConfirmStart.hidden=true;
+  if(audioPreviewSeek){audioPreviewSeek.min=String(audioSourceStart);audioPreviewSeek.max=String(total);audioPreviewSeek.value=String(audioSourceStart);}
   if(typeof window.__laneCapcutRefreshTimeline==="function")window.__laneCapcutRefreshTimeline();
-  status("Началото е потвърдено: "+fmt(audioSourceStart)+". Дължина на снимката и музиката: "+fmt(audioSourceEnd-audioSourceStart)+". Натисни ▶ за преглед.");
+  if(typeof window.__laneCapcutRefreshTimeline==="function")window.__laneCapcutRefreshTimeline();
+  status("Потвърдено начало: "+fmt(audioSourceStart)+". Прослушването и прегледът започват оттук и продължават до края на песента. Можеш да продължиш с ефектите.");
  });
  function chooseAudioStartFromPointer(e){
   const total=audioDuration();if(!total||!audioTimeline)return;
