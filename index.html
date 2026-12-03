@@ -2486,22 +2486,20 @@ body{background:#050505!important}
             </label>
             <div class="lane-capcut-audio-preview-controls">
               <div class="lane-capcut-audio-preview-buttons">
-                <button type="button" id="laneCapcutAudioFullToggle" disabled>▶ Цялата песен</button>
-                <button type="button" id="laneCapcutAudioPreviewToggle" disabled>▶ Preview на избрания откъс</button>
+                <button type="button" id="laneCapcutAudioPreviewToggle" disabled>▶ Прослушай избрания откъс</button>
               </div>
-              <label class="lane-capcut-audio-seek-wrap" for="laneCapcutAudioPreviewSeek">
+              <label class="lane-capcut-audio-seek-wrap" for="laneCapcutAudioPreviewSeek" hidden>
                 <span id="laneCapcutAudioPreviewCurrent">00:00</span>
                 <input id="laneCapcutAudioPreviewSeek" type="range" min="0" max="1" step="0.1" value="0" disabled>
                 <span id="laneCapcutAudioPreviewDuration">00:00</span>
               </label>
             </div>
-            <div class="lane-capcut-audio-hint">„Цялата песен“ възпроизвежда от 00:00 до края. Избери началото с бялата чертичка и натисни „Preview на избрания откъс“, за да чуеш от тази секунда до края на откъса. Двата режима работят независимо.</div>
+            <div class="lane-capcut-audio-hint">Плъзни двете златни дръжки върху вълната, за да избереш начало и край. Прослушай само маркирания откъс.</div>
           </div>
         </div>
         <div class="lane-capcut-track-label">ТЕКСТ</div><button type="button" id="laneCapcutTextTrack" class="lane-capcut-track-area lane-capcut-empty-track">＋ Добави текст</button>
       </div>
       <div class="lane-capcut-subtools" id="laneCapcutSubtools" aria-label="Инструменти за редактиране">
-        <button type="button" data-lane-subtool="adjust"><span>☷</span>Настройка</button>
         <button type="button" data-lane-subtool="format"><span>□</span>Формат</button>
       </div>
       <div class="lane-capcut-text-modal" id="laneCapcutTextModal" hidden>
