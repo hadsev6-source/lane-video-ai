@@ -7784,32 +7784,38 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   canvas.toBlob(blob=>{if(blob){downloadBlob(blob,"lane-ai-effect.png");status.textContent="Снимката с ефекта е експортирана."; }else status.textContent="Неуспешен експорт на снимката."; },"image/png");
  }
  async function exportVideo(){
-  if(!window.MediaRecorder||!video.videoWidth){status.textContent="Видео експортът не се поддържа от този браузър.";return;}
+  if(!window.MediaRecorder||!video.videoWidth){status("Видео експортът не се поддържа от този браузър.");return;}
   const canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-  const ctx=canvas.getContext("2d"),stream=canvas.captureStream(30);
+  const ctx=canvas.getContext("2d");if(!ctx){status("Браузърът не успя да създаде видео платното.");return;}
+  const stream=canvas.captureStream(30);
   try{
    const capture=video.captureStream?video.captureStream():null;
    if(capture)capture.getAudioTracks().forEach(track=>stream.addTrack(track));
-   if(window.__laneCapcutGetAudioTrack){const audioTrack=window.__laneCapcutGetAudioTrack();if(audioTrack)stream.addTrack(audioTrack);}
-  }catch(e){}
+   if(window.__laneCapcutGetAudioTrack){const audioTrack=window.__laneCapcutGetAudioTrack();if(audioTrack&&!stream.getTracks().includes(audioTrack))stream.addTrack(audioTrack);}
+  }catch(error){console.warn("Audio track capture unavailable:",error);}
   const sharedAudioState=window.__laneCapcutAudioState;
-  if(sharedAudioState&&sharedAudioState.context&&sharedAudioState.context.state==="suspended"){try{await sharedAudioState.context.resume();}catch(e){}}
   const mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
-  let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(e){status.textContent="Неуспешно стартиране на видео експорта.";stream.getTracks().forEach(t=>t.stop());return;}
-  const chunks=[];recording=true;exportButton.disabled=true;exportButton.textContent="Експортиране…";
-  await new Promise(resolve=>{if(video.readyState>=1)resolve();else video.addEventListener("loadedmetadata",resolve,{once:true});});
+  let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(error){stream.getTracks().forEach(track=>track.stop());status("Неуспешно стартиране на видео експорта. Опитай с актуален Chrome.");return;}
+  const chunks=[];let finished=false,raf=0,stopAtTrim=null;
   const exportStart=Math.max(0,Math.min(trimStart,video.duration||0));
   const exportEnd=Math.max(exportStart+.05,Math.min(trimEnd||video.duration,video.duration||0));
-  const stopAtTrim=()=>{if(recording&&video.currentTime>=exportEnd-.025&&recorder.state!=="inactive")recorder.stop();};
+  const finish=()=>{if(finished)return;finished=true;recording=false;video.pause();audio.pause();video.removeEventListener("timeupdate",stopAtTrim);cancelAnimationFrame(raf);if(recorder.state!=="inactive")recorder.stop();};
+  const draw=()=>{if(finished)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=filterValue();ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.filter="none";if(window.__laneCapcutDrawOverlays)window.__laneCapcutDrawOverlays(ctx,canvas.width,canvas.height);raf=requestAnimationFrame(draw);};
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-  const draw=()=>{if(!recording)return;stopAtTrim();if(!recording)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=filterValue();ctx.drawImage(video,0,0,canvas.width,canvas.height);ctx.filter="none";if(window.__laneCapcutDrawOverlays)window.__laneCapcutDrawOverlays(ctx,canvas.width,canvas.height);raf=requestAnimationFrame(draw);};
-  recorder.onstop=()=>{recording=false;video.pause();video.removeEventListener("timeupdate",stopAtTrim);cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());exportButton.disabled=false;exportButton.textContent="Експортирай ↗";$("laneCapcutPlay").textContent="▶";if(chunks.length){const outputBlob=new Blob(chunks,{type:recorder.mimeType||"video/webm"}),extension=outputBlob.type.includes("mp4")?"mp4":"webm";downloadBlob(outputBlob,"lane-ai-effects."+extension);status.textContent="Експортиран е избраният откъс ("+fmt(exportStart)+" – "+fmt(exportEnd)+")."; }else status.textContent="Не беше създаден видео файл.";};
-  video.pause();video.currentTime=exportStart;
-  await new Promise(resolve=>{if(Math.abs(video.currentTime-exportStart)<.03)resolve();else video.addEventListener("seeked",resolve,{once:true});});
-  video.addEventListener("timeupdate",stopAtTrim);
-  video.onended=()=>{if(recorder.state!=="inactive")recorder.stop();$("laneCapcutPlay").textContent="▶";};
-  draw();recorder.start(250);try{await video.play();$("laneCapcutPlay").textContent="Ⅱ";}catch(e){recording=false;cancelAnimationFrame(raf);recorder.stop();status.textContent="Браузърът блокира възпроизвеждането за експорт.";}
-  status.textContent="Записвам избрания видео откъс…";
+  recorder.onerror=()=>{finish();status("Възникна грешка при записването на видеото.");};
+  recorder.onstop=()=>{stream.getTracks().forEach(track=>track.stop());exportButton.disabled=false;exportButton.textContent="Експортирай ↗";$("laneCapcutPlay").textContent="▶";if(chunks.length){const outputBlob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});if(outputBlob.size){const extension=outputBlob.type.includes("mp4")?"mp4":"webm";downloadBlob(outputBlob,"lane-ai-edited-video."+extension);status("Готово! Видеото, избраните ефекти, текстът и наличното аудио са записани във видеофайл.");}else status("Полученият видеофайл е празен. Опитай отново.");}else status("Не беше създаден видео файл. Провери разрешенията на браузъра и опитай отново.");};
+  recording=true;exportButton.disabled=true;exportButton.textContent="Експортиране…";
+  try{
+   video.pause();video.currentTime=exportStart;
+   // Start playback from the export-button gesture before awaiting, to satisfy mobile autoplay policies.
+   const playPromise=video.play();
+   recorder.start(250);draw();
+   if(sharedAudioState&&sharedAudioState.context&&sharedAudioState.context.state==="suspended")await sharedAudioState.context.resume();
+   await playPromise;
+   stopAtTrim=()=>{if(recording&&video.currentTime>=exportEnd-.025)finish();};
+   video.addEventListener("timeupdate",stopAtTrim);
+   status("Записвам обработеното видео с ефектите, текста и аудиото…");
+  }catch(error){finish();status(error&&error.name==="NotAllowedError"?"Браузърът блокира възпроизвеждането. Натисни „Експортирай“ отново и разреши възпроизвеждането.":"Неуспешен видео експорт: "+(error.message||"неизвестна грешка"));}
  }
  async function exportImageWithAudio(){
   const sharedAudioState=window.__laneCapcutAudioState;
