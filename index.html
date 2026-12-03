@@ -7702,7 +7702,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
    }else beginPlayback();
   }
  });
- video.addEventListener("timeupdate",()=>{setTimeline();syncAudioWithVideo();});
+ video.addEventListener("timeupdate",()=>{setTimeline();if(window.__laneCapcutSyncAudio)window.__laneCapcutSyncAudio();});
  audio.addEventListener("timeupdate",()=>{if(mediaType==="image")setTimeline();});
  audio.addEventListener("pause",()=>{if(mediaType==="image")setTimeline();});
  audio.addEventListener("ended",()=>{if(mediaType==="image")$("laneCapcutPlay").textContent="▶";if(mediaType==="image")setTimeline();});
