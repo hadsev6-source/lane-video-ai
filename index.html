@@ -8075,11 +8075,13 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   const total=audioDuration();if(!total)return;
   $("laneCapcutAudioPanel").hidden=false;
   $("laneCapcutAudioFileName").textContent=$("laneCapcutAudioTrack").textContent.slice(2);
-  const seek=$("laneCapcutAudioPreviewSeek"),toggle=$("laneCapcutAudioPreviewToggle");
-  if(seek){seek.disabled=false;seek.min=String(audioStartConfirmed?audioSourceStart:0);seek.max=String(total);seek.value=String(audio.currentTime||0);}
+  const seek=$("laneCapcutAudioPreviewSeek"),toggle=$("laneCapcutAudioPreviewToggle"),fullToggle=$("laneCapcutAudioFullToggle");
+  if(seek){seek.disabled=false;seek.min=String(audioPreviewMode?audioSourceStart:0);seek.max=String(audioPreviewMode?audioSourceEnd:total);seek.value=String(audio.currentTime||0);}
   if(audioConfirmStart){audioConfirmStart.hidden=false;audioConfirmStart.disabled=audioStartConfirmed;audioConfirmStart.textContent=audioStartConfirmed?"✓ Началото е потвърдено":"✓ Потвърди началото";}
   if(toggle)toggle.disabled=false;
+  if(fullToggle)fullToggle.disabled=false;
   $("laneCapcutAudioPreviewDuration").textContent=fmt(total);
+  updateAudioPreviewControls();
   const imageElement=$("laneCapcutImage");
   if(imageElement&&!imageElement.hidden){imageClipDuration=audioStartConfirmed?Math.max(.1,total-audioSourceStart):total;$("laneCapcutPlay").disabled=false;$("laneCapcutSeek").disabled=false;}
   updateAudioEndFromVideo();drawAudioTimeline();
