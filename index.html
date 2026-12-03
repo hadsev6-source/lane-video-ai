@@ -7825,12 +7825,11 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  });
  const stopDrag=e=>{if(dragState&&dragState.pointerId===e.pointerId){dragState=null;status("Позицията и размерът на текста са обновени.");}};
  textOverlay.addEventListener("pointerup",stopDrag);textOverlay.addEventListener("pointercancel",stopDrag);
- function audioDuration(){return audioWaveBuffer?audioWaveBuffer.duration:(previewAudio&&Number.isFinite(previewAudio.duration)?previewAudio.duration:(Number.isFinite(audio.duration)?audio.duration:0));}
+ function audioDuration(){return previewAudio&&Number.isFinite(previewAudio.duration)?previewAudio.duration:(Number.isFinite(audio.duration)?audio.duration:0);}
  function updateAudioControls(){
   const duration=audioDuration();if(!duration)return;
   $("laneCapcutAudioPanel").hidden=false;
   $("laneCapcutAudioStartValue").textContent=fmt(audioSourceStart);
-  $("laneCapcutAudioDuration").textContent=fmt(duration);
  }
  async function loadAudio(file){
   if(!file)return;
@@ -7839,7 +7838,6 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   }
   if(previewAudio){previewAudio.pause();previewAudio.removeAttribute("src");previewAudio.load();}
   if(audioUrl)URL.revokeObjectURL(audioUrl);
-  audioWaveBuffer=null;
   audioPreviewMode=false;
   audioUrl=URL.createObjectURL(file);
   audioSourceStart=0;audioSourceEnd=0;audioTimelineStart=0;
