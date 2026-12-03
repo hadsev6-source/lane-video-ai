@@ -4620,6 +4620,12 @@ header.site-header>.lane-croissant{margin-left:4px!important;margin-right:2px!im
 
     if (revision !== authRenderRevision) return;
     currentUser = session?.user || null;
+    if (currentUser) refreshLaneSocialAccounts();
+    else {
+      const socialList = document.getElementById("socialConnectedAccounts");
+      if (socialList) socialList.replaceChildren();
+      setSocialConnectStatus("Sign in to connect your social accounts.");
+    }
 
     if (typeof updateLanePricingMode === "function") updateLanePricingMode();
     if (typeof updateDancePrice === "function") updateDancePrice();
