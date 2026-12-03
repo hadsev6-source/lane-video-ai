@@ -8071,10 +8071,10 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   $("laneCapcutAudioPanel").hidden=false;
   $("laneCapcutAudioFileName").textContent=$("laneCapcutAudioTrack").textContent.slice(2);
   const seek=$("laneCapcutAudioPreviewSeek"),toggle=$("laneCapcutAudioPreviewToggle"),fullToggle=$("laneCapcutAudioFullToggle");
-  if(seek){seek.disabled=false;seek.min=String(audioPreviewMode?audioSourceStart:0);seek.max=String(audioPreviewMode?audioSourceEnd:total);seek.value=String(audio.currentTime||0);}
+  if(seek){seek.disabled=audioStartConfirmed;seek.min=String(audioStartConfirmed?audioSourceStart:(audioPreviewMode?audioSourceStart:0));seek.max=String(audioStartConfirmed?audioSourceEnd:(audioPreviewMode?audioSourceEnd:total));seek.value=String(audio.currentTime||0);}
   if(audioConfirmStart){audioConfirmStart.hidden=false;audioConfirmStart.disabled=audioStartConfirmed;audioConfirmStart.textContent=audioStartConfirmed?"✓ Началото е потвърдено":"✓ Потвърди началото";}
   if(toggle)toggle.disabled=false;
-  if(fullToggle)fullToggle.disabled=false;
+  if(fullToggle)fullToggle.disabled=audioStartConfirmed;
   $("laneCapcutAudioPreviewDuration").textContent=fmt(total);
   updateAudioPreviewControls();
   const imageElement=$("laneCapcutImage");
@@ -8130,6 +8130,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  async function startAudioListening(mode){
   if(!audio.src||!audioDuration())return;
+  if(audioStartConfirmed&&mode!=="cut")return;
   const isCut=mode==="cut",sameMode=isCut?audioPreviewMode:audioFullPreviewMode;
   if(!audio.paused&&sameMode){audio.pause();updateAudioPreviewControls();return;}
   audio.pause();audioPreviewMode=isCut;audioFullPreviewMode=!isCut;audioRangeMode=isCut?"cut":"full";
@@ -8159,16 +8160,17 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  const audioConfirmStart=$("laneCapcutAudioConfirmStart");
  if(audioConfirmStart)audioConfirmStart.addEventListener("click",()=>{
   const total=audioDuration();if(!total)return;
-  audioStartConfirmed=true;audioRangeMode="cut";
+  audioStartConfirmed=true;audioRangeMode="cut";audioPreviewMode=false;audioFullPreviewMode=false;
   const imageElement=$("laneCapcutImage");
   if(imageElement&&!imageElement.hidden)imageClipDuration=Math.max(.1,total-audioSourceStart);
   updateAudioEndFromVideo();audio.pause();audio.currentTime=audioSourceStart;audioPreviewMode=false;
   $("laneCapcutPlay").textContent="▶";audioConfirmStart.hidden=false;audioConfirmStart.disabled=true;audioConfirmStart.textContent="✓ Началото е потвърдено";
-  if(audioPreviewSeek){audioPreviewSeek.min=String(audioSourceStart);audioPreviewSeek.max=String(total);audioPreviewSeek.value=String(audioSourceStart);}
+  if(audioPreviewSeek){audioPreviewSeek.min=String(audioSourceStart);audioPreviewSeek.max=String(audioSourceEnd);audioPreviewSeek.value=String(audioSourceStart);audioPreviewSeek.disabled=true;}
+  const fullSongButton=$("laneCapcutAudioFullToggle");if(fullSongButton)fullSongButton.disabled=true;
   const previewControls=$("laneCapcutAudioPreviewToggle")?.closest(".lane-capcut-audio-preview-controls");
   if(previewControls)previewControls.hidden=false;
-  audioTimeline.style.pointerEvents="auto";audioTimeline.setAttribute("aria-disabled","false");
-  drawAudioTimeline();updateAudioTimelineMarkers();
+  audioTimeline.style.pointerEvents="none";audioTimeline.setAttribute("aria-disabled","true");
+  drawAudioTimeline();updateAudioTimelineMarkers();updateAudioPreviewControls();
   if(typeof window.__laneCapcutRefreshTimeline==="function")window.__laneCapcutRefreshTimeline();
   status("Одобрено! Аудио пистата вече показва само избрания откъс от "+fmt(audioSourceStart)+" до "+fmt(audioSourceEnd)+". Малкият бутон ▶ под снимката възпроизвежда точно този откъс.");
  });
@@ -8178,6 +8180,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(activeVideo&&!activeVideo.hidden&&!activeVideo.paused)activeVideo.pause();
   if(!audio.paused)audio.pause();
   audioPreviewMode=false;audioFullPreviewMode=false;audioRangeMode="full";$("laneCapcutPlay").textContent="▶";
+  if(audioPreviewSeek)audioPreviewSeek.disabled=false;
+  const fullSongButton=$("laneCapcutAudioFullToggle");if(fullSongButton)fullSongButton.disabled=false;
   if(audioConfirmStart){audioConfirmStart.hidden=false;audioConfirmStart.disabled=false;audioConfirmStart.textContent="✓ Потвърди началото";}
   const rect=audioTimeline.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
   audioSourceStart=Math.min(Math.max(0,total-.05),ratio*total);
@@ -8189,12 +8193,11 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
  }
  let audioTrackPointer=null;
  audioTimeline.addEventListener("pointerdown",e=>{
-  if(!audioDuration())return;
+  if(!audioDuration()||audioStartConfirmed)return;
   e.preventDefault();
-  if(audioStartConfirmed){audioStartConfirmed=false;audioTimeline.style.pointerEvents="auto";audioTimeline.setAttribute("aria-disabled","false");}
   audioTrackPointer=e.pointerId;audioTimeline.setPointerCapture(e.pointerId);chooseAudioStartFromPointer(e);
  });
- audioTimeline.addEventListener("pointermove",e=>{if(audioTrackPointer===e.pointerId)chooseAudioStartFromPointer(e);});
+ audioTimeline.addEventListener("pointermove",e=>{if(!audioStartConfirmed&&audioTrackPointer===e.pointerId)chooseAudioStartFromPointer(e);});
  const endAudioTrackPointer=e=>{if(audioTrackPointer===e.pointerId)audioTrackPointer=null;};
  audioTimeline.addEventListener("pointerup",endAudioTrackPointer);audioTimeline.addEventListener("pointercancel",endAudioTrackPointer);
  audioTimeline.addEventListener("keydown",e=>{
