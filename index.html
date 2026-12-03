@@ -8058,7 +8058,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!file)return;
   if(!file.type.startsWith("audio/")&&!/\\.(mp3|wav|m4a|aac|ogg|opus|webm)$/i.test(file.name)){status("Избери аудио файл.");return;}
   audio.pause();audioPreviewMode=false;audioStartConfirmed=false;
-  const confirmButton=$("laneCapcutAudioConfirmStart");if(confirmButton)confirmButton.hidden=true;
+  const confirmButton=$("laneCapcutAudioConfirmStart");if(confirmButton){confirmButton.hidden=false;confirmButton.disabled=true;confirmButton.textContent="✓ Потвърди началото";}
   if(audioUrl)URL.revokeObjectURL(audioUrl);
   audioUrl=URL.createObjectURL(file);audioSourceStart=0;audioSourceEnd=0;audioTimelineStart=0;audioWaveBuffer=null;
   $("laneCapcutAudioTrack").textContent="♫ "+file.name;$("laneCapcutAudioTrack").classList.add("has-media");
@@ -8069,7 +8069,8 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    if(!audioDuration())return;
    audioSourceStart=Math.max(0,Math.min(audioSourceStart,audioDuration()-.05));
    updateAudioEndFromVideo();updateAudioControls();
-   status("Аудио пистата е добавена. Пусни основния преглед, за да чуеш музиката.");
+   const confirmButton=$("laneCapcutAudioConfirmStart");if(confirmButton){confirmButton.hidden=false;confirmButton.disabled=false;confirmButton.textContent="✓ Потвърди началото";}
+   status("Аудио пистата е добавена. Докосни вълната, избери началото и натисни „Потвърди началото“.");
   };
   audio.onloadedmetadata=ready;
   audio.ondurationchange=ready;
