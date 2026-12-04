@@ -7539,6 +7539,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
  const status=$("laneCapcutStatus"),exportButton=$("laneCapcutExport");
  const setStatus=message=>{if(status)status.textContent=message;};
  if(!fileInput||!image||!video)return;
+ window.__laneUploadMode="photo";
  let mediaType="",mediaUrl="",selectedEffect="original",category="effects",activeTab="effects",recording=false,raf=0,trimStart=0,trimEnd=0;
  const presets=[
   {id:"original",name:"Оригинал",group:"effects",symbol:"○",filter:()=> "none"},
@@ -8581,6 +8582,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 #lane-capcut-effects #laneCapcutAudioPreviewSeek{width:100%;min-width:0;margin:0;accent-color:#d8b66d;touch-action:pan-y}
 #lane-capcut-effects #laneCapcutAudioPreviewElement{display:none!important}
 </style>
+<style id="lane-upload-mode-hidden-styles">#lane-capcut-effects .lane-capcut-audio-track-wrap[hidden],#lane-capcut-effects .lane-capcut-track-label[hidden]{display:none!important}</style>
 </body>
 </html>
 
