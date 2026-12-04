@@ -7896,6 +7896,14 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   };
   const out=window.__laneCapcutLastExport;
   if(!out||!out.blob||!out.blob.size){
+   // For a still image with an audio track, start the recorder directly from
+   // the actual social-button gesture. Calling exportButton.click() here loses
+   // Android Chrome's transient user activation and audio.play() may be denied.
+   if(mediaType==="image"&&audio.src){
+    status.textContent="Създавам видео от снимката и аудиото. Когато файлът е готов, натисни иконката отново за споделяне.";
+    await exportImageWithAudio();
+    return;
+   }
    status.textContent="Подготвям готовия файл. Когато експортирането приключи, натисни избраната иконка още веднъж, за да го споделиш.";
    exportButton.click();
    return;
