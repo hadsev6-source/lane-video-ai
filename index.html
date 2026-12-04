@@ -7917,15 +7917,12 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
     console.warn("Native video sharing failed:",error);
    }
   }
-  // Desktop browsers and browsers without file sharing: save the exact export,
-  // then open the selected platform so the user can attach it there.
-  const url=URL.createObjectURL(out.blob),a=document.createElement("a");
-  a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),120000);
+  // Do not download the same file a second time here. The export routine has
+  // already saved one local copy; open the requested destination as a fallback.
   const target=targets[platform];
   if(target)window.open(target,"_blank","noopener,noreferrer");
-  const names={facebook:"Facebook / Meta Business Suite",instagram:"Instagram",tiktok:"TikTok",youtube:"YouTube Studio",whatsapp:"WhatsApp",telegram:"Telegram",x:"X"};
-  status.textContent="Видеото е изтеглено. Отворих "+(names[platform]||"избраната платформа")+". Прикачи файла от Downloads / Изтегляния и избери профила или страницата си.";
+  const names={facebook:"Facebook",instagram:"Instagram",tiktok:"TikTok",youtube:"YouTube",whatsapp:"WhatsApp",telegram:"Telegram",x:"X"};
+  status.textContent="Файлът вече е изтеглен на устройството. Отворих "+(names[platform]||"избраната платформа")+". Ако приложението не получи файла автоматично, избери Прикачи и го вземи от Downloads / Изтегляния.";
  }
  if(shareFileButton)shareFileButton.addEventListener("click",shareExportedVideo);
  socialButtons.forEach(button=>button.addEventListener("click",shareExportedVideo));
@@ -7950,7 +7947,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(recording||exportButton.disabled){status.textContent="Експортът вече се изпълнява. Изчакай да приключи.";return;}
   const out=window.__laneCapcutLastExport;
   if(out&&out.blob&&out.blob.size){downloadBlob(out.blob,out.name||"lane-ai-export.webm");status.textContent="Запазвам готовото видео в Downloads / Изтегляния.";return;}
-  status.textContent="Създавам видеофайла. Изтеглянето ще започне автоматично след експорта.";
+  status.textContent="Създавам файла и ще го запазя на устройството след експорта.";
   exportButton.click();
  });
  exportButton.addEventListener("click",()=>{if(mediaType==="image"&&audio.src)exportImageWithAudio();else if(mediaType==="image")exportPhoto();else if(mediaType==="video")exportVideo();});
