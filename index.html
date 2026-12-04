@@ -2365,6 +2365,8 @@ body{background:#050505!important}
 <nav aria-label="Main navigation" class="visual-nav"><a href="#pricing" onclick="openStudioSection('pricing');return false">Credit</a><button id="headerGoogleSignIn" class="header-auth-btn" type="button" onclick="currentUser ? signOut() : googleSignIn()" aria-label="Sign in with Google"><svg aria-hidden="true" viewBox="0 0 48 48" width="18" height="18" style="flex:0 0 18px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.06 13.22l7.98 6.19C12.93 12.93 18.01 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.96 46.98 31.9 46.98 24.55z"/><path fill="#FBBC05" d="M10.04 28.59A14.4 14.4 0 0 1 9.27 24c0-1.59.27-3.13.77-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.46-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-5.99 0-11.07-4.22-12.96-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button></nav><details class="main-menu">
 <summary aria-label="Open navigation menu"><span class="menu-icon">☰</span> MENU</summary>
 <nav aria-label="Main navigation" class="main-menu-dropdown">
+<a href="#lane-capcut-effects" onclick="closeLaneMenu();openLaneUploadMode('photo');return false">UPLOAD PHOTO</a>
+<a href="#lane-capcut-effects" onclick="closeLaneMenu();openLaneUploadMode('video');return false">UPLOAD VIDEO</a>
 <a href="#pricing" onclick="closeLaneMenu();openStudioSection('pricing');return false">CREDITS</a>
 <a href="#myfiles" onclick="openMyFilesModal(event)">MY FILES</a>
 
@@ -2403,12 +2405,12 @@ body{background:#050505!important}
   </div>
 </section>
 
-<section id="lane-capcut-effects" class="lane-capcut-section" aria-label="Специални ефекти за снимки и видео">
+<section id="lane-capcut-effects" class="lane-capcut-section" aria-label="Upload Photo and Upload Video editor">
   <div class="lane-capcut-heading">
-    <div><span class="lane-capcut-eyebrow">LANE AI STUDIO · CREATIVE EDITOR</span><h2>СПЕЦИАЛНИ <span>ЕФЕКТИ</span></h2><p>Редактирай снимки и видео с ефекти в стил мобилен видео редактор.</p></div>
+    <div><span class="lane-capcut-eyebrow">LANE AI STUDIO · CREATIVE EDITOR</span><h2 id="laneUploadHeading">UPLOAD PHOTO</h2><p id="laneUploadDescription">Качи и обработи само снимки с ефекти, текст и настройки.</p></div>
     <button type="button" class="lane-capcut-standalone-close" id="laneCapcutStandaloneClose" hidden aria-label="Върни се към предишния екран">← Назад</button>
-    <button type="button" class="lane-capcut-import" id="laneCapcutImport">＋ Импортирай медия</button>
-    <input id="laneCapcutFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>
+    <button type="button" class="lane-capcut-import" id="laneCapcutImport">＋ Качи снимка</button>
+    <input id="laneCapcutFile" type="file" accept="image/*" hidden>
     <input id="laneCapcutAudioFile" type="file" accept="audio/*" hidden>
     <input id="laneCapcutOverlayFile" type="file" accept="image/*" hidden>
     <audio id="laneCapcutAudio" preload="metadata"></audio>
@@ -2422,7 +2424,7 @@ body{background:#050505!important}
     <div class="lane-capcut-sharebar" aria-label="Споделяне в социални мрежи">
       <button type="button" class="lane-capcut-share-file" id="laneCapcutShareFile" aria-label="Сподели готовото видео" title="Сподели готовото видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 13v7h16v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Сподели видео</span></button>
       <button type="button" class="lane-capcut-save-file" id="laneCapcutSaveFile" title="Запази копие във файловете на устройството"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Запази във файловете</span></button>
-      <span class="lane-capcut-share-divider">Сподели снимката или видеото в:</span>
+      <span class="lane-capcut-share-divider" id="laneUploadShareLabel">Сподели снимката в:</span>
       <button type="button" class="lane-capcut-social" data-share="whatsapp" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.4-4.7A8.5 8.5 0 1 1 20.5 11.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 7.8c.3-.5.6-.5.9-.5h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .6.6 1 1.4 1.8 2.4 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-1.8.6-1-.2-2.2-.7-3.5-1.8-1.1-.9-1.9-2.1-2.3-3.1-.4-1-.1-2.1.3-2.8Z" fill="currentColor"/></svg></button>
       <button type="button" class="lane-capcut-social" data-share="facebook" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H8v3h2.6v8H14Z" fill="currentColor"/></svg></button>
       <button type="button" class="lane-capcut-social" data-share="telegram" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.2 16-6.1-4.5-3.1 3 .5-5.2L18 6.1 7 12.2 3 10.8 21 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
@@ -2433,7 +2435,7 @@ body{background:#050505!important}
     </div>
     <div class="lane-capcut-preview-wrap">
       <div class="lane-capcut-preview" id="laneCapcutPreview">
-        <div class="lane-capcut-empty" id="laneCapcutEmpty"><span>＋</span><strong>Добави снимка или видео</strong><small>JPG · PNG · WEBP · MP4 · MOV · WEBM</small><button type="button" id="laneCapcutEmptyImport">Избери файл</button></div>
+        <div class="lane-capcut-empty" id="laneCapcutEmpty"><span>＋</span><strong id="laneUploadEmptyTitle">Добави снимка</strong><small id="laneUploadEmptyTypes">JPG · PNG · WEBP</small><button type="button" id="laneCapcutEmptyImport">Избери файл</button></div>
         <img id="laneCapcutImage" alt="Преглед на редактираната снимка" hidden>
         <video id="laneCapcutVideo" playsinline preload="metadata" hidden></video>
         <div class="lane-capcut-preview-mark">LANE AI</div>
@@ -2452,7 +2454,7 @@ body{background:#050505!important}
       <div class="lane-capcut-timeline">
         <div class="lane-capcut-track-label">МЕДИЯ</div>
         <div class="lane-capcut-track-area lane-capcut-media-track">
-          <div class="lane-capcut-clip" id="laneCapcutClip"><span id="laneCapcutClipName">＋ Добави снимка или видео</span><span class="lane-capcut-trim-handle lane-capcut-trim-left" aria-hidden="true"></span><span class="lane-capcut-trim-handle lane-capcut-trim-right" aria-hidden="true"></span><span class="lane-capcut-playhead" id="laneCapcutPlayhead" aria-hidden="true"></span></div>
+          <div class="lane-capcut-clip" id="laneCapcutClip"><span id="laneCapcutClipName">＋ Добави снимка</span><span class="lane-capcut-trim-handle lane-capcut-trim-left" aria-hidden="true"></span><span class="lane-capcut-trim-handle lane-capcut-trim-right" aria-hidden="true"></span><span class="lane-capcut-playhead" id="laneCapcutPlayhead" aria-hidden="true"></span></div>
           <input id="laneCapcutSeek" type="range" min="0" max="100" value="0" disabled aria-label="Позиция във видеото">
           <div class="lane-capcut-trim-controls" id="laneCapcutTrimControls" hidden>
             <label><span>НАЧАЛО <output id="laneCapcutTrimStartValue">00:00</output></span><input id="laneCapcutTrimStart" type="range" min="0" max="100" step="0.05" value="0" disabled aria-label="Начало на клипа"></label>
@@ -7627,6 +7629,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   if(!file)return;
   const isImage=file.type.startsWith("image/"),isVideo=file.type.startsWith("video/");
   if(!isImage&&!isVideo){status.textContent="Избери изображение или видео файл.";return;}
+  if(window.__laneUploadMode==="photo"&&!isImage){status.textContent="Upload Photo приема само снимки. За видео отвори Upload Video.";return;}
   if(file.size>250*1024*1024){status.textContent="Файлът е твърде голям. Максималният размер е 250 MB.";return;}
   clearMedia();window.__laneCapcutLastExport=null;
   setShareControlsReady(false);
@@ -7663,6 +7666,7 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   if(!url)return;
   const isImage=kind==="image",isVideo=kind==="video";
   if(!isImage&&!isVideo){status.textContent="Неподдържан тип файл.";return;}
+  if(window.__laneUploadMode==="photo"&&!isImage){status.textContent="Upload Photo приема само снимки.";return;}
   clearMedia();mediaUrl=url;mediaType=kind;trimStart=0;trimEnd=0;empty.hidden=true;
   $("laneCapcutPreview").closest(".lane-capcut-workspace").classList.add("has-media");
   $("laneCapcutMediaKind").textContent=isImage?"СНИМКА":"ВИДЕО";
@@ -7682,6 +7686,28 @@ body.lane-capcut-editor-open{overflow:hidden!important}
   applyEffect();renderEffects();setTimeline();window.openLaneEditorStandalone();
  }
  window.__laneCapcutLoadRemote=loadRemoteFile;
+ window.openLaneUploadMode=(mode)=>{
+  const photo=mode!=="video",section=$("lane-capcut-effects"),audioWrap=$("laneCapcutAudioTrack").closest(".lane-capcut-audio-track-wrap");
+  window.__laneUploadMode=photo?"photo":"video";
+  section.classList.toggle("lane-capcut-photo-mode",photo);
+  $("laneUploadHeading").textContent=photo?"UPLOAD PHOTO":"UPLOAD VIDEO";
+  $("laneUploadDescription").textContent=photo?"Качи и обработи само снимки с ефекти, текст и настройки.":"Качи видео или снимка с аудио, добави ефекти и обработи готовото видео.";
+  $("laneCapcutImport").textContent=photo?"＋ Качи снимка":"＋ Качи видео или снимка";
+  fileInput.accept=photo?"image/*":"image/*,video/mp4,video/webm,video/quicktime";
+  $("laneUploadEmptyTitle").textContent=photo?"Добави снимка":"Добави видео или снимка";
+  $("laneUploadEmptyTypes").textContent=photo?"JPG · PNG · WEBP":"MP4 · MOV · WEBM · JPG · PNG · WEBP";
+  $("laneCapcutClipName").textContent=photo?"＋ Добави снимка":"＋ Добави видео или снимка";
+  $("laneUploadShareLabel").textContent=photo?"Сподели снимката в:":"Сподели видеото в:";
+  $("laneCapcutShareFile").querySelector("span").textContent=photo?"Сподели снимка":"Сподели видео";
+  $("laneCapcutShareFile").setAttribute("aria-label",photo?"Сподели готовата снимка":"Сподели готовото видео");
+  $("laneCapcutShareFile").title=photo?"Сподели готовата снимка":"Сподели готовото видео";
+  const audioLabel=audioWrap&&audioWrap.previousElementSibling;
+  if(audioLabel)audioLabel.hidden=photo;
+  if(audioWrap)audioWrap.hidden=photo;
+  if(photo&&mediaType==="video")clearMedia();
+  section.scrollIntoView({behavior:"smooth",block:"start"});
+  window.openLaneEditorStandalone();
+ };
  $("laneCapcutImport").addEventListener("click",()=>fileInput.click());
  $("laneCapcutEmptyImport").addEventListener("click",()=>fileInput.click());
  fileInput.addEventListener("change",()=>loadFile(fileInput.files&&fileInput.files[0]));
@@ -7899,7 +7925,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    // For a still image with an audio track, start the recorder directly from
    // the actual social-button gesture. Calling exportButton.click() here loses
    // Android Chrome's transient user activation and audio.play() may be denied.
-   if(mediaType==="image"&&audio.src){
+   if(window.__laneUploadMode!=="photo"&&mediaType==="image"&&audio.src){
     status.textContent="Създавам видео от снимката и аудиото. Когато файлът е готов, натисни иконката отново за споделяне.";
     await exportImageWithAudio();
     return;
@@ -7908,7 +7934,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    exportButton.click();
    return;
   }
-  const fileName=out.name||"lane-ai-export.webm";
+  const fileName=out.name||(window.__laneUploadMode==="photo"?"lane-ai-photo.jpg":"lane-ai-export.webm");
   const mime=out.type||out.blob.type||"application/octet-stream";
   const file=new File([out.blob],fileName,{type:mime});
   // File sharing is the only browser-supported way to hand the actual video
@@ -7958,7 +7984,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   status.textContent="Създавам файла и ще го запазя на устройството след експорта.";
   exportButton.click();
  });
- exportButton.addEventListener("click",()=>{if(mediaType==="image"&&audio.src)exportImageWithAudio();else if(mediaType==="image")exportPhoto();else if(mediaType==="video")exportVideo();});
+ exportButton.addEventListener("click",()=>{if(mediaType==="image"&&(window.__laneUploadMode==="photo"||!audio.src))exportPhoto();else if(mediaType==="image"&&audio.src)exportImageWithAudio();else if(mediaType==="video")exportVideo();});
 
  renderEffects();setTimeline();
 })();
