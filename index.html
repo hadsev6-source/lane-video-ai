@@ -2417,12 +2417,12 @@ body{background:#050505!important}
     <div class="lane-capcut-topbar">
       <span class="lane-capcut-project"><i></i> МОЯТ ПРОЕКТ</span>
       <span class="lane-capcut-media-kind" id="laneCapcutMediaKind">НЯМА ИЗБРАН ФАЙЛ</span>
-      <button type="button" class="lane-capcut-export" id="laneCapcutExport" disabled>Експортирай и сподели ↗</button>
+      <button type="button" class="lane-capcut-export" id="laneCapcutExport" disabled aria-hidden="true" tabindex="-1">Експортиране</button>
     </div>
     <div class="lane-capcut-sharebar" aria-label="Споделяне в социални мрежи">
       <button type="button" class="lane-capcut-share-file" id="laneCapcutShareFile" aria-label="Сподели готовото видео" title="Сподели готовото видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 13v7h16v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Сподели видео</span></button>
       <button type="button" class="lane-capcut-save-file" id="laneCapcutSaveFile" title="Запази копие във файловете на устройството"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Запази във файловете</span></button>
-      <span class="lane-capcut-share-divider">Сподели видеото в:</span>
+      <span class="lane-capcut-share-divider">Сподели снимката или видеото в:</span>
       <button type="button" class="lane-capcut-social" data-share="whatsapp" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.4-4.7A8.5 8.5 0 1 1 20.5 11.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 7.8c.3-.5.6-.5.9-.5h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .6.6 1 1.4 1.8 2.4 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-1.8.6-1-.2-2.2-.7-3.5-1.8-1.1-.9-1.9-2.1-2.3-3.1-.4-1-.1-2.1.3-2.8Z" fill="currentColor"/></svg></button>
       <button type="button" class="lane-capcut-social" data-share="facebook" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H8v3h2.6v8H14Z" fill="currentColor"/></svg></button>
       <button type="button" class="lane-capcut-social" data-share="telegram" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.2 16-6.1-4.5-3.1 3 .5-5.2L18 6.1 7 12.2 3 10.8 21 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
@@ -7886,17 +7886,17 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
   if(!hasMedia){status.textContent="Първо добави снимка или видео в редактора.";return;}
   if(recording||exportButton.disabled){status.textContent="Експортът вече се изпълнява. Изчакай видеото да се подготви.";return;}
   const targets={
-   whatsapp:"https://web.whatsapp.com/",
-   facebook:"https://business.facebook.com/latest/home",
-   telegram:"https://web.telegram.org/",
+   whatsapp:"https://wa.me/",
+   facebook:"https://www.facebook.com/",
+   telegram:"https://t.me/",
    x:"https://x.com/compose/post",
    instagram:"https://www.instagram.com/",
    tiktok:"https://www.tiktok.com/upload",
-   youtube:"https://studio.youtube.com/"
+   youtube:"https://www.youtube.com/upload"
   };
   const out=window.__laneCapcutLastExport;
   if(!out||!out.blob||!out.blob.size){
-   status.textContent="Подготвям готовия файл. Когато експортът приключи, натисни бутона за споделяне отново.";
+   status.textContent="Подготвям готовия файл. Когато експортирането приключи, натисни избраната иконка още веднъж, за да го споделиш.";
    exportButton.click();
    return;
   }
@@ -7909,7 +7909,7 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
    try{
     if(navigator.canShare({files:[file]})){
      await navigator.share({files:[file],title:"LANE AI STUDIO",text:"Създадено с LANE AI STUDIO"});
-     status.textContent="Файлът е предаден на менюто за споделяне. Избери приложението и след това своя профил, страница или канал, ако е налично.";
+     status.textContent="Готовият файл е предаден на системното меню за споделяне. Избери "+(platform||"приложение")+" и получателя/профила си.";
      return;
     }
    }catch(error){
@@ -8582,3 +8582,5 @@ document.querySelectorAll("[data-lane-tool]").forEach(button=>button.addEventLis
 #lane-capcut-effects .lane-capcut-save-file svg{width:21px;height:21px;display:block}
 #lane-capcut-effects .lane-capcut-save-file:disabled{opacity:.35;cursor:not-allowed}
 </style>
+
+<style id="lane-capcut-hide-old-export-action">#lane-capcut-effects #laneCapcutExport{display:none!important;visibility:hidden!important;position:absolute!important;pointer-events:none!important}</style>
